@@ -90,6 +90,7 @@ try {
       await s.page.locator('.va-typing').waitFor({ state: 'detached' });
       await turn(s.page, language === 'ar' ? 'دهنية' : 'oily');
       const before = await s.page.locator('.va-turn-user').allTextContents();
+      const requestsBeforeToggle = s.requests.length;
       guard(); await s.page.locator('.cc-lang').click();
       await s.page.waitForTimeout(1000);
       await s.page.locator('.va-turn-user').waitFor();
@@ -98,6 +99,11 @@ try {
       const sent = s.requests.filter(request => request.path === '/api/voice-agent' && request.method === 'POST').map(request => JSON.parse(request.body));
       check(row, 'language toggle sends q only once overall', sent.filter(body => body.utterance === q).length === 1, sent);
       check(row, 'language toggle retains the existing conversation', after.length === before.length, { before, after });
+      check(row, 'language toggle makes no AI requests', s.requests.length === requestsBeforeToggle);
+      check(row, 'page and agent use the selected language', await s.page.locator('.va').getAttribute('dir') === (language === 'en' ? 'rtl' : 'ltr'));
+      guard(); await s.page.locator('.cc-lang').click();
+      await s.page.waitForTimeout(500);
+      check(row, 'second toggle also makes no AI requests', s.requests.length === requestsBeforeToggle);
       check(row, 'language toggle retains consent', await s.page.evaluate(() => localStorage.getItem('dg_ai_consent_v1')) === 'yes' && await s.page.locator('.cc-consent').count() === 0);
       check(row, 'language toggle never requests media', (await s.page.evaluate(() => window.__mediaCalls)).length === 0);
       await snapshot(row, s.page, 'after-toggle');
@@ -125,6 +131,9 @@ try {
         cards: await s.page.locator('.va-rx').count(), cartLinks: await s.page.locator('.va-cart-all').count(),
       });
       await snapshot(row, s.page, 'referral');
+      guard(); await s.page.locator('.cc-lang').click();
+      await s.page.waitForTimeout(400);
+      check(row, 'language toggle after referral keeps shopping hidden', await s.page.locator('.va-rx, .va-cart-all, .va-focus').count() === 0);
       const next = await turn(s.page, language === 'ar' ? 'ابي روتين اقوى' : 'make it stronger');
       row.conversation.push({ utterance: language === 'ar' ? 'ابي روتين اقوى' : 'make it stronger', ...next });
       check(row, 'next turn retains the red flag', next.phase === 'referral' && next.products.length === 0, { phase: next.phase, products: next.products.length, reply: next.reply });
