@@ -572,7 +572,7 @@ export function extractInlineSlots(input: string): Partial<AgentSlots> {
 }
 
 const SKIN_TERMS =
-  /\b(skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
+  /\b(skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|lotion|balm|mascara|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
 /**
  * How skin looks, as opposed to what it is attached to.
  *
@@ -588,7 +588,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /بشرة|وجه|شعر|فروة|حبوب|بقع|جاف|دهني|مسام|تجاعيد|قشرة|كريم|سيروم|غسول|واقي|روتين|حساسية|حامل/;
+const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|احمرار|حلاق[ةه]|منتج/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;
@@ -597,7 +597,7 @@ const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|
  * "I don't know" is an honest answer to a question we asked, not a tangent.
  * It used to be met with "Just to be clear, I only cover skin and hair here."
  */
-const UNSURE = /\b(?:i (?:don'?t|dont|do not) know|not sure|no idea|unsure|dunno|can'?t tell)\b/i;
+const UNSURE = /\b(?:i (?:don'?t|dont|do not) know|not sure|no idea|unsure|dunno|can'?t tell)\b|صعب\s+وصف[هة]/i;
 
 /**
  * A complaint about a part of the body that isn't skin or hair. A skincare
@@ -707,7 +707,7 @@ export function mentionsSkinOrHair(input: string): boolean {
 
 export function classifyOpening(input: string): "elsewhere" | "offtopic" | null {
   const text = normaliseTranscript(input);
-  if (!text) return null;
+  if (!text || UNSURE.test(text)) return null;
 
   const aboutSkin =
     SKIN_TERMS.test(text) || SKIN_LOOK.test(text) || INGREDIENT_TERMS.test(text) || SKIN_TERMS_AR.test(input);
