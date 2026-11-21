@@ -857,9 +857,9 @@ const COPY = {
     productDescribe: (product: string, description: string) =>
       `${description} That's ${product}. Tell me about your skin and I can say whether it suits you.`,
     productBare: (product: string) =>
-      `${product}, I hold the price and the link for it, but not much else. Tell me about your skin and I'll say whether it's one I'd suggest.`,
+      `${product}: I hold the price and the link for it, but not much else. Tell me about your skin and I'll say whether it's one I'd suggest.`,
     productActives: (product: string, actives: string) =>
-      `The active ingredients in ${product} are ${actives}. Whether they suit you depends on your skin and a couple of safety questions, say the word and I'll ask them.`,
+      `The active ingredients in ${product} are ${actives}. Whether they suit you depends on your skin and a couple of safety questions. Say the word and I'll ask them.`,
     chip: {
       about: "What's it good for?",
       actives: "What's in it?",
@@ -886,7 +886,7 @@ const COPY = {
     noHairProducts:
       "That's a hair and scalp concern, and this store's catalogue is skincare only, so I'd be guessing if I recommended anything. For dandruff or hair fall, an anti-dandruff shampoo from a pharmacy is the right place to start, and a pharmacist can point you to one.",
     noBodyProducts: (area: string) =>
-      `I've had a proper look, and this store doesn't stock anything made for ${area}, everything here is face care, and face products on ${area} are usually a waste of your money. A pharmacy will have body-specific options, and a pharmacist can point you at the right one.`,
+      `I've had a proper look, and this store doesn't stock anything made for ${area}. Everything here is face care, and face products on ${area} are usually a waste of your money. A pharmacy will have body-specific options, and a pharmacist can point you at the right one.`,
     repeat: "Sorry, I missed that.",
     didNotFollow: "Sorry, I didn't quite follow that.",
     understood: (summary: string) => `Got it, ${summary}.`,
@@ -894,14 +894,14 @@ const COPY = {
       greeting: "Hello!",
       identity: "I'm the AI skin advisor for this store. I'm not a doctor, and I only suggest over-the-counter products.",
       thanks: "Any time.",
-      hearing: "Loud and clear, I can hear you!",
-      offtopic: "That one's outside my world, I'm afraid, skin and hair are what I know.",
+      hearing: "Loud and clear. I can hear you!",
+      offtopic: "That one's outside my world, I'm afraid. Skin and hair are what I know.",
       elsewhere:
-        "Ah, I'm sorry, that sounds rotten, and it's honestly not something I can help with. A doctor or pharmacist is the right person for it. If something's going on with your skin or hair though, I'm all yours.",
+        "Ah, I'm sorry. That sounds rotten, and it's honestly not something I can help with. A doctor or pharmacist is the right person for it. If something's going on with your skin or hair though, I'm all yours.",
     },
     offTopicBridge: (topic: string) =>
-      `It sounds like you're asking about ${topic}, that one's outside my world, I'm afraid. Skin and hair are what I know.`,
-    offTopicLetGo: "Fair enough, I'll leave that one alone. If a skin or hair question comes up, I'm here.",
+      `It sounds like you're asking about ${topic}. That one's outside my world, I'm afraid. Skin and hair are what I know.`,
+    offTopicLetGo: "Fair enough. I'll leave that one alone. If a skin or hair question comes up, I'm here.",
     // Never repeat the shopper's words back at them: it reads as a machine
     // proving it recorded the string, and speech-to-text mistakes turn the echo
     // into an insult.
@@ -911,19 +911,19 @@ const COPY = {
     // thing to be asked and the answer has to be kind about it, not squeamish —
     // but the answer is still a person, not a product from a shelf.
     intimateArea:
-      "Thanks for telling me, genuinely, that's one of the most common things I get asked about and there's nothing awkward about it. It's also the one place I won't pick products for you. The skin there is thin and easily irritated, and a lot of what's sold for it can leave things worse. Please see a doctor or a pharmacist who can actually look. They'll have something safe. In the meantime: wash with something plain and unfragranced, skip the scrubs and acids, and loose cotton helps more than people expect.",
+      "Thanks for telling me. That's one of the most common things I get asked about and there's nothing awkward about it. It's also the one place I won't pick products for you. The skin there is thin and easily irritated, and a lot of what's sold for it can leave things worse. Please see a doctor or a pharmacist who can actually look. They'll have something safe. In the meantime: wash with something plain and unfragranced, skip the scrubs and acids, and loose cotton helps more than people expect.",
     // An allergy is the one answer a shopper needs to hear repeated back. Going
     // straight from "yes salicylic acid" to "here's your routine" gives them no
     // way of knowing whether it was heard at all.
     avoiding: (items: string[]) =>
-      `Noted, I'll keep ${items.join(" and ")} out of everything I suggest.`,
+      `Noted. I'll keep ${items.join(" and ")} out of everything I suggest.`,
     adjusted: {
       fuller: (count: number) =>
         `Right, opened it up to ${count} steps. Bring them in one at a time, a week or so apart, or if your skin reacts you won't know which one did it.`,
       simpler: (count: number) =>
         `Fair enough, back down to ${count} steps. These are the ones carrying the result; the rest was optional.`,
       gentler: (count: number) =>
-        `Understood, I've taken out the strong acids and rebuilt it from what tends to suit easily-irritated skin. ${count} steps.`,
+        `Understood. I've taken out the strong acids and rebuilt it from what tends to suit easily-irritated skin. ${count} steps.`,
       // They asked for gentler a moment ago and are now asking for stronger.
       // Doing it silently would quietly undo something they told us hurt.
       fullerAfterGentle: (count: number) =>
@@ -938,17 +938,17 @@ const COPY = {
         named.length >= 2
           ? ` Tell me the product or the step, like 'the ${named[0]}' or 'the ${named[1]}'.`
           : " Tell me the product or the step.";
-      return `Happy to change it, which one?${example}`;
+      return `Happy to change it. Which one?${example}`;
     },
     swapNone:
       "I did look. That's genuinely the only product in this store that fits that step and what you've told me. I could go gentler or fuller instead, but a straight swap would mean breaking something you asked for.",
     swapped: (oldName: string, newName: string) =>
-      `Fair enough, out goes ${oldName}, in comes ${newName}. Same job, different formula, and it still clears every check you gave me.`,
+      `Fair enough. Out goes ${oldName}, and in comes ${newName}. Same job, different formula, and it still clears every check you gave me.`,
     whyThis: (name: string, reason: string, timing: string) =>
-      `${name}, ${reason} ${timing} If that doesn't win you over, say so and I'll swap it.`,
+      `${name}: ${reason} ${timing} If that doesn't win you over, say so and I'll swap it.`,
     whyAll: (lines: string) => `Here's my thinking, step by step: ${lines} Challenge any of them and I'll defend it or swap it.`,
     nothingStronger:
-      "That's genuinely as far as I can take it with what this store stocks and still keep it safe for you, there's nothing further to add. If you want to go harder than this, a pharmacist or a dermatologist can offer things I'm not allowed to suggest.",
+      "That's genuinely as far as I can take it with what this store stocks and still keep it safe for you. There's nothing further to add. If you want to go harder than this, a pharmacist or a dermatologist can offer things I'm not allowed to suggest.",
     sameAgain: (count: number) =>
       `I've had another look and I'd still put you on the same ${count} steps. Nothing else here fits you better. Tell me what you'd change about it and I'll have another go.`,
     result: (count: number) =>
@@ -962,47 +962,47 @@ const COPY = {
     hairResult: (count: number) =>
       `Here's a ${count}-step hair and scalp routine from the store. Scalps are slower than faces, so give it a few weeks of regular washes, and patch test anything new.`,
     bodyResult: (count: number, area: string) =>
-      `Here's what the store has for ${area}, ${count} product${count === 1 ? "" : "s"}, kept gentle. Patch test on a small area first, and give it a couple of weeks before you judge it.`,
+      `Here's what the store has for ${area}: ${count} product${count === 1 ? "" : "s"}, kept gentle. Patch test on a small area first, and give it a couple of weeks before you judge it.`,
     // The conversation doesn't end at the routine — the door is held open, by
     // name: skin or hair, more to sort or all done.
     anythingElse:
-      "Anything else I can help with, your skin, your hair? Or if that's everything, I'll leave you to look through it.",
-    whatElse: "Go on, what else is bothering you?",
+      "Can I help with anything else about your skin or hair? Or if that's everything, I'll leave you to look through it.",
+    whatElse: "Go on. What else is bothering you?",
     wrapUp:
       "Lovely. It's all in the panel whenever you're ready, and I'm right here if anything else comes up. Look after yourself!",
-    nextConcern: "Happy to help with that too, let's sort it.",
+    nextConcern: "Happy to help with that too. Let's sort it.",
     // A question about a specific product gets an answer about that product:
     // found and buyable, found but sold out, or honestly not stocked.
     productSwappedIn: (name: string, oldName: string) =>
-      `Good shout, the store has ${name}. In it goes, out comes ${oldName}, and it still clears every check you gave me.`,
+      `Good shout. The store has ${name}. In it goes, out comes ${oldName}, and it still clears every check you gave me.`,
     productAdded: (name: string, slot: string) =>
-      `Good shout, the store has ${name}. I've added it to your routine as your ${slot}.`,
+      `Good shout. The store has ${name}. I've added it to your routine as your ${slot}.`,
     productSoldOut: (name: string) =>
       `The store does list ${name}, but it's out of stock right now, so I won't put it in your routine. Tell me the job you want done and I'll find you an in-stock alternative.`,
     productBlocked: (name: string) =>
-      `The store does have ${name}, but it doesn't clear the checks you've given me, your allergies or your skin's sensitivities, so I won't put it in your routine.`,
+      `The store does have ${name}, but it doesn't clear the checks for your allergies or your skin's sensitivities, so I won't put it in your routine.`,
     productNotStocked:
       "I've been through the whole catalogue. The store doesn't stock that one. Tell me the job you want done and I'll find the closest thing it does have.",
     // A product asked for before any routine exists: confirm it, keep it, and
     // get on with the interview that decides what goes around it.
     productHere: (name: string) =>
-      `Good news, the store has ${name}. I've put it on screen and I'll keep it in whatever we build.`,
+      `Good news: the store has ${name}. I've put it on screen and I'll keep it in whatever we build.`,
     // Two concerns in one breath. Say the plan, or the second one sounds ignored.
-    twoThings: "Got it, that's two things, so let's take them one at a time. Hair first.",
+    twoThings: "Got it. That's two things, so let's take them one at a time. Hair first.",
     // The swap refusal when an alternative EXISTS but the shelf is empty. The
     // plain refusal claimed to be the only product that fits, which was untrue.
     swapSoldOut:
-      "There is an alternative for that step, but it's out of stock right now, I'd rather leave you something you can actually buy today than swap in something you can't.",
+      "There is an alternative for that step, but it's out of stock right now. I'd rather leave you something you can actually buy today than swap in something you can't.",
     // A rejected BRAND leaves whole, not one product at a time — swapping one
     // La Roche-Posay for another La Roche-Posay is the opposite of listening.
     brandDropped:
-      "Fair enough, everything with that name on it is out, for good. Here's your routine without it.",
+      "Fair enough. Everything with that name on it is out, for good. Here's your routine without it.",
     // "It's still there" answered with an apology and the fix, never a shrug.
-    youAreRight: "You're right, my mistake, and it's gone now. Here's the corrected routine.",
+    youAreRight: "You're right. That was my mistake, and it's gone now. Here's the corrected routine.",
     checkedClean:
       "I've just double-checked the routine on your screen. The one you didn't want isn't in it. If something still looks wrong, name the product and I'll take it out.",
     originOnly: (origin: "korean" | "french") =>
-      `Done, from here I'll only pick from ${origin === "korean" ? "Korean" : "French"} brands. Here's your routine, rebuilt around that.`,
+      `Done. From here I'll only pick from ${origin === "korean" ? "Korean" : "French"} brands. Here's your routine, rebuilt around that.`,
   },
   ar: {
     greeting: "مرحباً، أنا مستشار البشرة. أخبرني ما الذي يزعج بشرتك أو شعرك.",
@@ -1012,9 +1012,9 @@ const COPY = {
     productDescribe: (product: string, description: string) =>
       `${description} هذا هو ${product}. أخبرني عن بشرتك وسأقول لك إن كان مناسباً لك.`,
     productBare: (product: string) =>
-      `${product}، لديّ سعره ورابطه فقط، دون تفاصيل أكثر. أخبرني عن بشرتك وسأقول لك إن كنت أنصح به.`,
+      `${product}: لديّ سعره ورابطه فقط، دون تفاصيل أكثر. أخبرني عن بشرتك وسأقول لك إن كنت أنصح به.`,
     productActives: (product: string, actives: string) =>
-      `المكوّنات الفعّالة في ${product} هي ${actives}. ملاءمتها لك تعتمد على بشرتك وعلى سؤالين للسلامة، قل لي وسأطرحهما.`,
+      `المكوّنات الفعّالة في ${product} هي ${actives}. ملاءمتها لك تعتمد على بشرتك وعلى سؤالين للسلامة. قل لي وسأطرحهما.`,
     chip: {
       about: "لماذا يُستخدم؟",
       actives: "ما مكوّناته؟",
@@ -1024,38 +1024,38 @@ const COPY = {
     askSkinType: "كيف تصف بشرتك: دهنية أم جافة أم مختلطة أم حساسة؟",
     askPregnancy: "شكراً. قبل أن أقترح أي شيء: هل أنتِ حامل أو مرضعة؟",
     askPregnancyOther:
-      "فحص سلامة واحد، بعض المكونات لا يُنصح بها أثناء الحمل أو الرضاعة. هل ينطبق ذلك على الشخص المعني؟",
+      "فحص سلامة واحد: بعض المكونات لا يُنصح بها أثناء الحمل أو الرضاعة. هل ينطبق ذلك على الشخص المعني؟",
     askAllergies: "وهل لديك أي حساسية من منتجات أو مكونات؟ قل لا إذا لم يكن هناك.",
     askAllergyNames: "ما المكونات أو المنتجات التي لديك حساسية منها؟",
     askBodyArea:
-      "أين تحديداً؟ الوجه، الرقبة، اليدين، تحت الإبط، الكوعين أو الركبتين، القدمين، أو مكان آخر، هذا يغيّر ما سأقترحه فعلاً.",
+      "أين تحديداً؟ الوجه، الرقبة، اليدين، تحت الإبط، الكوعين أو الركبتين، القدمين، أو مكان آخر؟ هذا يغيّر ما سأقترحه فعلاً.",
     building: "ممتاز، أبني روتينك الآن.",
     noProducts:
-      "لم أجد في هذا المتجر ما يجتاز فحوصات السلامة بناءً على ما ذكرته، أفضّل أن أقول ذلك بدل أن أبيعك شيئاً لا يناسبك. يستحق الأمر أن تسأل صيدلياً وتخصّص لذلك بضع دقائق من وقتك.",
+      "لم أجد في هذا المتجر ما يجتاز فحوصات السلامة بناءً على ما ذكرته. أفضّل أن أقول ذلك بدل أن أبيعك شيئاً لا يناسبك. يستحق الأمر أن تسأل صيدلياً وتخصّص لذلك بضع دقائق من وقتك.",
     noHairProducts:
       "هذه مشكلة تتعلق بالشعر وفروة الرأس، وكتالوج هذا المتجر للعناية بالبشرة فقط، لذلك سأكون مخطئاً إن اقترحت منتجاً. لعلاج القشرة أو تساقط الشعر، ابدأ بشامبو مخصص من الصيدلية، ويمكن للصيدلي إرشادك.",
     noBodyProducts: (area: string) =>
-      `بحثت جيداً، وهذا المتجر لا يوفّر منتجات مخصصة لـ${area}، كل ما هنا للعناية بالوجه، ومنتجات الوجه على ${area} غالباً إهدار لمالك. الصيدلية لديها خيارات مخصصة للجسم، والصيدلي سيرشدك للمناسب.`,
+      `بحثت جيداً، وهذا المتجر لا يوفّر منتجات مخصصة لـ${area}. كل ما هنا للعناية بالوجه، ومنتجات الوجه على ${area} غالباً إهدار لمالك. الصيدلية لديها خيارات مخصصة للجسم، والصيدلي سيرشدك للمناسب.`,
     repeat: "عذراً، لم أسمع ذلك بوضوح.",
     didNotFollow: "عذراً، لم أفهم ذلك تماماً.",
     understood: (summary: string) => `تمام، ${summary}.`,
     aside: {
       greeting: "أهلاً!",
-      identity: "أنا مستشار البشرة الذكي لهذا المتجر، لست طبيباً، وأقترح منتجات بدون وصفة فقط.",
+      identity: "أنا مستشار البشرة الذكي لهذا المتجر. لست طبيباً، وأقترح منتجات بدون وصفة فقط.",
       thanks: "على الرحب والسعة.",
       hearing: "أسمعك بوضوح تام!",
-      offtopic: "هذا خارج مجالي للأسف، البشرة والشعر هما ما أعرفه.",
+      offtopic: "هذا خارج مجالي للأسف. البشرة والشعر هما ما أعرفه.",
       elsewhere:
-        "آه، يؤسفني ذلك، يبدو مزعجاً، وبصراحة ليس مما أستطيع المساعدة فيه. الطبيب أو الصيدلي هو الشخص المناسب. لكن إن كان لديك ما يخص البشرة أو الشعر، فأنا رهن إشارتك.",
+        "آه، يؤسفني ذلك. يبدو مزعجاً، وبصراحة ليس مما أستطيع المساعدة فيه. الطبيب أو الصيدلي هو الشخص المناسب. لكن إن كان لديك ما يخص البشرة أو الشعر، فأنا رهن إشارتك.",
     },
-    offTopicBridge: (topic: string) => `يبدو أنك تسأل عن ${topic}، هذا خارج مجالي للأسف. البشرة والشعر هما ما أعرفه.`,
+    offTopicBridge: (topic: string) => `يبدو أنك تسأل عن ${topic}. هذا خارج مجالي للأسف. البشرة والشعر هما ما أعرفه.`,
     offTopicLetGo: "لا بأس، سأترك هذا الأمر. إن كان لديك سؤال عن البشرة أو الشعر فأنا هنا.",
     // Matches the English: never repeat the shopper's words back. Speech-to-text
     // mistakes turn a friendly echo into an insult, and a line with the
     // transcript spliced into it can never be spoken from cache either.
     heardConcern: () => "فهمت.",
     intimateArea:
-      "شكراً لأنك أخبرتني، بصدق، هذا من أكثر ما يُسألني عنه ولا حرج فيه إطلاقاً. وهو أيضاً المكان الوحيد الذي لن أختار لك منتجات له. الجلد هناك رقيق وسريع التهيّج، وكثير مما يُباع لهذا الغرض قد يزيد الأمر سوءاً. راجع طبيباً أو صيدلياً يستطيع الفحص فعلاً، لديه ما هو آمن. وفي الأثناء: اغسل بمنتج بسيط خالٍ من العطر، وتجنّب المقشّرات والأحماض، والملابس القطنية الفضفاضة تساعد أكثر مما يتوقع الناس.",
+      "شكراً لأنك أخبرتني. هذا من أكثر ما يُسألني عنه ولا حرج فيه إطلاقاً. وهو أيضاً المكان الوحيد الذي لن أختار لك منتجات له. الجلد هناك رقيق وسريع التهيّج، وكثير مما يُباع لهذا الغرض قد يزيد الأمر سوءاً. راجع طبيباً أو صيدلياً يستطيع الفحص فعلاً. لديه ما هو آمن. وفي الأثناء: اغسل بمنتج بسيط خالٍ من العطر، وتجنّب المقشّرات والأحماض، والملابس القطنية الفضفاضة تساعد أكثر مما يتوقع الناس.",
     avoiding: (items: string[]) => `سُجّل، سأستبعد ${items.join(" و")} من كل ما أقترحه.`,
     adjusted: {
       fuller: (count: number) =>
@@ -1091,49 +1091,49 @@ const COPY = {
       const named = steps.map((step) => labels[step]).filter(Boolean);
       const example =
         named.length >= 2 ? ` اذكر المنتج أو الخطوة، مثل «${named[0]}» أو «${named[1]}».` : " اذكر المنتج أو الخطوة.";
-      return `يسعدني تغييره، أيّ واحد؟${example}`;
+      return `يسعدني تغييره. أيّ واحد؟${example}`;
     },
     swapNone:
-      "بحثت فعلاً، هذا هو المنتج الوحيد في المتجر الذي يناسب هذه الخطوة وما أخبرتني به. يمكنني جعل الروتين ألطف أو أشمل، لكن الاستبدال المباشر سيخالف شيئاً طلبتَه.",
+      "بحثت فعلاً. هذا هو المنتج الوحيد في المتجر الذي يناسب هذه الخطوة وما أخبرتني به. يمكنني جعل الروتين ألطف أو أشمل، لكن الاستبدال المباشر سيخالف شيئاً طلبتَه.",
     swapped: (oldName: string, newName: string) =>
       `لا بأس، استبعدتُ ${oldName} ووضعتُ ${newName} مكانه. المهمة نفسها بتركيبة مختلفة، وما زال يجتاز كل الفحوصات.`,
     whyThis: (name: string, reason: string, timing: string) =>
-      `${name}, ${reason} ${timing} إن لم يقنعك ذلك فأخبرني وسأستبدله.`,
+      `${name}: ${reason} ${timing} إن لم يقنعك ذلك فأخبرني وسأستبدله.`,
     whyAll: (lines: string) => `إليك منطقي خطوة بخطوة: ${lines} اعترض على أيٍّ منها وسأدافع عنه أو أستبدله.`,
     nothingStronger:
-      "هذا أقصى ما أستطيع الوصول إليه بما يوفّره هذا المتجر مع الحفاظ على سلامتك، لا يوجد ما أضيفه. إن أردت أقوى من ذلك، يمكن لصيدلي أو طبيب جلدية تقديم ما لا يُسمح لي باقتراحه.",
+      "هذا أقصى ما أستطيع الوصول إليه بما يوفّره هذا المتجر مع الحفاظ على سلامتك. لا يوجد ما أضيفه. إن أردت أقوى من ذلك، يمكن لصيدلي أو طبيب جلدية تقديم ما لا يُسمح لي باقتراحه.",
     sameAgain: (count: number) =>
-      `راجعت مرة أخرى وما زلت أقترح الخطوات الـ${count} نفسها، لا يوجد هنا ما يناسبك أكثر. أخبرني بما تريد تغييره وسأحاول مجدداً.`,
+      `راجعت مرة أخرى وما زلت أقترح الخطوات الـ${count} نفسها. لا يوجد هنا ما يناسبك أكثر. أخبرني بما تريد تغييره وسأحاول مجدداً.`,
     result: (count: number) =>
-      `هذا روتين بسيط يضم ${count} منتج مطابق من المتجر. أبقيته متحفظاً، جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح.`,
+      `هذا روتين بسيط يضم ${count} منتج مطابق من المتجر. أبقيته متحفظاً. جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح.`,
     photoNote:
       "وبما أنني رأيت بشرتك فعلاً، امنح هذا الروتين ستة أسابيع من الاستخدام المنتظم. إذا لم تلاحظ تحسّناً واضحاً بعد ذلك، فمن الأفضل أن تعرض الأمر على طبيب جلدية أو طبيب.",
     hairResult: (count: number) =>
       `هذا روتين للشعر وفروة الرأس من ${count} خطوات. فروة الرأس أبطأ من الوجه، فامنحه بضعة أسابيع من الغسل المنتظم، وجرّب أي منتج جديد على مساحة صغيرة أولاً.`,
     bodyResult: (count: number, area: string) =>
-      `هذا ما يوفّره المتجر لـ${area}, ${count} منتج، اخترتها لطيفة. جرّبها على مساحة صغيرة أولاً، وامنحها أسبوعين قبل الحكم عليها.`,
-    anythingElse: "هل أساعدك في شيء آخر، بشرتك أو شعرك؟ وإن كان هذا كل شيء، أترك لك تصفّح الروتين.",
-    whatElse: "تفضل، ما الذي يزعجك أيضاً؟",
+      `هذا ما يوفّره المتجر لـ${area}: ${count} منتج، اخترتها لطيفة. جرّبها على مساحة صغيرة أولاً، وامنحها أسبوعين قبل الحكم عليها.`,
+    anythingElse: "هل أساعدك في شيء آخر يخص بشرتك أو شعرك؟ وإن كان هذا كل شيء، أترك لك تصفّح الروتين.",
+    whatElse: "تفضل. ما الذي يزعجك أيضاً؟",
     wrapUp: "رائع. كل شيء في اللوحة متى ما كنت جاهزاً، وأنا هنا إن استجدّ شيء. اعتنِ بنفسك!",
-    nextConcern: "يسعدني المساعدة في هذا أيضاً، لنبدأ.",
+    nextConcern: "يسعدني المساعدة في هذا أيضاً. لنبدأ.",
     productSwappedIn: (name: string, oldName: string) =>
-      `فكرة موفقة، المتجر لديه ${name}. وضعتُه مكان ${oldName}، وما زال يجتاز كل الفحوصات التي أعطيتني إياها.`,
-    productAdded: (name: string, slot: string) => `فكرة موفقة، المتجر لديه ${name}. أضفته إلى روتينك ضمن خطوة ${slot}.`,
+      `فكرة موفقة. المتجر لديه ${name}. وضعتُه مكان ${oldName}، وما زال يجتاز كل الفحوصات التي أعطيتني إياها.`,
+    productAdded: (name: string, slot: string) => `فكرة موفقة. المتجر لديه ${name}. أضفته إلى روتينك ضمن خطوة ${slot}.`,
     productSoldOut: (name: string) =>
       `المتجر يعرض ${name} فعلاً، لكنه نافد من المخزون حالياً، لذا لن أضعه في روتينك. أخبرني بما تريد تحقيقه وسأجد لك بديلاً متوفراً.`,
     productBlocked: (name: string) =>
-      `المتجر لديه ${name}، لكنه لا يجتاز الفحوصات التي أعطيتني إياها، حساسيتك أو طبيعة بشرتك، لذا لن أضعه في روتينك.`,
-    productNotStocked: "بحثت في الكتالوج كاملاً، المتجر لا يوفّر هذا المنتج. أخبرني بما تريد تحقيقه وسأجد أقرب بديل متوفر.",
-    productHere: (name: string) => `خبر جيد، المتجر لديه ${name}. عرضته لك وسأبقيه في كل ما نبنيه معاً.`,
-    twoThings: "فهمت، هذان أمران، فلنأخذهما واحداً تلو الآخر: الشعر أولاً.",
+      `المتجر لديه ${name}، لكنه لا يجتاز الفحوصات المتعلقة بحساسيتك أو طبيعة بشرتك، لذا لن أضعه في روتينك.`,
+    productNotStocked: "بحثت في الكتالوج كاملاً. المتجر لا يوفّر هذا المنتج. أخبرني بما تريد تحقيقه وسأجد أقرب بديل متوفر.",
+    productHere: (name: string) => `خبر جيد: المتجر لديه ${name}. عرضته لك وسأبقيه في كل ما نبنيه معاً.`,
+    twoThings: "فهمت. هذان أمران، فلنأخذهما واحداً تلو الآخر: الشعر أولاً.",
     swapSoldOut:
-      "يوجد بديل لهذه الخطوة فعلاً، لكنه نافد من المخزون حالياً، أفضّل أن أترك لك ما يمكنك شراؤه اليوم بدل أن أضع ما لا يمكنك شراؤه.",
+      "يوجد بديل لهذه الخطوة فعلاً، لكنه نافد من المخزون حالياً. أفضّل أن أترك لك ما يمكنك شراؤه اليوم بدل أن أضع ما لا يمكنك شراؤه.",
     brandDropped: "تمام، استبعدت كل ما يحمل هذا الاسم نهائياً. هذا روتينك من دونه.",
-    youAreRight: "معك حق، كان خطئي، وقد أزلته الآن. هذا هو الروتين المصحّح.",
+    youAreRight: "معك حق. كان خطئي، وقد أزلته الآن. هذا هو الروتين المصحّح.",
     checkedClean:
-      "راجعت الروتين المعروض أمامك للتو، المنتج الذي لم ترغب به ليس فيه. إن كان شيء آخر يبدو خاطئاً، سمِّ المنتج وسأزيله.",
+      "راجعت الروتين المعروض أمامك للتو. المنتج الذي لم ترغب به ليس فيه. إن كان شيء آخر يبدو خاطئاً، سمِّ المنتج وسأزيله.",
     originOnly: (origin: "korean" | "french") =>
-      `تم، من الآن سأختار من العلامات ${origin === "korean" ? "الكورية" : "الفرنسية"} فقط. هذا روتينك بعد إعادة بنائه.`,
+      `تم. من الآن سأختار من العلامات ${origin === "korean" ? "الكورية" : "الفرنسية"} فقط. هذا روتينك بعد إعادة بنائه.`,
   },
 };
 

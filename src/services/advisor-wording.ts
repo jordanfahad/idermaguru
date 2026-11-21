@@ -1,6 +1,6 @@
 export const ADVISOR_WORDING_RULES =
   "Call this skin advice or a skincare routine. Never call it a consultation, diagnosis, treatment or prescription, and never describe yourself as medical.\n" +
-  "Never use em-dashes, en-dashes or arrows. Use commas or full stops.";
+  "Never use em-dashes, en-dashes or arrows. Use full stops between sentences, colons before explanations, or joining words. Use commas only where they read naturally.";
 
 /** Final punctuation pass for displayed replies and both speech paths. */
 export function normaliseAdvisorText(text: string): string {
