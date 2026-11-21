@@ -142,7 +142,7 @@ export function ConciergeConsultation({
           <Sparkles size={13} /> {tr("828 products matched live", "٨٢٨ منتجاً مطابقاً")}
         </aside>
         <aside className="cc-float cc-float-tr" aria-hidden="true">
-          <ShieldCheck size={13} /> {tr("Safety-checked, never a diagnosis", "مفحوص للسلامة — ليس تشخيصاً")}
+          <ShieldCheck size={13} /> {tr("Cosmetic skincare only", "عناية تجميلية بالبشرة فقط")}
         </aside>
         <aside className="cc-float cc-float-br" aria-hidden="true">
           🇦🇪 {tr("Arabic & English", "بالعربية والإنجليزية")}
@@ -172,7 +172,7 @@ export function ConciergeConsultation({
               )}
             </p>
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>
-              {tr("I agree, start my consultation", "أوافق وأبدأ الاستشارة")}
+              {tr("I agree, let's start", "أوافق، لنبدأ")}
             </button>
             <a className="cc-consent-more" href="/privacy-policy">
               {tr("How we handle your data", "كيف نتعامل مع بياناتك")}
@@ -182,8 +182,8 @@ export function ConciergeConsultation({
 
         <p className="cc-disclaimer">
           {tr(
-            "Cosmetic, over-the-counter guidance only — not a diagnosis or a substitute for medical care.",
-            "إرشاد تجميلي بدون وصفة فقط — ليس تشخيصاً ولا بديلاً عن الرعاية الطبية.",
+            "Cosmetic, over-the-counter guidance only, not a diagnosis or a substitute for medical care.",
+            "إرشاد تجميلي لمنتجات لا تحتاج وصفة طبية فقط، وليس تشخيصاً ولا بديلاً عن الرعاية الطبية.",
           )}
         </p>
       </main>
@@ -193,8 +193,8 @@ export function ConciergeConsultation({
           <button type="button" className="cc-alt-toggle" onClick={() => setShowForm((open) => !open)}>
             <ChevronDown size={16} className={showForm ? "cc-rot" : ""} />
             {showForm
-              ? tr("Hide the detailed form", "إخفاء النموذج التفصيلي")
-              : tr("Prefer a detailed form? Open the full intake", "تفضّل نموذجاً تفصيلياً؟ افتح الاستبيان الكامل")}
+              ? tr("Hide the form", "إخفاء النموذج")
+              : tr("Prefer a form? Open the full questionnaire", "تفضّل نموذجاً؟ افتح الاستبيان الكامل")}
           </button>
         </section>
       ) : null}

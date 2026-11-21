@@ -5,9 +5,9 @@ import { getLiveConsultationConfig } from "@/services/live-consultations";
 import { resolveMarket } from "@/lib/cicabelle-market";
 
 export const metadata: Metadata = {
-  title: "Live skin consultation | AI Derma Guru",
+  title: "Skin advice chat | AI Derma Guru",
   description:
-    "Talk to the AI skin advisor by voice or chat and get a safety-checked OTC routine built from the store's own catalogue.",
+    "Chat or talk with the AI skin advisor and get a simple skincare routine built from the store's own products.",
 };
 
 export const dynamic = "force-dynamic";
