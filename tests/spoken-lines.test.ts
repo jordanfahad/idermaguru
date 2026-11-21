@@ -103,7 +103,7 @@ describe("the GET door speaks every line we wrote — and nothing else", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   const ask = (text: string, lang: "en" | "ar" = "en") =>
-    speechGET(new Request(`http://localhost/api/voice-agent/speech?v=2&lang=${lang}&text=${encodeURIComponent(text)}`));
+    speechGET(new Request(`http://localhost/api/voice-agent/speech?v=4&lang=${lang}&text=${encodeURIComponent(text)}`));
 
   it("accepts every fixed line in both languages", async () => {
     for (const lang of ["en", "ar"] as const) {

@@ -18,7 +18,7 @@ import { blockedInMarket, fetchMarketPrices, formatMarketPrice, isAbroad, localP
  * instructions change.
  */
 function speechUrl(text: string, language: string) {
-  return `/api/voice-agent/speech?v=3&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
+  return `/api/voice-agent/speech?v=4&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
 }
 
 /**
@@ -265,7 +265,7 @@ const PROMPTS = {
 const UI = {
   en: {
     advisorName: "DermaGuru",
-    online: "Online, ask me anything",
+    online: "Online. Ask me anything",
     dismiss: "Dismiss",
     typeHere: "Ask me anything…",
     send: "Send",
@@ -277,18 +277,18 @@ const UI = {
     you: "You",
     agent: "Advisor",
     noVoice: "Voice isn't supported in this browser. Try Chrome or Safari, or just type below.",
-    denied: "I couldn't reach the microphone, either the browser blocked it, or this page hasn't allowed it. Type below and I'll answer just the same.",
+    denied: "I couldn't reach the microphone. Either the browser blocked it or this page hasn't allowed it. Type below and I'll answer just the same.",
     deniedEmbedded: "This page hasn't given me microphone access, so voice can't start here. Type below and I'll answer just the same.",
     save: "Save",
     saved: "Saved",
     cart: "Add routine to cart",
     view: "View",
     sponsored: "Sponsored",
-    error: "Something went wrong, give it another try.",
+    error: "Something went wrong. Please try again.",
     micTrouble:
-      "I'm not hearing anything from the microphone. Tap the mic to try again, or just type below, that always works.",
-    micIdle: "Still with you, tap the mic whenever you're ready to carry on.",
-    youSpeaking: "You're speaking, I'm listening",
+      "I'm not hearing anything from the microphone. Tap the mic to try again, or just type below. That always works.",
+    micIdle: "Still with you. Tap the mic whenever you're ready to carry on.",
+    youSpeaking: "You're speaking. I'm listening",
     advisorSpeaking: "Your advisor is speaking",
     hearAgain: "Hear that again",
     showSkin: "Show your skin",
@@ -307,7 +307,7 @@ const UI = {
       shows
         ? `That looks like ${shows} to me, and skin is all I can help with! Point the camera at the area you'd like help with and I'll take a proper look.`
         : "I don't think that's skin I'm looking at, and skin is all I can help with. Point the camera at the area you'd like help with and try again.",
-    cameraWhichPart: "I can see skin, but I can't quite tell which part of the body I'm looking at, whereabouts is this?",
+    cameraWhichPart: "I can see skin, but I can't quite tell which part of the body I'm looking at. Whereabouts is this?",
     cameraDenied: "I couldn't open the camera. Allow camera access, or just describe your skin.",
     cameraError: "The photo review didn't work. You can describe your skin instead.",
     liveTranscript: "Live transcript",
@@ -322,7 +322,7 @@ const UI = {
   },
   ar: {
     advisorName: "ديرما جورو",
-    online: "متصل، اسألني أي شيء",
+    online: "متصل. اسألني أي شيء",
     dismiss: "إغلاق",
     typeHere: "اسألني أي شيء…",
     send: "إرسال",
@@ -334,16 +334,16 @@ const UI = {
     you: "أنت",
     agent: "المستشار",
     noVoice: "الصوت غير مدعوم في هذا المتصفح. جرّب Chrome أو Safari، أو اكتب في الأسفل.",
-    denied: "تعذّر الوصول إلى الميكروفون، إمّا أن المتصفح منعه أو أن هذه الصفحة لم تسمح به. اكتب أدناه وسأجيبك بالمثل.",
+    denied: "تعذّر الوصول إلى الميكروفون. إمّا أن المتصفح منعه أو أن هذه الصفحة لم تسمح به. اكتب أدناه وسأجيبك بالمثل.",
     deniedEmbedded: "هذه الصفحة لم تمنحني إذن الميكروفون، لذا لا يمكن بدء الصوت هنا. اكتب أدناه وسأجيبك بالمثل.",
     save: "حفظ",
     saved: "محفوظ",
     cart: "أضف الروتين إلى السلة",
     view: "عرض",
     sponsored: "مموَّل",
-    error: "حدث خطأ، حاول مرة أخرى.",
+    error: "حدث خطأ. حاول مرة أخرى.",
     micTrouble: "لا يصلني صوت من الميكروفون. اضغط زر الميكروفون للمحاولة مجدداً، أو اكتب في الأسفل، فهذا يعمل دائماً.",
-    micIdle: "ما زلت معك، اضغط الميكروفون متى أردت المتابعة.",
+    micIdle: "ما زلت معك. اضغط الميكروفون متى أردت المتابعة.",
     youSpeaking: "أنت تتحدث، وأنا أستمع",
     advisorSpeaking: "مستشارك يتحدث",
     hearAgain: "أعِد السماع",
@@ -363,7 +363,7 @@ const UI = {
       shows
         ? `يبدو لي أن هذه ${shows}، ومساعدتي تقتصر على البشرة! وجّه الكاميرا إلى المنطقة التي تريد المساعدة بها وسألقي نظرة.`
         : "لا أعتقد أن ما أراه بشرة، ومساعدتي تقتصر على البشرة. وجّه الكاميرا إلى المنطقة المطلوبة وحاول مجدداً.",
-    cameraWhichPart: "أرى بشرة، لكن لا أستطيع تحديد أي جزء من الجسم أنظر إليه، أين هذه المنطقة تحديداً؟",
+    cameraWhichPart: "أرى بشرة، لكن لا أستطيع تحديد أي جزء من الجسم أنظر إليه. أين هذه المنطقة تحديداً؟",
     cameraDenied: "تعذّر فتح الكاميرا. اسمح بالوصول أو صف بشرتك بالكلمات.",
     cameraError: "لم تنجح مراجعة الصورة. يمكنك وصف بشرتك بدلاً من ذلك.",
     liveTranscript: "النص المباشر",
