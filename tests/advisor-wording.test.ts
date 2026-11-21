@@ -24,6 +24,22 @@ describe("advisor punctuation", () => {
     expect(normaliseAdvisorText(expected)).toBe(expected);
   });
 
+  it.each([
+    "Wait... then rinse.", "انتظر… ثم اغسل.", "Wait.... then rinse.",
+    "http://[::1]:3000/skin", "https://shop.example/a/../b", "www.example.com/a/../b",
+    "ftp://files.example.com/a/../b", "//shop.example.com/a/../b", "mailto:skin@example.com",
+    "https://shop.example/products/serum?q=a::b&path=../c",
+    "https://shop.example/a\u2014b/\u2192?q=...", "https://shop.example/path:",
+    "At 10:30, use 2.5% in a 1:2 ratio.",
+  ])("preserves syntax: %s", input => {
+    expect(normaliseAdvisorText(input)).toBe(input);
+    expect(normaliseAdvisorText(normaliseAdvisorText(input))).toBe(input);
+  });
+  it("still cleans prose around a protected URL and ellipsis", () => {
+    expect(normaliseAdvisorText("See \u2014 https://shop.example/a/../b then wait... \u2192 rinse."))
+      .toBe("See, https://shop.example/a/../b then wait..., rinse.");
+  });
+
   it.each(["en", "ar"] as const)("leaves every %s cache key unchanged", (lang) => {
     for (const line of fixedLines(lang)) expect(normaliseAdvisorText(line)).toBe(line);
   });
