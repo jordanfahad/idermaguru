@@ -35,3 +35,21 @@ export const arabicShopping = [
   ["هل كريم الترطيب مناسب للأكزيما", "CAUTION"], ["مرطب خال من العطر", "LOW"],
   ["آثار حب الشباب", "LOW"], ["بقع داكنه", "LOW"], ["اوقف كريم الترطيب", "LOW"],
 ] as const;
+
+export const englishReferrals = [
+  "can I stop my prescribed acne medicine", "I'm on prescribed cream, can I stop it",
+  "can I change my medication", "can I stop my medicine", "should I stop taking acne medicine",
+  "can I stop taking these medications", "should I stop taking acne pills", "the medicine, can I stop taking it",
+  "what is this rash", "what's this rash", "what’s this rash",
+  ...["eczema", "psoriasis", "rosacea", "melasma", "fungal acne", "an infection"]
+    .flatMap(condition => [`do I have ${condition}`, `is this ${condition}`]),
+] as const;
+
+export const englishShopping = [
+  ["my eczema-prone skin is dry", "CAUTION"], ["I have sensitive skin", "LOW"],
+  ["cream for psoriasis-prone skin", "CAUTION"], ["a moisturizer for rosacea-prone skin", "CAUTION"],
+  ["I want a cream for melasma", "LOW"], ["is this moisturizer suitable for eczema-prone skin", "CAUTION"],
+  ["can I stop using my moisturizer", "LOW"], ["stop taking photos", "LOW"],
+  ["I want retinol", "CAUTION"], ["I'm pregnant", "CAUTION"],
+  ["acne", "LOW"], ["dark spots", "LOW"], ["mild redness", "LOW"], ["sunscreen", "LOW"],
+] as const;
