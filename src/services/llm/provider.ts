@@ -3,6 +3,7 @@
 // enrichments off — usually never calls Anthropic at all. It is imported for
 // real the first time a request actually needs it.
 import type Anthropic from "@anthropic-ai/sdk";
+import { ADVISOR_WORDING_RULES } from "@/services/advisor-wording";
 import {
   ESCALATION_MESSAGE,
   type IntakeProfileInput,
@@ -86,7 +87,9 @@ When red flags are present:
 - Only suggest bland general care when appropriate, such as avoiding irritating actives, using gentle cleanser, moisturizer, sunscreen, and seeking professional care.
 
 Tone:
-Professional, trustworthy, clear, friendly, not alarmist, not overly medical.`;
+Professional, trustworthy, clear, friendly, not alarmist, not overly medical.
+
+${ADVISOR_WORDING_RULES}`;
 
 // Keeps non-streaming widget responses snappy and prevents Opus-class models from
 // leaking exploratory reasoning into the visible reply when extended thinking is off.

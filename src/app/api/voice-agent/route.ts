@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
 import { seedTenant } from "@/data/seed-catalog";
 import { tenantSlugForRequestHost } from "@/services/merchant-domains";
@@ -162,7 +163,7 @@ export async function POST(request: Request) {
     // conversation's own language. Anything else a merchant might configure
     // one day passes through untouched.
     const referralLine = (message?: string) => (message === ESCALATION_MESSAGE ? escalationMessage(lang) : message);
-    const say = (text: string) => localise(text, spoken, getLLMProvider());
+    const say = async (text: string) => normaliseAdvisorText(await localise(text, spoken, getLLMProvider()));
 
     /*
      * A tapped follow-up.
@@ -1541,7 +1542,7 @@ function speakable(spoken: LanguageCode, leadIn: string, question?: string): str
   if (spoken !== "en" && spoken !== "ar") return undefined;
   if (!question) return undefined;
   const prefix = leadIn.trim();
-  return prefix ? [prefix, question] : [question];
+  return (prefix ? [prefix, question] : [question]).map(normaliseAdvisorText);
 }
 
 /**
@@ -1554,7 +1555,7 @@ function speakable(spoken: LanguageCode, leadIn: string, question?: string): str
  */
 function speakParts(spoken: LanguageCode, ...parts: (string | undefined)[]): string[] | undefined {
   if (spoken !== "en" && spoken !== "ar") return undefined;
-  const clean = parts.map((part) => part?.trim()).filter((part): part is string => Boolean(part));
+  const clean = parts.map((part) => part ? normaliseAdvisorText(part) : "").filter(Boolean);
   return clean.length ? clean : undefined;
 }
 
@@ -2045,7 +2046,7 @@ async function summariseTopic(utterance: string, lang: AgentLang): Promise<strin
           content:
             "Reply with a two-to-four word noun phrase naming the topic of the user's message, " +
             "lowercase, no punctuation, no quotes. Examples: \"a leg pain\", \"tomorrow's weather\", " +
-            "\"last night's football\". Reply with the phrase only.",
+            "\"last night's football\". Reply with the phrase only.\n" + ADVISOR_WORDING_RULES,
         },
         { role: "user", content: utterance },
       ],

@@ -1,4 +1,5 @@
 import { normaliseTranscript, type AgentLang } from "./text";
+import { ADVISOR_WORDING_RULES } from "./advisor-wording";
 
 /**
  * How the advisor reacts to what it was just told.
@@ -321,4 +322,4 @@ export const REACTION_PROMPT =
   "Reply with ONE short sentence reacting to it as a person would — sympathy, concern, " +
   "warmth, or light humour if they were joking. Do not ask a question. Do not give advice. " +
   "Do not mention any product, ingredient or routine. Do not name any medical condition. " +
-  "Do not repeat their words back. Reply with the sentence only.";
+  "Do not repeat their words back. Reply with the sentence only.\n" + ADVISOR_WORDING_RULES;
