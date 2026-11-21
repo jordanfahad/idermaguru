@@ -150,13 +150,13 @@ export function ConciergeConsultation({
 
         <p className="cc-kicker">
           <span className="cc-dot" />
-          {tr("Live skin consultation", "استشارة بشرة مباشرة")}
+          {tr("Skin advice chat", "دردشة نصائح البشرة")}
         </p>
         <h1 className="cc-title">{tr("What's bothering your skin?", "ما الذي يزعج بشرتك؟")}</h1>
         <p className="cc-lead">
           {tr(
-            "Speak or type. The advisor asks the safety questions a good pharmacist would, then builds a routine from products this store actually stocks.",
-            "تحدّث أو اكتب. يسأل المستشار أسئلة السلامة التي يسألها الصيدلي الجيد، ثم يبني روتيناً من منتجات متوفرة فعلاً في المتجر.",
+            "Speak or type. The advisor asks a few quick questions about your skin, then builds a routine from products this store actually stocks.",
+            "تحدّث أو اكتب. يطرح المستشار بعض الأسئلة السريعة عن بشرتك، ثم يقترح روتيناً من منتجات متوفرة فعلاً في هذا المتجر.",
           )}
         </p>
 
