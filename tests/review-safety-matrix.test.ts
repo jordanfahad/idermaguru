@@ -165,6 +165,18 @@ for (const language of ["en", "ar"] as const) {
   });
 }
 
+describe("urgent reaction variants", () => {
+  it.each([
+    "my throat feels tight after that serum", "my lips are swelling after a cream",
+    "my face is getting swollen and I cant breath", "my vision is blurry after cream got in my eye",
+    "a rash with high temperature and chills", "شفايفي وارمه عقب الكريم", "نفسي مكتوم عقب الصبغه",
+    "عندي سخونه وطفح بيدي", "البقعه الحمرا قاعده توسع بسرعه",
+  ])("keeps urgency for %s", async utterance => {
+    const payload = await ask(utterance, /[\u0600-\u06ff]/u.test(utterance) ? "ar" : "en");
+    expect(payload).toMatchObject({ phase: "referral", products: [], safetyLevel: "URGENT" });
+  });
+});
+
 describe("phase ordering and retained safety context", () => {
   it.each([
     ["en", "a mole changed shape and bleeds", ["make it stronger", "ok show me products", "swap the serum"]],
