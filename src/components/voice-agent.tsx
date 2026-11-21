@@ -18,7 +18,7 @@ import { blockedInMarket, fetchMarketPrices, formatMarketPrice, isAbroad, localP
  * instructions change.
  */
 function speechUrl(text: string, language: string) {
-  return `/api/voice-agent/speech?v=4&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
+  return `/api/voice-agent/speech?v=5&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
 }
 
 /**
