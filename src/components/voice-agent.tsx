@@ -2138,6 +2138,14 @@ export function VoiceAgent({
     }
   }
 
+  // A page-language change switches this conversation in place. Remounting
+  // would replay the opening question and discard its slots and safety state.
+  useEffect(() => {
+    switchLang(initialLang);
+    // Only a change from the parent should trigger this switch. Detected speech
+    // and the inner language buttons can still choose a language independently.
+  }, [initialLang]);
+
   /**
    * The microphone button on the composer. There is no Voice/Chat decision to
    * make any more — typing answers in text, tapping this talks — so the one

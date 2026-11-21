@@ -163,7 +163,7 @@ export function ConciergeConsultation({
         </p>
 
         {aiConsent ? (
-          <VoiceAgent key={lang} initialLang={lang} market={market} initialQuestion={initialQuestion} />
+          <VoiceAgent initialLang={lang} market={market} initialQuestion={initialQuestion} />
         ) : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
