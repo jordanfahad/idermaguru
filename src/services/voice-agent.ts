@@ -16,6 +16,8 @@ export type { AgentLang };
 export { normaliseTranscript };
 
 export type AgentSlots = {
+  /** A medical referral stays in force until the client starts a fresh routine. */
+  referralLevel?: "REFER_CLINIC" | "URGENT";
   mainConcern?: string;
   skinType?: string;
   pregnantOrBreastfeeding?: boolean;
