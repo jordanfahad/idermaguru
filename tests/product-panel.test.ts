@@ -38,8 +38,8 @@ describe("opening about the product on the page", () => {
     expect(advisor).toMatch(/handleTurn\(payload, \{ silent: true \}\)/);
   });
 
-  it("does it once, and only with a product", () => {
-    expect(advisor).toMatch(/if \(!focusProduct \|\| openedRef\.current\) return;/);
+  it("does it once, with either a product or an initial question", () => {
+    expect(advisor).toMatch(/if \(\(!focusProduct && !initialQuestion\) \|\| openedRef\.current\) return;/);
   });
 
   it("stays silent, because nobody has tapped anything yet", () => {
