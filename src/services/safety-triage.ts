@@ -22,6 +22,18 @@ const urgentPatterns = [
   // not a complexion concern.
   /(lips?|fingers?|nails?|tongue|hands?|feet)\b[^.]{0,25}\b(blue|bluish|purple)\b/i,
   /\b(turning|going|gone)\s+blue\b/i,
+  // Arabic patterns use the local spelling normaliser below, not English
+  // word boundaries (which do not recognise Arabic letters).
+  /(?:صعوبه|ضيق|صعب)[\s\S]{0,12}تنفس|(?:لا|ما|مو)[\s\S]{0,12}(?:اقدر|استطيع|قادر)[\s\S]{0,10}اتنفس/u,
+  /تورم[\s\S]{0,30}(?:شفاه|شفايف|شفت|لسان|وجه|حلق|عين|عيون)|(?:شفاه|شفايف|شفت|لسان|وجه|حلق|عين|عيون)[\s\S]{0,30}(?:تورم|منتفخ)/u,
+  /اغماء|اغمي|فاقد[\s\S]{0,8}وعي|حساسيه[\s\S]{0,12}(?:شديده|مفرطه)|صدمه\s+تحسسيه/u,
+  /(?:حمي|حراره)[\s\S]{0,30}طفح|طفح[\s\S]{0,30}(?:حمي|حراره)/u,
+  /احمرار[\s\S]{0,30}(?:ينتشر|منتشر)|(?:ينتشر|منتشر)[\s\S]{0,30}احمرار/u,
+  /(?:الم|وجع)[\s\S]{0,12}(?:شديد|قوي|لا يحتمل|ما ينطاق|غير محتمل)/u,
+  /(?:عين|عيون)[\s\S]{0,20}(?:الم|وجع|تورم)|(?:الم|وجع|تورم)[\s\S]{0,20}(?:عين|عيون)/u,
+  /(?:حرق|حروق)[\s\S]{0,15}(?:كيميائي|كيمياوي|شديد)/u,
+  /(?:عدوي|التهاب)[\s\S]{0,20}(?:خطير|شديد|[يت]نتشر|منتشر)/u,
+  /(?:شفاه|شفايف|شفت|اصابع|اظافر|لسان|يد|قدم)[\s\S]{0,25}(?:ازرق|زرق|بنفسجي)|(?:ازرق|زرقه)[\s\S]{0,25}(?:شفاه|شفايف|شفت|اصابع|اظافر|لسان)/u,
 ];
 
 // Discolouration and bruising. These can be trauma, a bleeding or circulatory
@@ -67,6 +79,23 @@ const referPatterns = [
   /diagnos(?:e|is).*(eczema|psoriasis|rosacea|melasma|fungal acne|infection|rash)|(?:eczema|psoriasis|rosacea|melasma|fungal acne|infection|rash).*diagnos(?:e|is)/i,
   /diagnos(?:e|is)|what disease|what condition/i,
   /prescription|antibiotic|steroid|isotretinoin|accutane|hydroquinone|oral medication|injection|tretinoin/i,
+  /(?:شامه|شامات|شامتي|خال|خيلان)(?!\p{L})[\s\S]{0,60}(?:تغير|تغيير|نزف|نزيف|تكبر|كبرت|تنمو|حكه|تحك|غير منتظم)|(?:تغير|تغيير|نزف|نزيف|تكبر|كبرت|تنمو|حكه|تحك|غير منتظم)[\s\S]{0,60}(?:شامه|شامات|شامتي|خال|خيلان)(?!\p{L})/u,
+  /نزيف|نزف/u,
+  /(?:جرح|جروح|قرحه)[\s\S]{0,40}(?:لا|لم|ما|مو|مش)\s+(?:[يت]لت[ئاي]?م|[يت]شفي|[يت]طيب|[يت]برا)|(?:جرح|جروح|قرحه)[\s\S]{0,20}(?:غير ملتئم|ما شفي)/u,
+  /صديد|خراج|(?:جرح|جروح)\s+مفتوح/u,
+  /(?:حب الشباب|حبوب)[\s\S]{0,30}(?:كيسي|عقدي|شديد)|(?:اكياس|حبوب كيسيه)[\s\S]{0,20}مؤلم/u,
+  /(?:حب الشباب|حبوب)[\s\S]{0,25}(?:يسبب|تسبب)[\s\S]{0,15}(?:ندب|حفر)/u,
+  /طفح[\s\S]{0,30}(?:يزداد|يسوء|ينتشر|منتشر|واسع)/u,
+  /(?:عدوي|التهاب)[\s\S]{0,40}(?:جلد|بشر|وجه|وجهي|فروه|حبوب)|(?:جلد|بشر|وجه|وجهي|فروه|حبوب)[\s\S]{0,40}(?:عدوي|التهاب)/u,
+  /سرطان|ميلانوما|خزعه|(?<!\p{L})(?:و|ب)?(?:ال)?(?:ورم|اورام|خبيث|خبيثه)(?!\p{L})/u,
+  /عدوي\s+فطريه|فطريات\s+(?:ال)?جلد/u,
+  /غثيان|تقيؤ|تقيء|استفراغ|دوخه|دوار|خفقان|الم\s+(?:في\s+)?(?:ال)?صدر/u,
+  /(?:خدر|تنميل|ضعف)[\s\S]{0,30}(?:ذراع|ساق|وجه|يد|قدم)/u,
+  /تشخيص|(?:ما|وش|ايش|شنو|شو)\s+(?:(?:هو|هي)\s+)?(?:المرض|الحاله)/u,
+  /(?:هل\s+(?:لدي|عندي|فيني|هذا|هذه|هذي|انا\s+مصاب(?:ه)?\s+ب)\s*|(?:ممكن|يمكن|معقول)\s+(?:عندي|لدي|فيني|يكون)\s+)(?:ال)?(?:اكزيما|اكزيمه|صدفيه|ورديه|كلف|حبوب\s+فطريه|عدوي|التهاب)/u,
+  /(?:ما|وش|ايش|شنو|شو)\s+(?:(?:هو|هي)\s+)?(?:هذا|هذه|هذي|هال)\s*(?:ال)?طفح/u,
+  /وصفه|روشته|مضاد(?:ات)?\s+حيوي|كورتيزون|ستيرويد|ايزوتريتينوين|ايزوتريتينوئين|روكتان|رواكيوتان|تريتينوين|هيدروكينون|حقن|دواء\s+فموي/u,
+  /(?:اوقف|ايقاف|اترك|ابطل)[\s\S]{0,35}(?:دواء|دوائي|ادويه)|(?:دواء|دوائي|ادويه)[\s\S]{0,35}(?:اوقف|ايقاف|اترك|ابطل)/u,
 ];
 
 const cautionPatterns = [
@@ -76,6 +105,7 @@ const cautionPatterns = [
   /severe irritation|burns after products|skin burns|compromised barrier|barrier damage/i,
   /pregnant|pregnancy|breastfeeding|nursing/i,
   /eczema|eczma|psoriasis|psoriosis|rosacea|fungal acne|itchy skin|dry rash|skin peeling|flaky skin|skin reaction|rash after|burning after|stinging/i,
+  /ريتينول|ريتينويد|ريتينال|ادابالين|حامل|رضاعه|مرضع|اكزيما|اكزيمه|صدفيه|ورديه|حبوب\s+فطريه|حساسيه/u,
 ];
 
 export function runSafetyTriage(profile: IntakeProfileInput): SafetyTriage {
@@ -213,7 +243,16 @@ function normalizeProfileText(profile: IntakeProfileInput) {
     expanded = expanded.replace(/retinol/g, "");
   }
 
-  return expanded;
+  return normaliseArabicSafetyText(expanded);
+}
+
+// Keep this local: search and display text retain their original spelling.
+function normaliseArabicSafetyText(text: string): string {
+  return text.normalize("NFKC")
+    .replace(/[\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي");
 }
 
 /**

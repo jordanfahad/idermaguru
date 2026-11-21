@@ -165,6 +165,88 @@ export async function POST(request: Request) {
     const referralLine = (message?: string) => (message === ESCALATION_MESSAGE ? escalationMessage(lang) : message);
     const say = async (text: string) => normaliseAdvisorText(await localise(text, spoken, getLLMProvider()));
 
+    const before = (input.slots ?? {}) as AgentSlots;
+
+    // Inspect the raw utterance before product buttons or any conversation
+    // classifier can return. Stored slots cannot hide a new medical concern.
+    const rawSafety = runSafetyTriage({ mainConcern: input.utterance });
+
+    // Preserve the specific distress copy unless it would downgrade urgency.
+    //
+    // "I have a bullet wound" was answered with "Just to be clear, I only cover
+    // skin and hair here" — true, and a horrible thing to say to someone. The
+    // clinical triage below never saw it (no pattern in it mentions being shot)
+    // and the tangent classifier did exactly what it was built to do. This runs
+    // ahead of both: the reply is the same referral either way, but it opens by
+    // acknowledging what was actually said.
+    const distress = classifyDistress(input.utterance);
+    if (distress && (rawSafety.level !== "URGENT" || distress !== "urgent-care")) {
+      return NextResponse.json({
+        reply: await say(distressCopy(distress, lang)),
+        phase: "referral",
+        slots: before,
+        products: [],
+        safetyLevel: distress === "urgent-care" ? "REFER_CLINIC" : "URGENT",
+        language: spoken,
+        rtl: isRtl(spoken),
+      });
+    }
+
+    if (!rawSafety.recommendationAllowed) {
+      const line = rawSafety.level === "URGENT"
+        ? distressCopy("emergency", lang)
+        : referralLine(rawSafety.referralMessage) ?? copy.noProducts;
+      return NextResponse.json({
+        reply: await say(line),
+        phase: "referral",
+        slots: before,
+        products: [],
+        safetyLevel: rawSafety.level,
+        language: spoken,
+        rtl: isRtl(spoken),
+      });
+    }
+
+    // Once a child's age is known it holds for the rest of the session. Without
+    // this, every later turn fell through to the generic clinical referral —
+    // a shopper who answered "no" twice got a wall of text about breathing
+    // difficulties instead of the answer they had already been given.
+    if (isChild(before.ageYears)) {
+      return NextResponse.json({
+        reply: await say(childCopy(before.ageYears!, lang, Boolean(before.forSomeoneElse))),
+        phase: "referral",
+        slots: before,
+        products: [],
+        safetyLevel: "REFER_CLINIC",
+        language: spoken,
+        rtl: isRtl(spoken),
+      });
+    }
+
+    // SAFETY RUNS FIRST, ON EVERY TURN, BEFORE ANYTHING CAN SHORT-CIRCUIT IT.
+    //
+    // It used to run last, on the assembled profile. Two ways that failed: an
+    // answer fitting no slot was discarded before triage saw it ("I have blue
+    // patches"), and the tangent classifier below returned first, so "I feel
+    // nauseous" was answered with "I only cover skin and hair here" instead of
+    // being escalated. A shopper who says something alarming gets the referral
+    // no matter which question happens to be open.
+    const turnSafety = runSafetyTriage({
+      ...slotsToProfile(before, input.sessionId),
+      mainConcern: [before.mainConcern, input.utterance].filter(Boolean).join(". "),
+    });
+    if (!turnSafety.recommendationAllowed) {
+      return NextResponse.json({
+        reply: await say(turnSafety.level === "URGENT" ? distressCopy("emergency", lang) : referralLine(turnSafety.referralMessage) ?? copy.noProducts),
+        phase: "referral",
+        slots: before,
+        products: [],
+        safetyLevel: turnSafety.level,
+        language: spoken,
+        rtl: isRtl(spoken),
+      });
+    }
+
     /*
      * A tapped follow-up.
      *
@@ -253,29 +335,6 @@ export async function POST(request: Request) {
       });
     }
 
-    const before = (input.slots ?? {}) as AgentSlots;
-
-    // SOMEONE IN TROUBLE GETS A HUMAN ANSWER BEFORE ANY OTHER RULE APPLIES.
-    //
-    // "I have a bullet wound" was answered with "Just to be clear, I only cover
-    // skin and hair here" — true, and a horrible thing to say to someone. The
-    // clinical triage below never saw it (no pattern in it mentions being shot)
-    // and the tangent classifier did exactly what it was built to do. This runs
-    // ahead of both: the reply is the same referral either way, but it opens by
-    // acknowledging what was actually said.
-    const distress = classifyDistress(input.utterance);
-    if (distress) {
-      return NextResponse.json({
-        reply: await say(distressCopy(distress, lang)),
-        phase: "referral",
-        slots: before,
-        products: [],
-        safetyLevel: distress === "urgent-care" ? "REFER_CLINIC" : "URGENT",
-        language: spoken,
-        rtl: isRtl(spoken),
-      });
-    }
-
     // BAD NEWS THAT IS NOT AN EMERGENCY.
     //
     // "My dog died" was answered "That one's outside my world, I'm afraid —
@@ -298,46 +357,6 @@ export async function POST(request: Request) {
         phase: "asking",
         slots: pendingSorrow?.slots ?? before,
         products: [],
-        language: spoken,
-        rtl: isRtl(spoken),
-      });
-    }
-
-    // Once a child's age is known it holds for the rest of the session. Without
-    // this, every later turn fell through to the generic clinical referral —
-    // a shopper who answered "no" twice got a wall of text about breathing
-    // difficulties instead of the answer they had already been given.
-    if (isChild(before.ageYears)) {
-      return NextResponse.json({
-        reply: await say(childCopy(before.ageYears!, lang, Boolean(before.forSomeoneElse))),
-        phase: "referral",
-        slots: before,
-        products: [],
-        safetyLevel: "REFER_CLINIC",
-        language: spoken,
-        rtl: isRtl(spoken),
-      });
-    }
-
-    // SAFETY RUNS FIRST, ON EVERY TURN, BEFORE ANYTHING CAN SHORT-CIRCUIT IT.
-    //
-    // It used to run last, on the assembled profile. Two ways that failed: an
-    // answer fitting no slot was discarded before triage saw it ("I have blue
-    // patches"), and the tangent classifier below returned first, so "I feel
-    // nauseous" was answered with "I only cover skin and hair here" instead of
-    // being escalated. A shopper who says something alarming gets the referral
-    // no matter which question happens to be open.
-    const turnSafety = runSafetyTriage({
-      ...slotsToProfile(before, input.sessionId),
-      mainConcern: [before.mainConcern, input.utterance].filter(Boolean).join(". "),
-    });
-    if (!turnSafety.recommendationAllowed) {
-      return NextResponse.json({
-        reply: await say(referralLine(turnSafety.referralMessage) ?? copy.noProducts),
-        phase: "referral",
-        slots: before,
-        products: [],
-        safetyLevel: turnSafety.level,
         language: spoken,
         rtl: isRtl(spoken),
       });
