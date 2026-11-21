@@ -142,15 +142,15 @@ export function readsSorrow(input: string): Sorrow | null {
 const SORROW_COPY: Record<AgentLang, Record<Sorrow, string>> = {
   en: {
     grief:
-      "Oh no — I'm so sorry. That's a horrible thing to happen, and I'm sorry you're carrying it. I'm only a shop's skin advisor so I'm no use for that part, but I'm here whenever you want to talk about your skin or hair.",
+      "Oh no, I'm so sorry. That's a horrible thing to happen, and I'm sorry you're carrying it. I'm only a shop's skin advisor so I'm no use for that part, but I'm here whenever you want to talk about your skin or hair.",
     misfortune:
-      "I'm sorry — that sounds like a lot to be dealing with. I can't help with the bigger part of it, but I'm here for the skin and hair side whenever you want.",
+      "I'm sorry, that sounds like a lot to be dealing with. I can't help with the bigger part of it, but I'm here for the skin and hair side whenever you want.",
   },
   ar: {
     grief:
       "يؤسفني ذلك حقاً. هذا أمر مؤلم، وآسف لأنك تمرّ به. أنا مجرد مستشار بشرة في متجر ولا أفيدك في هذا الجانب، لكنني هنا متى أردت الحديث عن بشرتك أو شعرك.",
     misfortune:
-      "يؤسفني ذلك — يبدو أنك تتحمّل الكثير. لا أستطيع المساعدة في الجزء الأكبر، لكنني هنا لما يخص البشرة والشعر متى شئت.",
+      "يؤسفني ذلك، يبدو أنك تتحمّل الكثير. لا أستطيع المساعدة في الجزء الأكبر، لكنني هنا لما يخص البشرة والشعر متى شئت.",
   },
 };
 
@@ -202,23 +202,23 @@ const DISTRESS_COPY_BASE: Record<AgentLang, Record<Distress, string>> = {
     // Shock first, then the instruction. Somebody reading this is frightened,
     // and a sentence that opens by explaining our scope reads as indifference.
     bystander:
-      "Oh no — please call emergency services right now, before anything else.{DIAL} I'm only a shop's skin advisor and I'm not who you need for this. If you can, stay with them until help gets there.",
+      "Oh no, please call emergency services right now, before anything else.{DIAL} I'm only a shop's skin advisor and I'm not who you need for this. If you can, stay with them until help gets there.",
     emergency:
-      "Oh no — I'm so sorry, that sounds serious. Please call emergency services now, or get to the nearest hospital.{DIAL} This is well past anything I can help with, and it shouldn't wait on me.",
+      "Oh no, I'm so sorry, that sounds serious. Please call emergency services now, or get to the nearest hospital.{DIAL} This is well past anything I can help with, and it shouldn't wait on me.",
     "urgent-care":
-      "Oh no — I'm really sorry to hear that. That's not something I can help with, I'm afraid. The best thing you can do is call emergency services, or get to a hospital or a clinic near you and have it looked at properly.",
+      "Oh no, I'm really sorry to hear that. That's not something I can help with, I'm afraid. The best thing you can do is call emergency services, or get to a hospital or a clinic near you and have it looked at properly.",
     crisis:
-      "I'm really glad you said something, and I'm sorry you're carrying that. I'm only a shop's skin advisor, so I'm not the right help here — but please talk to someone who is, today: a doctor, a crisis line, or someone close to you. You shouldn't have to sit with it on your own.",
+      "I'm really glad you said something, and I'm sorry you're carrying that. I'm only a shop's skin advisor, so I'm not the right help here, but please talk to someone who is, today: a doctor, a crisis line, or someone close to you. You shouldn't have to sit with it on your own.",
   },
   ar: {
     bystander:
-      "يا إلهي — اتصل بالطوارئ الآن قبل أي شيء آخر.{DIAL} أنا مجرد مستشار بشرة في متجر ولستُ من تحتاجه هنا. وإن استطعت، ابقَ معه حتى تصل المساعدة.",
+      "يا إلهي، اتصل بالطوارئ الآن قبل أي شيء آخر.{DIAL} أنا مجرد مستشار بشرة في متجر ولستُ من تحتاجه هنا. وإن استطعت، ابقَ معه حتى تصل المساعدة.",
     emergency:
-      "يؤسفني ذلك حقاً — ما تصفه خطير. اتصل بالطوارئ الآن أو توجّه إلى أقرب مستشفى.{DIAL} هذا يتجاوز ما يمكنني المساعدة فيه، ولا يجب أن ينتظرني.",
+      "يؤسفني ذلك حقاً، ما تصفه خطير. اتصل بالطوارئ الآن أو توجّه إلى أقرب مستشفى.{DIAL} هذا يتجاوز ما يمكنني المساعدة فيه، ولا يجب أن ينتظرني.",
     "urgent-care":
       "يؤسفني سماع ذلك حقاً. للأسف هذا ليس شيئاً أستطيع مساعدتك فيه. الأفضل أن تتصل بالطوارئ أو تزور مستشفى أو عيادة قريبة ليفحصه مختص.",
     crisis:
-      "سعيد لأنك قلت ذلك، ويؤسفني ما تمرّ به. أنا مجرد مستشار بشرة في متجر ولست الجهة المناسبة هنا — لكن أرجو أن تتحدث اليوم مع من يستطيع المساعدة: طبيب، أو خط دعم، أو شخص قريب منك. لا يجب أن تواجه هذا وحدك.",
+      "سعيد لأنك قلت ذلك، ويؤسفني ما تمرّ به. أنا مجرد مستشار بشرة في متجر ولست الجهة المناسبة هنا، لكن أرجو أن تتحدث اليوم مع من يستطيع المساعدة: طبيب، أو خط دعم، أو شخص قريب منك. لا يجب أن تواجه هذا وحدك.",
   },
 };
 
@@ -265,18 +265,18 @@ export function readFeeling(input: string): Feeling | null {
 
 const FEELING_COPY: Record<AgentLang, Record<Feeling, string>> = {
   en: {
-    sore: "Ah, that sounds really uncomfortable — sorry you're dealing with it.",
-    frustrated: "That's exhausting, and I'm sorry — it's miserable when nothing seems to shift it.",
-    "self-conscious": "Nothing to be shy about — I get asked this more than you'd think.",
+    sore: "Ah, that sounds really uncomfortable, sorry you're dealing with it.",
+    frustrated: "That's exhausting, and I'm sorry, it's miserable when nothing seems to shift it.",
+    "self-conscious": "Nothing to be shy about, I get asked this more than you'd think.",
     worried: "That's a reasonable thing to worry about, and I'd rather you asked than sat on it.",
-    amused: "Ha — alright, noted.",
+    amused: "Ha, alright, noted.",
   },
   ar: {
-    sore: "يبدو هذا مزعجاً فعلاً — يؤسفني أنك تمرّ به.",
-    frustrated: "هذا مُرهق، ويؤسفني ذلك — من الصعب ألا يتحسّن شيء رغم المحاولات.",
-    "self-conscious": "لا داعي للحرج — يُسألني هذا كثيراً أكثر مما تتصوّر.",
+    sore: "يبدو هذا مزعجاً فعلاً، يؤسفني أنك تمرّ به.",
+    frustrated: "هذا مُرهق، ويؤسفني ذلك، من الصعب ألا يتحسّن شيء رغم المحاولات.",
+    "self-conscious": "لا داعي للحرج، يُسألني هذا كثيراً أكثر مما تتصوّر.",
     worried: "قلقك في محلّه، وأفضّل أن تسأل بدل أن تُبقيه في نفسك.",
-    amused: "ها — حسناً، فهمت.",
+    amused: "ها، حسناً، فهمت.",
   },
 };
 

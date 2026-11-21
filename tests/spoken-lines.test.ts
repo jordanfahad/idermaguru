@@ -35,6 +35,14 @@ describe("everything we wrote can be spoken from cache", () => {
       }
     });
 
+    it(`${lang}: keeps revised copy cacheable and free of dashes and arrows`, () => {
+      expect(fixed.has(copy.photoNote)).toBe(true);
+      expect(fixed.has(copy.noProducts)).toBe(true);
+      for (const line of fixed) {
+        expect(line).not.toMatch(/[\u2013\u2014\u2190-\u21ff\u27f0-\u27ff]/u);
+      }
+    });
+
     it(`${lang}: covers the lines that end a conversation`, () => {
       for (const kind of ["emergency", "urgent-care", "crisis"] as const) {
         expect(fixed.has(distressCopy(kind, lang))).toBe(true);
