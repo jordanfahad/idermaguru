@@ -51,6 +51,7 @@ const urgentPatterns = [
   /\b(?:cheek|jaw)\b[^.!?]{0,30}\bswollen\b[^.!?]{0,30}\bfever\b/i,
   /severe pain|unbearable pain/i,
   /chemical burn|severe burn/i,
+  /\bsevere\s+sunburn\b|\b(?:sunburn|burns?)\b[^.!?]{0,40}\bblister(?:s|ed|ing)?\b|\bblister(?:s|ed|ing)?\b[^.!?]{0,40}\b(?:sunburn|burns?)\b/i,
   /serious infection|spreading infection/i,
   // Cyanosis: blue lips, fingers or nails is a circulation/oxygen emergency,
   // not a complexion concern.
@@ -76,6 +77,7 @@ const urgentPatterns = [
   arEither("احمرار", "ينتشر|منتشر"), ar("حمرا|حمراء", "توسع|تنتشر", "سرعه"),
   ar(AR_PAIN, "شديد|قوي|لا\\s+يحتمل|ما\\s+ينطاق|غير\\s+محتمل"),
   ar("حرق|حروق", "كيميائي(?:ه)?|كيمياوي(?:ه)?|شديد(?:ه)?"),
+  arEither("حرق|حروق", "فقاعات|فقاقيع|بثور"),
   ar("عدوي|التهاب", "خطير|شديد|[يت]نتشر|منتشر"),
   arEither(`${AR_FACE}|اصابع(?:ي)?|اظافر(?:ي)?|يد(?:ي)?|قدم(?:ي)?`, "ازرق|زرق|زرقاء|زرقه|بنفسجي"),
 ];
