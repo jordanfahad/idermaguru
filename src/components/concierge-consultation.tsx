@@ -190,7 +190,7 @@ export function ConciergeConsultation({
         </p>
       </main>
 
-      {aiConsent && market === "AE" ? (
+      {aiConsent && !inApp && market === "AE" ? (
         <section className="cc-alt">
           <button type="button" className="cc-alt-toggle" onClick={() => setShowForm((open) => !open)}>
             <ChevronDown size={16} className={showForm ? "cc-rot" : ""} />
@@ -201,7 +201,7 @@ export function ConciergeConsultation({
         </section>
       ) : null}
 
-      {aiConsent && market === "AE" && showForm ? (
+      {aiConsent && !inApp && market === "AE" && showForm ? (
         <div className="cc-form-host">
           <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} />
         </div>
