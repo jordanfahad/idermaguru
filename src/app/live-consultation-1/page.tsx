@@ -15,9 +15,12 @@ export const dynamic = "force-dynamic";
 export default async function LiveConsultationOnePage({
   searchParams,
 }: {
-  searchParams: Promise<{ src?: string; lang?: string; country?: string }>;
+  searchParams: Promise<{ src?: string; lang?: string; country?: string; q?: string }>;
 }) {
   const params = await searchParams;
+  const initialQuestion = typeof params.q === "string"
+    ? params.q.replace(/\s+/g, " ").trim().slice(0, 300) || undefined
+    : undefined;
   // The app's chosen country when it sends one, else where the visitor is (Vercel's
   // edge geolocation): a shopper in Saudi Arabia or Kuwait sees that store, not the UAE's.
   const market = resolveMarket(params.country, (await headers()).get("x-vercel-ip-country"));
@@ -34,6 +37,7 @@ export default async function LiveConsultationOnePage({
       inApp={params.src === "cicabelle-app"}
       initialLang={params.lang === "ar" ? "ar" : "en"}
       market={market}
+      initialQuestion={initialQuestion}
     />
   );
 }
