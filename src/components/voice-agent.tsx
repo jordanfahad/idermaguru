@@ -448,6 +448,8 @@ export function VoiceAgent({
   const replayRef = useRef<string[]>([]);
   const [draft, setDraft] = useState("");
   const [products, setProducts] = useState<AgentProduct[]>([]);
+  const [referred, setReferred] = useState(false);
+  const referredRef = useRef(false);
   /**
    * The product the shopper is standing in front of.
    *
@@ -1205,6 +1207,7 @@ export function VoiceAgent({
         disclosure?: string;
         reply?: string;
         phase?: string;
+        safetyLevel?: string;
         speech?: string[];
       },
       // The opening turn on a product page arrives before anybody has tapped
@@ -1219,22 +1222,33 @@ export function VoiceAgent({
         // Only the two authored locales drive the interface copy.
         if (payload.language === "ar" || payload.language === "en") setLang(payload.language);
       }
-      if (Array.isArray(payload.products) && payload.products.length) {
+      const referral = payload.phase === "referral" || payload.phase === "urgent" ||
+        payload.safetyLevel === "URGENT" || payload.safetyLevel === "REFER_CLINIC";
+      if (referral) {
+        referredRef.current = true;
+        setReferred(true);
+        setProducts([]);
+        setFocus(null);
+        setSuggestions([]);
+        setDisclosure(null);
+        routinePosRef.current = null;
+      }
+      if (!referredRef.current && Array.isArray(payload.products) && payload.products.length) {
         setProducts(payload.products);
         setDisclosure(typeof payload.disclosure === "string" ? payload.disclosure : null);
       }
       // Only ever set, never cleared by a turn that carries none. What the
       // shopper is looking at does not stop being true because they asked
       // something else about it.
-      if (payload.focus) setFocus(payload.focus);
+      if (!referredRef.current && payload.focus) setFocus(payload.focus);
       // Assigned on every turn, not only when non-empty: an answered chip has
       // to disappear, and a turn that offers nothing has to clear what the
       // last one offered. The products above are deliberately not like this —
       // a routine stays on screen while the conversation carries on around it.
-      if (Array.isArray(payload.suggestions)) setSuggestions(payload.suggestions);
+      if (!referredRef.current && Array.isArray(payload.suggestions)) setSuggestions(payload.suggestions);
 
       const reply = normaliseAdvisorText(payload.reply ?? "");
-      const gotRoutine = Array.isArray(payload.products) && payload.products.length > 0;
+      const gotRoutine = !referredRef.current && Array.isArray(payload.products) && payload.products.length > 0;
       setTurns((current) => {
         const next: Turn[] = [...current, { role: "agent", text: reply }];
         // After this reply — the one that produced it — not at the end of
@@ -1256,7 +1270,7 @@ export function VoiceAgent({
       // "farewell" is the shopper saying they're done: reopening the mic after
       // goodbye is the shop assistant following you to the door.
       const keepGoing =
-        payload.phase !== "referral" && payload.phase !== "farewell" && continueRef.current;
+        !referredRef.current && payload.phase !== "farewell" && continueRef.current;
       const parts: string[] = Array.isArray(payload.speech) && payload.speech.length ? payload.speech : [reply];
       speakSequence(parts, () => {
         // Re-read, not just captured: the shopper may have chosen the keyboard
@@ -1440,7 +1454,7 @@ export function VoiceAgent({
         }
 
         if (startedRef.current) {
-          if (payload.focus) setFocus(payload.focus);
+          if (!referredRef.current && payload.focus) setFocus(payload.focus);
           return;
         }
         handleTurn(payload, { silent: true });
@@ -2174,7 +2188,11 @@ export function VoiceAgent({
 
   /** Clears the routine so the panel goes back to concerns and the intake restarts. */
   function resetRoutine() {
+    referredRef.current = false;
+    setReferred(false);
     setProducts([]);
+    setFocus(null);
+    setSuggestions([]);
     setDisclosure(null);
     routinePosRef.current = null;
     slotsRef.current = {};
@@ -2439,6 +2457,11 @@ export function VoiceAgent({
             preview, a notice and the call bar all want the same few hundred
             pixels of a phone drawer — the composer below it never does. */}
         <div className="va-dock-extras">
+          {referred ? (
+            <button type="button" className="va-restart" onClick={resetRoutine} disabled={busy}>
+              {t.startOver}
+            </button>
+          ) : null}
           {voiceLive ? (
             <div className={`va-callbar va-callbar-${phase}`} aria-live="polite">
               <span className="va-callbar-who">
