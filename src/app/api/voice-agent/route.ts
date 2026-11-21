@@ -58,6 +58,7 @@ import { jsonError, parseJson, RequestValidationError } from "../_shared";
 export const runtime = "nodejs";
 
 const SlotsSchema = z.object({
+  referralLevel: z.enum(["REFER_CLINIC", "URGENT"]).optional(),
   mainConcern: z.string().optional(),
   skinType: z.string().optional(),
   pregnantOrBreastfeeding: z.boolean().optional(),
@@ -138,6 +139,10 @@ async function catalogueForMarket(tenantSlug: string, market: CicabelleMarket | 
  * goes through runSafetyTriage + buildRecommendations, so the agent can never
  * name a product the engine filtered out.
  */
+function referredSlots(slots: AgentSlots, level: SafetyTriage["level"]): AgentSlots {
+  return { ...slots, referralLevel: level === "URGENT" ? "URGENT" : "REFER_CLINIC" };
+}
+
 export async function POST(request: Request) {
   try {
     const parsed = await parseJson(request, AgentSchema);
@@ -180,11 +185,25 @@ export async function POST(request: Request) {
     // ahead of both: the reply is the same referral either way, but it opens by
     // acknowledging what was actually said.
     const distress = classifyDistress(input.utterance);
+    // A new emergency can raise a retained referral, but no later shopping
+    // request or product chip can clear it. A fresh routine sends empty slots.
+    if (before.referralLevel && (before.referralLevel === "URGENT" ||
+      (rawSafety.level !== "URGENT" && (!distress || distress === "urgent-care")))) {
+      return NextResponse.json({
+        reply: await say(before.referralLevel === "URGENT" ? distressCopy("emergency", lang) : escalationMessage(lang)),
+        phase: "referral",
+        slots: before,
+        products: [],
+        safetyLevel: before.referralLevel,
+        language: spoken,
+        rtl: isRtl(spoken),
+      });
+    }
     if (distress && (rawSafety.level !== "URGENT" || distress !== "urgent-care")) {
       return NextResponse.json({
         reply: await say(distressCopy(distress, lang)),
         phase: "referral",
-        slots: before,
+        slots: referredSlots(before, distress === "urgent-care" ? "REFER_CLINIC" : "URGENT"),
         products: [],
         safetyLevel: distress === "urgent-care" ? "REFER_CLINIC" : "URGENT",
         language: spoken,
@@ -199,7 +218,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         reply: await say(line),
         phase: "referral",
-        slots: before,
+        slots: referredSlots(before, rawSafety.level),
         products: [],
         safetyLevel: rawSafety.level,
         language: spoken,
@@ -239,7 +258,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         reply: await say(turnSafety.level === "URGENT" ? distressCopy("emergency", lang) : referralLine(turnSafety.referralMessage) ?? copy.noProducts),
         phase: "referral",
-        slots: before,
+        slots: referredSlots(before, turnSafety.level),
         products: [],
         safetyLevel: turnSafety.level,
         language: spoken,
@@ -1007,7 +1026,7 @@ export async function POST(request: Request) {
         return NextResponse.json({
           reply: await say(escalationMessage(lang)),
           phase: "referral",
-          slots: before,
+          slots: referredSlots(before, "REFER_CLINIC"),
           products: [],
           safetyLevel: "REFER_CLINIC",
           language: spoken,
@@ -1059,7 +1078,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         reply: await say(copy.intimateArea),
         phase: "referral",
-        slots,
+        slots: referredSlots(slots, "REFER_CLINIC"),
         products: [],
         safetyLevel: "REFER_CLINIC",
         language: spoken,
@@ -1136,7 +1155,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         reply: await say(referralLine(safety.referralMessage) ?? copy.noProducts),
         phase: "referral",
-        slots,
+        slots: referredSlots(slots, safety.level),
         products: [],
         safetyLevel: safety.level,
         language: spoken,
