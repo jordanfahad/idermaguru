@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../src/app/api/voice-agent/route";
 import { ESCALATION_MESSAGE, ESCALATION_MESSAGE_AR } from "../src/domain/skincare";
 import { distressCopy } from "../src/services/empathy";
-import { arabicReferrals, arabicShopping, arabicUrgent } from "./fixtures/medical-safety";
+import { arabicReferrals, arabicShopping, arabicUrgent, englishReferrals, englishShopping } from "./fixtures/medical-safety";
 
 beforeEach(() => {
   vi.stubEnv("LLM_PROVIDER", "mock");
@@ -22,6 +22,17 @@ async function ask(utterance: string, context: Record<string, unknown> = {}) {
 }
 
 describe("medical safety before conversation routing", () => {
+  it.each(englishReferrals)("uses the English referral before the questionnaire: %s", async (utterance) => {
+    expect(await ask(utterance)).toMatchObject({
+      phase: "referral", safetyLevel: "REFER_CLINIC", products: [], language: "en", reply: ESCALATION_MESSAGE,
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(englishShopping)("keeps English cosmetic shopping available: %s", async (utterance) => {
+    expect((await ask(utterance)).phase).not.toBe("referral");
+  });
+
   it.each(arabicReferrals)("uses the authored Arabic referral: %s", async (utterance) => {
     expect(await ask(utterance)).toMatchObject({
       phase: "referral", safetyLevel: "REFER_CLINIC", products: [], language: "ar", reply: ESCALATION_MESSAGE_AR,
