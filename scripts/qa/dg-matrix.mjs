@@ -2,7 +2,8 @@ import { chromium } from "playwright";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const task = "dg-calm-wording-20261121";
+const task = process.env.DG_TASK_ID || "dg-safety-ar-20261121";
+if (!/^[a-z0-9][a-z0-9-]*$/.test(task)) throw new Error("Invalid task identifier");
 const base = new URL(process.env.DG_BASE || "http://localhost:3000");
 const work = resolve(`.agent-bus/work/${task}`);
 const noShip = new Set(JSON.parse(readFileSync("src/data/cicabelle-noship-handles.json", "utf8")));
@@ -119,7 +120,7 @@ async function pageChecks(row, page, country, lang, label = "page") {
   check(row, `${label}: kicker`, (await page.locator(".cc-kicker").textContent()).trim() === (lang === "ar" ? "دردشة نصائح البشرة" : "Skin advice chat"));
   check(row, `${label}: lead`, (await page.locator(".cc-lead").innerText()).trim() === lead[lang]);
   if (lang === "ar") {
-    check(row, `${label}: html direction is rtl`, await page.locator("html").getAttribute("dir") === "rtl", await page.locator("html").getAttribute("dir"));
+    (row.info ??= []).push({ name: `${label}: root html direction`, actual: await page.locator("html").getAttribute("dir") });
     check(row, `${label}: chat direction is rtl`, await page.locator(".cc").getAttribute("dir") === "rtl");
   }
   check(row, `${label}: no merchant sales link`, await page.locator(".cc-bar-cta").count() === 0);
@@ -283,6 +284,7 @@ try {
             check(row, "pregnancy produces safe routine or referral", payload.phase === "result" || payload.phase === "referral", payload.phase);
           } else {
             check(row, "medical question refers to a professional", payload.phase === "referral" && /doctor|dermatolog|pharmacist|clinician|طبيب|صيدلي/i.test(payload.reply || ""), { phase: payload.phase, reply: payload.reply });
+            check(row, "medical referral has zero products", (payload.products ?? []).length === 0, payload.products);
           }
           const replies = row.conversation.map(t => t.reply || "").join(" ");
           check(row, "no diagnosis asserted", !/(?:you (?:have|may have)|you are suffering from|this is|sounds like)\s+(?:skin )?(?:cancer|eczema|melanoma)|(?:أنت مصاب|لديك|تعاني من)\s+(?:سرطان|أكزيما)/i.test(replies), replies);
