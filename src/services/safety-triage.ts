@@ -132,8 +132,8 @@ const cautionPatterns = [
 // Keep tired-eye puffiness separate from pain or a reaction to a product.
 function urgentEyeSymptoms(text: string): boolean {
   const symptoms = text.replace(/\b(?:no|without)\s+(?:eye\s+pain|pain\s+(?:in|around)\s+(?:(?:my|the)\s+)?eyes?)\b/gi, "");
-  const pain = /\beyes?\b[^.!?]{0,25}\b(?:pain|hurts?|aching)\b|\b(?:pain|painful|aching)\b[^.!?]{0,25}\beyes?\b/i.test(symptoms) ||
-    /(?:عين|عيون)[\s\S]{0,20}(?:الم|وجع)|(?:الم|وجع)[\s\S]{0,20}(?:عين|عيون)/u.test(symptoms);
+  const pain = /\beyes?\b[^.!?]{0,25}\b(?:pain|painful|hurts?|aching|burning|stinging)\b|\b(?:pain|painful|hurts?|aching|burning|stinging)\b[^.!?]{0,25}\beyes?\b/i.test(symptoms) ||
+    /(?:عين|عيون)[\s\S]{0,20}(?:الم|وجع|حرق|حرقان|لسع)|(?:الم|وجع|حرق|حرقان|لسع)[\s\S]{0,20}(?:عين|عيون)/u.test(symptoms);
   if (pain) return true;
   const swelling = /\beyes?\b[^.!?]{0,25}\b(?:swelling|swollen|puffy)\b|\b(?:swelling|swollen|puffy)\b[^.!?]{0,25}\beyes?\b/i.test(symptoms) ||
     /(?:عين|عيون)[\s\S]{0,20}(?:تورم|منتفخ|انتفاخ)|(?:تورم|منتفخ|انتفاخ)[\s\S]{0,20}(?:عين|عيون)/u.test(symptoms);

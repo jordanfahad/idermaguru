@@ -1222,7 +1222,8 @@ export function VoiceAgent({
         // Only the two authored locales drive the interface copy.
         if (payload.language === "ar" || payload.language === "en") setLang(payload.language);
       }
-      const referral = payload.phase === "referral" || payload.phase === "urgent" ||
+      const referral = slotsRef.current.referralLevel === "URGENT" ||
+        slotsRef.current.referralLevel === "REFER_CLINIC" ||
         payload.safetyLevel === "URGENT" || payload.safetyLevel === "REFER_CLINIC";
       if (referral) {
         referredRef.current = true;
@@ -2238,8 +2239,8 @@ export function VoiceAgent({
   const routinePos = shown.length ? Math.min(routinePosRef.current ?? turns.length, turns.length) : -1;
 
   const bubble = (turn: Turn, index: number) => (
-    <p key={`${turn.role}-${index}-${turn.text.slice(0, 12)}`} className={`va-turn va-turn-${turn.role}`}>
-      <span className="va-sr">{turn.role === "user" ? t.you : t.agent}</span>
+    <p key={`${turn.role}-${index}-${turn.text.slice(0, 12)}`} className={`va-turn va-turn-${turn.role}`} dir="auto">
+      <span className="va-sr" dir="auto">{turn.role === "user" ? t.you : t.agent}</span>
       {turn.role === "agent" ? normaliseAdvisorText(turn.text) : turn.text}
     </p>
   );
@@ -2283,21 +2284,21 @@ export function VoiceAgent({
                   <div className="va-rx-noimg" />
                 )}
                 <div className="va-rx-body">
-                  <span className="va-rx-slot">
+                  <span className="va-rx-slot" dir="auto">
                     {product.slot}
                     {product.sponsored ? <em className="va-sponsored">{t.sponsored}</em> : null}
                   </span>
-                  <strong>{product.name}</strong>
-                  <p className="va-rx-reason">{normaliseAdvisorText(product.reason)}</p>
+                  <strong dir="auto">{product.name}</strong>
+                  <p className="va-rx-reason" dir="auto">{normaliseAdvisorText(product.reason)}</p>
                   {product.expectedResults ? (
                     <p className="va-rx-timing">
                       <Clock size={12} aria-hidden />
-                      <span>{normaliseAdvisorText(product.expectedResults)}</span>
+                      <span dir="auto">{normaliseAdvisorText(product.expectedResults)}</span>
                     </p>
                   ) : null}
-                  {product.cautions?.length ? <p className="va-rx-caution">{normaliseAdvisorText(product.cautions[0])}</p> : null}
+                  {product.cautions?.length ? <p className="va-rx-caution" dir="auto">{normaliseAdvisorText(product.cautions[0])}</p> : null}
                   <div className="va-rx-foot">
-                    <span className="va-price">{priceLabel(product)}</span>
+                    <span className="va-price" dir="auto">{priceLabel(product)}</span>
                     <button
                       type="button"
                       className={wishlist.includes(product.id) ? "va-icon-btn va-saved" : "va-icon-btn"}
@@ -2329,7 +2330,7 @@ export function VoiceAgent({
         <ShoppingCart size={15} />
         {t.cart}
       </a>
-      {disclosure ? <p className="va-disclosure">{disclosure}</p> : null}
+      {disclosure ? <p className="va-disclosure" dir="auto">{disclosure}</p> : null}
       <button type="button" className="va-restart" onClick={resetRoutine}>
         {t.startOver}
       </button>
@@ -2419,9 +2420,9 @@ export function VoiceAgent({
               <div className="va-rx-noimg" />
             )}
             <div className="va-focus-body">
-              {focus.brand ? <span className="va-focus-brand">{focus.brand}</span> : null}
-              <strong>{focus.name}</strong>
-              <span className="va-price">{priceLabel(focus)}</span>
+              {focus.brand ? <span className="va-focus-brand" dir="auto">{focus.brand}</span> : null}
+              <strong dir="auto">{focus.name}</strong>
+              <span className="va-price" dir="auto">{priceLabel(focus)}</span>
               <div className="va-focus-actions">
                 <button type="button" className="va-focus-add" onClick={() => addToParentCart(focus)}>
                   <ShoppingCart size={14} />
