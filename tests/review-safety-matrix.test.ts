@@ -265,7 +265,7 @@ describe("speech cache identity", () => {
     const statuses: Record<string, number> = {};
     for (const line of fixed) {
       const url = new URL("http://localhost/api/voice-agent/speech");
-      url.search = new URLSearchParams({ v: "4", lang: language, text: normaliseAdvisorText(line) }).toString();
+      url.search = new URLSearchParams({ v: "5", lang: language, text: normaliseAdvisorText(line) }).toString();
       const response = await speechGET(new Request(url));
       statuses[response.status] = (statuses[response.status] ?? 0) + 1;
       expect(response.status).toBe(503); // Membership accepted; synthesis unavailable without credentials.
