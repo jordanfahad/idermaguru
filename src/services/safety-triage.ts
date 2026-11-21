@@ -8,6 +8,25 @@ import {
 import { expandSearchText } from "@/data/search-keywords";
 import { MIN_ADVICE_AGE } from "@/services/audience";
 
+// JavaScript's \b does not delimit Arabic. Match complete, normalised tokens,
+// allowing common attached conjunctions, prepositions and the definite article.
+function arabicToken(source: string): string {
+  return `(?<![\\p{L}\\p{N}])(?:و)?(?:(?:ب|ل)?(?:ال)?|لل)(?:${source})(?![\\p{L}\\p{N}])`;
+}
+function ar(...tokens: string[]): RegExp {
+  return new RegExp(tokens.map(arabicToken).join("[^.!?؟]{0,60}"), "u");
+}
+function arEither(first: string, second: string): RegExp {
+  return new RegExp(`${ar(first, second).source}|${ar(second, first).source}`, "u");
+}
+const AR_EYE = "عين(?:ي|اي|ين)?|عيون(?:ي)?|جفون(?:ي)?|اجفان(?:ي)?";
+const AR_FACE = "شفاه(?:ي)?|شفايف(?:ي)?|شفت(?:ي|اي|ين)?|لسان(?:ي)?|وجه(?:ي)?|حلق(?:ي)?";
+const AR_SWELLING = "تورم|متورم(?:ه)?|وارم(?:ه)?|منتفخ(?:ه)?|انتفاخ|نفخه";
+const AR_PAIN = "الم|مؤلم(?:ه)?|المؤلم(?:ه)?|وجع|يوجع(?:ني)?|توجع(?:ني)?|بتوجع(?:ني)?|حرقان|حرقه|يحرق(?:ني)?|تحرق(?:ني)?|لسع|يلسع(?:ني)?|تلسع(?:ني)?";
+const AR_MOLE = "شامه|شامات|شامتي|خال(?!ي?\\s+من)|خيلان";
+const AR_WOUND = "جرح|جروح|قرحه";
+const AR_PRODUCTS = "كريم|سيروم|منتج|منتجات|مقشر|صبغه|ماسك|تونر|غسول|مرطب|صابون|مزيل\\s+(?:ال)?مكياج";
+
 const urgentPatterns = [
   /\b(?:can(?:not|'t|t)|unable\s+to)\s+breath(?:e)?\b/i,
   /\bthroat\b[^.!?]{0,25}\b(?:tight|closing|closed)\b|\btight\s+throat\b/i,
@@ -25,19 +44,19 @@ const urgentPatterns = [
   // not a complexion concern.
   /(lips?|fingers?|nails?|tongue|hands?|feet)\b[^.]{0,25}\b(blue|bluish|purple)\b/i,
   /\b(turning|going|gone)\s+blue\b/i,
-  // Arabic patterns use the local spelling normaliser below, not English
-  // word boundaries (which do not recognise Arabic letters).
-  /(?:صعوبه|ضيق|صعب)[\s\S]{0,12}تنفس|(?:لا|ما|مو)[\s\S]{0,12}(?:اقدر|استطيع|قادر)[\s\S]{0,10}اتنفس/u,
-  /(?:تورم|متورم|وارم|منتفخ)[\s\S]{0,30}(?:شفاه|شفايف|شفت|لسان|وجه|حلق)|(?:شفاه|شفايف|شفت|لسان|وجه|حلق)[\s\S]{0,30}(?:تورم|متورم|وارم|منتفخ)/u,
-  /(?:نفس|تنفس)[\s\S]{0,15}(?:مكتوم|ضيق)|حلق[\s\S]{0,15}(?:مقفل|مسكر)/u,
-  /اغماء|اغمي|فاقد[\s\S]{0,8}وعي|حساسيه[\s\S]{0,12}(?:شديده|مفرطه)|صدمه\s+تحسسيه/u,
-  /(?:حمي|حراره|سخونه)[\s\S]{0,30}طفح|طفح[\s\S]{0,30}(?:حمي|حراره|سخونه)/u,
-  /احمرار[\s\S]{0,30}(?:ينتشر|منتشر)|(?:ينتشر|منتشر)[\s\S]{0,30}احمرار/u,
-  /حمرا[\s\S]{0,30}(?:توسع|تنتشر)[\s\S]{0,12}بسرعه/u,
-  /(?:الم|وجع)[\s\S]{0,12}(?:شديد|قوي|لا يحتمل|ما ينطاق|غير محتمل)/u,
-  /(?:حرق|حروق)[\s\S]{0,15}(?:كيميائي|كيمياوي|شديد)/u,
-  /(?:عدوي|التهاب)[\s\S]{0,20}(?:خطير|شديد|[يت]نتشر|منتشر)/u,
-  /(?:شفاه|شفايف|شفت|اصابع|اظافر|لسان|يد|قدم)[\s\S]{0,25}(?:ازرق|زرق|بنفسجي)|(?:ازرق|زرقه)[\s\S]{0,25}(?:شفاه|شفايف|شفت|اصابع|اظافر|لسان)/u,
+  ar("صعوبه|ضيق|صعب", "تنفس"),
+  ar("لا|ما|مو", "اقدر|استطيع|قادر(?:ه)?", "اتنفس"),
+  arEither(AR_SWELLING, AR_FACE),
+  ar("نفس(?:ي)?|تنفس", "مكتوم|ضيق"),
+  ar("حلق(?:ي)?", "مقفل|مسكر"),
+  ar("اغماء|اغمي"), ar("فاقد", "وعي"),
+  ar("حساسيه", "شديده|مفرطه"), ar("صدمه\\s+تحسسيه"),
+  arEither("حمي|حراره|سخونه", "طفح"),
+  arEither("احمرار", "ينتشر|منتشر"), ar("حمرا|حمراء", "توسع|تنتشر", "سرعه"),
+  ar(AR_PAIN, "شديد|قوي|لا\\s+يحتمل|ما\\s+ينطاق|غير\\s+محتمل"),
+  ar("حرق|حروق", "كيميائي(?:ه)?|كيمياوي(?:ه)?|شديد(?:ه)?"),
+  ar("عدوي|التهاب", "خطير|شديد|[يت]نتشر|منتشر"),
+  arEither(`${AR_FACE}|اصابع(?:ي)?|اظافر(?:ي)?|يد(?:ي)?|قدم(?:ي)?`, "ازرق|زرق|زرقاء|زرقه|بنفسجي"),
 ];
 
 // Discolouration and bruising. These can be trauma, a bleeding or circulatory
@@ -94,28 +113,27 @@ const referPatterns = [
   /\b(?:stop|quit|change|replace|instead\s+of|alongside|doctor)\b[^.!?]{0,45}\bmy\s+(?:medication|medicine)\b/i,
   /\bmy\s+(?:medication|medicine)\b[^.!?]{0,45}\b(?:stop|quit|change|replace|instead\s+of|alongside|doctor)\b/i,
   /\bstop(?:\s+taking)?\b[^.!?]{0,40}\b(?:medicines?|medications?|pills?)\b|\b(?:medicines?|medications?|pills?)\b[^.!?]{0,40}\bstop(?:\s+taking)?\b/i,
-  /(?:شامه|شامات|شامتي|خال(?!ي?\s+من)|خيلان)(?!\p{L})[\s\S]{0,60}(?:تغير|تغيير|نزف|نزيف|تكبر|كبرت|تنمو|حكه|تحك|غير منتظم)|(?:تغير|تغيير|نزف|نزيف|تكبر|كبرت|تنمو|حكه|تحك|غير منتظم)[\s\S]{0,60}(?:شامه|شامات|شامتي|خال(?!ي?\s+من)|خيلان)(?!\p{L})/u,
-  /(?:شامه|شامتي|خال(?!ي?\s+من))(?!\p{L})[\s\S]{0,40}لون[\s\S]{0,12}غير/u,
-  /نزيف|نزف/u,
-  /(?:تطلع|يطلع|تسيل|يسيل)[\s\S]{0,12}(?<!\p{L})دم(?!\p{L})/u,
-  /(?:جرح|جروح|قرحه)[\s\S]{0,40}(?:لا|لم|ما|مو|مش)\s+(?:[يت]لت[ئاي]?م|الت[ائ]?م|[يت]شفي|[يت]طيب|[يت]برا)|(?:جرح|جروح|قرحه)[\s\S]{0,20}(?:غير ملتئم|ما شفي)/u,
-  /صديد|قيح|خراج|(?<!\p{L})(?:ال)?دمل(?!\p{L})|(?:جرح|جروح)\s+مفتوح/u,
-  /(?:حب الشباب|حبوب)[\s\S]{0,30}(?:كيسي|عقدي|شديد)|(?:اكياس|حبوب كيسيه)[\s\S]{0,20}مؤلم/u,
-  /(?:حب الشباب|حبوب)[\s\S]{0,25}(?:يسبب|تسبب)[\s\S]{0,15}(?:ندب|حفر)/u,
-  /طفح[\s\S]{0,30}(?:يزداد|يسوء|ينتشر|منتشر|واسع)/u,
-  /عدوي/u,
-  /سرطان|ميلانوما|خزعه|(?<!\p{L})(?:و|ب)?(?:ال)?(?:ورم|اورام|خبيث|خبيثه)(?!\p{L})/u,
-  /عدوي\s+فطريه|فطريات\s+(?:ال)?جلد/u,
-  /غثيان|تقيؤ|تقيء|استفراغ|دوخه|دوار|خفقان|الم\s+(?:في\s+)?(?:ال)?صدر/u,
-  /(?:خدر|تنميل|ضعف)[\s\S]{0,30}(?:ذراع|ساق|وجه|يد|قدم)/u,
-  /تشخيص|(?:ما|وش|ايش|شنو|شو)\s+(?:(?:هو|هي)\s+)?(?:المرض|الحاله)/u,
-  /(?:هل\s+(?:لدي|عندي|فيني|هذا|هذه|هذي|انا\s+مصاب(?:ه)?\s+ب)\s*|(?:ممكن|يمكن|معقول)\s+(?:عندي|لدي|فيني|يكون)\s+)(?:ال)?(?:اكزي?ما|اكزيمه|صدفيه|ورديه|كلف|حبوب\s+فطريه|عدوي|التهاب)/u,
-  /(?:هذا|هذه|هذي)\s+(?:ال)?(?:اكزي?ما|اكزيمه|صدفيه|ورديه)(?!\p{L})/u,
-  /(?:ما|وش|ايش|شنو|شو)\s+(?:(?:هو|هي)\s+)?(?:هذا|هذه|هذي|هال)\s*(?:ال)?طفح/u,
-  /وصفه[\s\S]{0,35}(?:طبيه|دكتور|طبيب|صيدليه|روشته)|(?:طبيه|دكتور|طبيب|صيدليه|روشته)[\s\S]{0,35}وصفه/u,
-  /روشته|مضاد(?:ات)?\s+حيوي|كورتيزون|ستيرويد|ايزوتريتينوين|ايزوتريتينوئين|روكتان|رواكيوتان|تريتينوين|ترتينوين|هيدروكينون|حقن|دواء\s+فموي/u,
-  /(?:دكتور|طبيب)[\s\S]{0,30}(?:عطاني|وصف|كتب)|(?:كتبه|وصفه|عطاني)[\s\S]{0,30}(?:دكتور|طبيب)/u,
-  /(?:اوقف|ايقاف|اترك|ابطل)[\s\S]{0,35}(?:دواء|دوائي|ادويه)|(?:دواء|دوائي|ادويه)[\s\S]{0,35}(?:اوقف|ايقاف|اترك|ابطل)/u,
+  arEither(AR_MOLE, "تغير|تغيرت|تغيير|نزف|نزيف|تنزف|تكبر|كبرت|تنمو|حكه|تحك|غير\\s+منتظم(?:ه)?"),
+  ar(AR_MOLE, "لون(?:ه|ها)?", "غير"),
+  ar("نزيف|نزف|ينزف|تنزف"), ar("تطلع|يطلع|تسيل|يسيل", "دم"),
+  ar(AR_WOUND, "(?:لا|لم|ما|مو|مش)\\s+(?:[يت]لت[ئاي]?م|الت[ائ]?م|[يت]شفي|تشفي|[يت]طيب|[يت]برا)|غير\\s+ملتئم|ما\\s+شفي"),
+  ar("صديد|قيح|خراج|دمل"), ar(AR_WOUND, "مفتوح(?:ه)?"),
+  ar("حب\\s+الشباب|حبوب", "كيسي(?:ه)?|عقدي(?:ه)?|شديد(?:ه)?"), ar("اكياس|حبوب\\s+كيسيه", "مؤلم(?:ه)?"),
+  ar("حب\\s+الشباب|حبوب", "يسبب|تسبب", "ندب(?:ات)?|حفر"),
+  ar("طفح", "يزداد|يسوء|ينتشر|منتشر|واسع"), ar("عدوي"),
+  ar("سرطان|ميلانوما|خزعه|ورم|اورام|خبيث(?:ه)?"),
+  ar("فطريات", "جلد"),
+  ar("غثيان|تقيؤ|تقيء|استفراغ|دوخه|دوار|خفقان"), ar("الم", "صدر"),
+  arEither("خدر|خدرت|تنميل|ضعف", "ذراع(?:ي)?|ساق(?:ي)?|وجه(?:ي)?|يد(?:ي)?|ايد(?:ي)?|قدم(?:ي)?"),
+  ar("تشخيص"), ar("ما|وش|ايش|شنو|شو", "مرض|حاله"),
+  ar("هل\\s+(?:لدي|عندي|فيني|هذا|هذه|هذي|انا\\s+مصاب(?:ه)?)|(?:ممكن|يمكن|معقول)\\s+(?:عندي|لدي|فيني|يكون)", "اكزي?ما|اكزيمه|صدفيه|ورديه|كلف|حبوب\\s+فطريه|عدوي|التهاب"),
+  ar("هذا|هذه|هذي", "اكزي?ما|اكزيمه|صدفيه|ورديه"),
+  ar("ما|وش|ايش|شنو|شو", "هذا|هذه|هذي|هالطفح|هال\\s+طفح", "طفح"),
+  ar("ما|وش|ايش|شنو|شو", "هالطفح"),
+  arEither("وصفه", "طبيه|دكتور|طبيب|صيدليه|روشته"),
+  ar("روشته|مضاد(?:ات)?\\s+حيوي(?:ه)?|هيدروكورتيزون|كورتيزون|ستيرويد|ايزوتريتينوين|ايزوتريتينوئين|روكتان|رواكيوتان|تريتينوين|ترتينوين|هيدروكينون|حقن|دواء\\s+فموي"),
+  arEither("دكتور|طبيب", "عطاني|وصف|كتب|كتبه|وصفه"),
+  arEither("اوقف(?:ه)?|ايقاف|اترك(?:ه)?|ابطل", "دواء|دوائي|ادويه"),
 ];
 
 const cautionPatterns = [
@@ -125,7 +143,7 @@ const cautionPatterns = [
   /severe irritation|burns after products|skin burns|compromised barrier|barrier damage/i,
   /pregnant|pregnancy|breastfeeding|nursing/i,
   /eczema|eczma|psoriasis|psoriosis|rosacea|fungal acne|itchy skin|dry rash|skin peeling|flaky skin|skin reaction|rash after|burning after|stinging/i,
-  /ريتينول|ريتينويد|ريتينال|ادابالين|حامل|رضاعه|مرضع|اكزيما|اكزيمه|صدفيه|ورديه|حبوب\s+فطريه|حساسيه/u,
+  ar("ريتينول|ريتينويد|ريتينال|ادابالين|حامل|رضاعه|مرضع|اكزيما|اكزيمه|صدفيه|ورديه|حبوب\\s+فطريه|حساسيه"),
 ];
 
 
@@ -133,21 +151,20 @@ const cautionPatterns = [
 function urgentEyeSymptoms(text: string): boolean {
   const symptoms = text.replace(/\b(?:no|without)\s+(?:eye\s+pain|pain\s+(?:in|around)\s+(?:(?:my|the)\s+)?eyes?)\b/gi, "");
   const pain = /\beyes?\b[^.!?]{0,25}\b(?:pain|painful|hurts?|aching|burning|stinging)\b|\b(?:pain|painful|hurts?|aching|burning|stinging)\b[^.!?]{0,25}\beyes?\b/i.test(symptoms) ||
-    /(?:عين|عيون)[\s\S]{0,20}(?:الم|وجع|حرق|حرقان|لسع)|(?:الم|وجع|حرق|حرقان|لسع)[\s\S]{0,20}(?:عين|عيون)/u.test(symptoms);
+    arEither(AR_EYE, AR_PAIN).test(symptoms);
   if (pain) return true;
   const swelling = /\beyes?\b[^.!?]{0,25}\b(?:swelling|swollen|puffy)\b|\b(?:swelling|swollen|puffy)\b[^.!?]{0,25}\beyes?\b/i.test(symptoms) ||
-    /(?:عين|عيون)[\s\S]{0,20}(?:تورم|منتفخ|انتفاخ)|(?:تورم|منتفخ|انتفاخ)[\s\S]{0,20}(?:عين|عيون)/u.test(symptoms);
+    arEither(AR_EYE, AR_SWELLING).test(symptoms);
   if (!swelling) return false;
-  const afterProduct = /\b(?:after|since)(?:\s+(?:using|applying|trying|the|a|that|this|new|my)){0,4}\s+(?:cream|serum|product|peel|dye)\b/i.test(text) ||
-    /(?:بعد|عقب|من)\s+(?:استخدام\s+)?(?:ال)?(?:كريم|سيروم|منتج|مقشر|صبغه)/u.test(text);
-  const tired = /\b(?:morning|sleep|late night|tired)\b|سهر|الصبح|الصباح|نوم/u.test(text);
-  return afterProduct || !tired || /\bsevere\b|شديد/u.test(text);
+  const afterProduct = /\b(?:after|since)(?:\s+(?:using|applying|trying|the|a|that|this|new|my)){0,4}\s+(?:cream|serum|product|peel|dye|toner|cleanser|mask|moisturis?er|moisturizer|makeup)\b/i.test(text) ||
+    new RegExp(`${arabicToken("بعد|عقب|من")}\\s+(?:(?:استخدام|استعمال|ما|حطيت|جربت|استعملت)\\s+){0,3}${arabicToken(AR_PRODUCTS)}`, "u").test(text);
+  return afterProduct || /\b(?:rash|breathing|severe)\b/i.test(text) || ar("طفح|تنفس|شديد(?:ه)?").test(text);
 }
 
-const skinInflammation = /التهاب[\s\S]{0,40}(?:جلد|بشر|وجه|فروه|حبوب)|(?:جلد|بشر|وجه|فروه|حبوب)[\s\S]{0,40}التهاب/u;
+const skinInflammation = arEither("التهاب", "جلد(?:ي)?|بشر(?:ه|تي|تك)?|وجه(?:ي)?|فروه|حبوب");
 function mildAcneInflammation(text: string): boolean {
-  const inflamedAcne = /(?:حبوب|حب الشباب)[\s\S]{0,30}(?:ملتهب|التهاب)|(?:ملتهب|التهاب)[\s\S]{0,30}(?:حبوب|حب الشباب)/u.test(text);
-  return inflamedAcne && !/شديد|قوي|خطير|عدوي|صديد|خراج|ينتشر|منتشر|حراره/u.test(text);
+  const inflamedAcne = arEither("حبوب|حب\\s+الشباب", "ملتهب(?:ه)?|التهاب").test(text);
+  return inflamedAcne && !ar("شديد|قوي|خطير|عدوي|صديد|خراج|ينتشر|منتشر|حراره").test(text);
 }
 
 export function runSafetyTriage(profile: IntakeProfileInput): SafetyTriage {
@@ -173,8 +190,15 @@ export function runSafetyTriage(profile: IntakeProfileInput): SafetyTriage {
     }
   }
 
+  // Remove only the cosmetic phrase, so a separate report of bleeding skin
+  // in the same message still refers.
+  const referralText = text
+    .replace(/\bbleeding[ -]edge\b/gi, " ")
+    .replace(/\b(?:colou?r|lipstick|makeup|lip\s+(?:tint|liner))\s+(?:is\s+)?bleed(?:s|ing)?\b/gi, " ")
+    .replace(/\bbleed(?:s|ing)?\s+(?:colou?r|lipstick|makeup)\b/gi, " ")
+    .replace(ar("ورم(?:\\s+خفيف)?\\s+تحت\\s+(?:ال)?(?:عين(?:ي)?|عيون(?:ي)?)"), " ");
   for (const pattern of referPatterns) {
-    if (pattern.test(text)) {
+    if (pattern.test(referralText)) {
       reasons.push(`Matched clinician referral red flag: ${pattern.source}`);
     }
   }
