@@ -588,7 +588,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|احمرار|حلاق[ةه]|منتج/;
+const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|احمرار|حلاق[ةه]|منتج|شفايف|شفاه/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;
