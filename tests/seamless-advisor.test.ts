@@ -153,7 +153,7 @@ describe("the conversation reads like one", () => {
   });
 
   it("names the speaker for a screen reader even though the bubble no longer labels it", () => {
-    expect(advisor).toMatch(/className="va-sr">\{turn\.role === "user" \? t\.you : t\.agent\}/);
+    expect(advisor).toMatch(/className="va-sr"[^>]*>\{turn\.role === "user" \? t\.you : t\.agent\}/);
   });
 });
 

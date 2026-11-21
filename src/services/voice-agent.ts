@@ -572,7 +572,7 @@ export function extractInlineSlots(input: string): Partial<AgentSlots> {
 }
 
 const SKIN_TERMS =
-  /\b(skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|lotion|balm|mascara|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
+  /\b(skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|cleansing|lotion|balm|mascara|makeup|nail\s+polish|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
 /**
  * How skin looks, as opposed to what it is attached to.
  *
@@ -588,7 +588,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|احمرار|حلاق[ةه]|منتج|شفايف|شفاه/;
+const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;
