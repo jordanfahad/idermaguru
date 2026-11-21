@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { normaliseAdvisorText } from "@/services/advisor-wording";
 import { Camera, Clock, ExternalLink, Heart, Loader2, Mic, RotateCcw, Send, ShoppingCart, Sparkles, Square, X } from "lucide-react";
 import { createOrbAudio, type OrbAudio } from "./voice-orb-audio";
 import { speechLocale } from "@/services/language";
@@ -17,7 +18,7 @@ import { blockedInMarket, fetchMarketPrices, formatMarketPrice, isAbroad, localP
  * instructions change.
  */
 function speechUrl(text: string, language: string) {
-  return `/api/voice-agent/speech?v=2&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
+  return `/api/voice-agent/speech?v=3&lang=${language === "ar" ? "ar" : "en"}&text=${encodeURIComponent(text)}`;
 }
 
 /**
@@ -915,7 +916,7 @@ export function VoiceAgent({
         window.clearTimeout(hardCap);
         onDone();
       };
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(normaliseAdvisorText(text));
       utterance.lang = speechLocale(spokenLangRef.current);
       const voice = pickVoice(synth, spokenLangRef.current);
       if (voice) utterance.voice = voice;
@@ -961,6 +962,7 @@ export function VoiceAgent({
   /** Natural OpenAI voice when configured; browser voice otherwise. */
   const speak = useCallback(
     async (text: string, onDone: () => void, preloadedUrl?: string) => {
+      text = normaliseAdvisorText(text);
       if (!text.trim()) {
         onDone();
         return;
@@ -1231,7 +1233,7 @@ export function VoiceAgent({
       // a routine stays on screen while the conversation carries on around it.
       if (Array.isArray(payload.suggestions)) setSuggestions(payload.suggestions);
 
-      const reply: string = payload.reply ?? "";
+      const reply = normaliseAdvisorText(payload.reply ?? "");
       const gotRoutine = Array.isArray(payload.products) && payload.products.length > 0;
       setTurns((current) => {
         const next: Turn[] = [...current, { role: "agent", text: reply }];
@@ -1412,7 +1414,7 @@ export function VoiceAgent({
          * turn in the conversation. Everything else is dropped.
          */
         // Ready for the tap, whether or not the shopper has got there first.
-        const line = typeof payload.reply === "string" ? payload.reply.trim() : "";
+        const line = typeof payload.reply === "string" ? normaliseAdvisorText(payload.reply) : "";
         if (line && payload.focus) {
           openingReplyRef.current = line;
           /*

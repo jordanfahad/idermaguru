@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
 import { DYNAMIC_SPEECH, rateLimit, SCRIPTED_SPEECH } from "@/lib/rate-limit";
 import { fixedLines } from "@/services/voice-agent";
@@ -46,7 +47,7 @@ const ARABIC_NOTE =
   " The text is Arabic: speak it as a native Gulf Arabic speaker would, with the same warmth and energy.";
 
 function instructionsFor(language?: "en" | "ar") {
-  const base = process.env.OPENAI_TTS_INSTRUCTIONS ?? DEFAULT_INSTRUCTIONS;
+  const base = `${process.env.OPENAI_TTS_INSTRUCTIONS ?? DEFAULT_INSTRUCTIONS}\n${ADVISOR_WORDING_RULES}`;
   return language === "ar" ? `${base}${ARABIC_NOTE}` : base;
 }
 
@@ -72,6 +73,7 @@ function instructionsFor(language?: "en" | "ar") {
 const FOREVER = "public, max-age=31536000, immutable";
 
 async function synthesise(text: string, language: "en" | "ar" | undefined, cacheable: boolean) {
+  text = normaliseAdvisorText(text);
   const apiKey = process.env.OPENAI_COMPATIBLE_API_KEY ?? process.env.OPENAI_API_KEY;
   if (!apiKey) {
     // Not an error state: the client speaks with the browser voice instead.
