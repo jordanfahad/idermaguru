@@ -185,6 +185,8 @@ try {
     check(row, "real focus product survives shared agent language switch", focus.length > 0 && JSON.stringify(await page.locator(".va-focus strong").allTextContents()) === JSON.stringify(focus), focus);
     check(row, "focus language switch keeps same agent node", await node.evaluate(element => element === document.querySelector(".va")));
     check(row, "focus language switch does not replay q", requests.filter(request => request.path === "/api/voice-agent").length === requestCount);
+    const chips = await page.locator(".va-picks .va-pick").evaluateAll(nodes => nodes.map(node => ({ text: node.textContent, direction: getComputedStyle(node).direction })));
+    check(row, "retained English product questions keep LTR punctuation", chips.length > 0 && chips.every(chip => chip.direction === "ltr"), chips);
     await snapshot(row, page, "arabic");
   });
 } finally {

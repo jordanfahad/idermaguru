@@ -831,6 +831,12 @@ export function extractAllergies(input: string): string[] | undefined {
   return specific.length ? Array.from(new Set(specific)).slice(0, 6) : undefined;
 }
 
+function arabicProductCount(count: number): string {
+  if (count === 1) return "منتج واحد";
+  if (count === 2) return "منتجان";
+  return `${count} ${count >= 3 && count <= 10 ? "منتجات" : "منتجاً"}`;
+}
+
 const COPY = {
   en: {
     greeting: "Hi, I'm your skin advisor. Tell me what's bothering your skin or hair.",
@@ -1035,7 +1041,7 @@ const COPY = {
     noProducts:
       "لم أجد في هذا المتجر ما يجتاز فحوصات السلامة بناءً على ما ذكرته. أفضّل أن أقول ذلك بدل أن أبيعك شيئاً لا يناسبك. يستحق الأمر أن تسأل صيدلياً وتخصّص لذلك بضع دقائق من وقتك.",
     noHairProducts:
-      "هذه مشكلة تتعلق بالشعر وفروة الرأس، وكتالوج هذا المتجر للعناية بالبشرة فقط، لذلك سأكون مخطئاً إن اقترحت منتجاً. لعلاج القشرة أو تساقط الشعر، ابدأ بشامبو مخصص من الصيدلية، ويمكن للصيدلي إرشادك.",
+      "هذه مشكلة تتعلق بالشعر وفروة الرأس، وكتالوج هذا المتجر للعناية بالبشرة فقط، لذلك سأكون مخطئاً إن اقترحت منتجاً. للقشرة أو تساقط الشعر، ابدأ بشامبو مخصص من الصيدلية، ويمكن للصيدلي إرشادك.",
     noBodyProducts: (area: string) =>
       `بحثت جيداً، وهذا المتجر لا يوفّر منتجات مخصصة لـ${area}. كل ما هنا للعناية بالوجه، ومنتجات الوجه على ${area} غالباً إهدار لمالك. الصيدلية لديها خيارات مخصصة للجسم، والصيدلي سيرشدك للمناسب.`,
     repeat: "عذراً، لم أسمع ذلك بوضوح.",
@@ -1107,7 +1113,7 @@ const COPY = {
     sameAgain: (count: number) =>
       `راجعت مرة أخرى وما زلت أقترح الخطوات الـ${count} نفسها. لا يوجد هنا ما يناسبك أكثر. أخبرني بما تريد تغييره وسأحاول مجدداً.`,
     result: (count: number) =>
-      `هذا روتين بسيط يضم ${count} منتج مطابق من المتجر. أبقيته متحفظاً. جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح.`,
+      `هذا روتينك من المتجر، فيه ${arabicProductCount(count)}. اخترته بسيطاً ولطيفاً. جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح.`,
     photoNote:
       "وبما أنني رأيت بشرتك فعلاً، امنح هذا الروتين ستة أسابيع من الاستخدام المنتظم. إذا لم تلاحظ تحسّناً واضحاً بعد ذلك، فمن الأفضل أن تعرض الأمر على طبيب جلدية أو طبيب.",
     hairResult: (count: number) =>
@@ -1155,11 +1161,11 @@ export function describePhoto(observations: string[], lang: AgentLang): string {
 
   if (lang === "ar") {
     const woven = lowered.length === 1 ? lowered[0] : `${lowered.slice(0, -1).join("، ")} و${lowered[lowered.length - 1]}`;
-    return `حسناً، ألقيتُ نظرة متأنية. أرى ${woven}. لا شيء مقلق فيما أراه، وهذا يعطيني صورة أوضح بكثير للعمل عليها.`;
+    return `حسناً، ألقيتُ نظرة متأنية. أرى ${woven}. هذا يعطيني صورة أوضح بكثير لاختيار روتين العناية ببشرتك.`;
   }
 
   const woven = lowered.length === 1 ? lowered[0] : `${lowered.slice(0, -1).join(", ")} and ${lowered[lowered.length - 1]}`;
-  return `Right, I've had a proper look. I can see ${woven}. Nothing there that worries me, and it gives me a much better picture to work from.`;
+  return `Right, I've had a proper look. I can see ${woven}. This gives me a clearer picture for choosing your skincare routine.`;
 }
 
 export function agentCopy(lang: AgentLang) {

@@ -2543,6 +2543,7 @@ export function VoiceAgent({
                   key={chip.ask}
                   type="button"
                   className="va-pick"
+                  dir="auto"
                   onClick={() => {
                     // The label is what the shopper said; the intent is what
                     // the server acts on. Sending only the words would put a
