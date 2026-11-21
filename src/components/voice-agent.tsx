@@ -2214,7 +2214,7 @@ export function VoiceAgent({
   const bubble = (turn: Turn, index: number) => (
     <p key={`${turn.role}-${index}-${turn.text.slice(0, 12)}`} className={`va-turn va-turn-${turn.role}`}>
       <span className="va-sr">{turn.role === "user" ? t.you : t.agent}</span>
-      {turn.text}
+      {turn.role === "agent" ? normaliseAdvisorText(turn.text) : turn.text}
     </p>
   );
 
@@ -2262,14 +2262,14 @@ export function VoiceAgent({
                     {product.sponsored ? <em className="va-sponsored">{t.sponsored}</em> : null}
                   </span>
                   <strong>{product.name}</strong>
-                  <p className="va-rx-reason">{product.reason}</p>
+                  <p className="va-rx-reason">{normaliseAdvisorText(product.reason)}</p>
                   {product.expectedResults ? (
                     <p className="va-rx-timing">
                       <Clock size={12} aria-hidden />
-                      <span>{product.expectedResults}</span>
+                      <span>{normaliseAdvisorText(product.expectedResults)}</span>
                     </p>
                   ) : null}
-                  {product.cautions?.length ? <p className="va-rx-caution">{product.cautions[0]}</p> : null}
+                  {product.cautions?.length ? <p className="va-rx-caution">{normaliseAdvisorText(product.cautions[0])}</p> : null}
                   <div className="va-rx-foot">
                     <span className="va-price">{priceLabel(product)}</span>
                     <button
