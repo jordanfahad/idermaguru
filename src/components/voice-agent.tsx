@@ -1381,7 +1381,7 @@ export function VoiceAgent({
   /** That line's audio, ready to play on the first tap. Used once. */
   const openingAudioRef = useRef<{ line: string; url: string } | null>(null);
   useEffect(() => {
-    if (!focusProduct || openedRef.current) return;
+    if ((!focusProduct && !initialQuestion) || openedRef.current) return;
     openedRef.current = true;
 
     // A pre-seeded question is a stronger instruction than "open about this",

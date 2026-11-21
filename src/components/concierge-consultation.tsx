@@ -22,6 +22,7 @@ export function ConciergeConsultation({
   inApp = false,
   initialLang = "en",
   market = "AE",
+  initialQuestion,
 }: {
   curatedProducts: LiveConsultationProduct[];
   vendorShares: LiveConsultationVendor[];
@@ -29,6 +30,7 @@ export function ConciergeConsultation({
   initialLang?: "en" | "ar";
   /** Cicabelle's Saudi/Kuwait store: local prices and links, nothing that cannot ship there. */
   market?: CicabelleMarket;
+  initialQuestion?: string;
 }) {
   const [showForm, setShowForm] = useState(false);
   /*
@@ -161,7 +163,7 @@ export function ConciergeConsultation({
         </p>
 
         {aiConsent ? (
-          <VoiceAgent key={lang} initialLang={lang} market={market} />
+          <VoiceAgent key={lang} initialLang={lang} market={market} initialQuestion={initialQuestion} />
         ) : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
