@@ -52,7 +52,7 @@ describe("opening about the product on the page", () => {
     // `products` renders under "Your routine — 1 step". The page's own product
     // arriving there mislabelled it AND displaced the chips, since the picks
     // panel only renders when products is empty.
-    expect(advisor).toMatch(/if \(payload\.focus\) setFocus\(payload\.focus\)/);
+    expect(advisor).toMatch(/if \(!referredRef\.current && payload\.focus\) setFocus\(payload\.focus\)/);
   });
 });
 
@@ -72,8 +72,8 @@ describe("the shopper getting there first", () => {
     expect(advisor).toMatch(/if \(startedRef\.current\) \{[\s\S]{0,160}return;\s*\}\s*handleTurn\(payload, \{ silent: true \}\)/);
   });
 
-  it("keeps the card, which is a fact about the page rather than a turn", () => {
-    expect(advisor).toMatch(/if \(startedRef\.current\) \{\s*if \(payload\.focus\) setFocus\(payload\.focus\);/);
+  it("keeps the card after an opening response only while shopping is allowed", () => {
+    expect(advisor).toMatch(/if \(startedRef\.current\) \{\s*if \(!referredRef\.current && payload\.focus\) setFocus\(payload\.focus\);/);
   });
 
   it("tracks started in a ref, because state does not reach an async closure", () => {
