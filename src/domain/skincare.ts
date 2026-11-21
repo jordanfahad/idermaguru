@@ -132,13 +132,13 @@ export const SPONSORED_DISCLOSURE =
 // "Based on what you shared, this may need a clinician's review" — accurate, and
 // a cold thing to read when you have just described something frightening.
 export const ESCALATION_MESSAGE =
-  "Thanks for telling me — and I'd rather be straight with you: what you're describing is one for a real clinician, not a shop's advisor. I can help with everyday over-the-counter skincare, but I can't diagnose this or work out what's behind it, and guessing wouldn't be fair to you. Please get it looked at by a dermatologist or doctor. If there's trouble breathing, swelling of the lips, tongue or face, a fever, redness spreading quickly, severe pain, or anything involving your eyes, don't wait for an appointment — go to urgent care.";
+  "Thanks for telling me, and I'd rather be straight with you: what you're describing is one for a real clinician, not a shop's advisor. I can help with everyday over-the-counter skincare, but I can't diagnose this or work out what's behind it, and guessing wouldn't be fair to you. Please get it looked at by a dermatologist or doctor. If there's trouble breathing, swelling of the lips, tongue or face, a fever, redness spreading quickly, severe pain, or anything involving your eyes, don't wait for an appointment, go to urgent care.";
 
 // The same words, authored in Arabic rather than machine-translated: safety
 // copy is spoken at the most frightening moment of a session, and its wording
 // must be as deliberate in Arabic as it is in English.
 export const ESCALATION_MESSAGE_AR =
-  "شكراً لأنك أخبرتني — وأفضّل أن أكون صريحاً معك: ما تصفه يحتاج طبيباً حقيقياً، لا مستشار متجر. أستطيع مساعدتك في العناية اليومية بالبشرة بمنتجات لا تحتاج وصفة، لكن لا يمكنني تشخيص حالتك أو معرفة ما وراءها، والتخمين ليس إنصافاً لك. من فضلك اعرض الأمر على طبيب جلدية أو طبيب. وإن كان هناك صعوبة في التنفس، أو تورّم في الشفتين أو اللسان أو الوجه، أو حمّى، أو احمرار ينتشر بسرعة، أو ألم شديد، أو أي شيء يخص العينين — فلا تنتظر موعداً، وتوجّه إلى الطوارئ فوراً.";
+  "شكراً لأنك أخبرتني، وأفضّل أن أكون صريحاً معك: ما تصفه يحتاج طبيباً حقيقياً، لا مستشار متجر. أستطيع مساعدتك في العناية اليومية بالبشرة بمنتجات لا تحتاج وصفة، لكن لا يمكنني تشخيص حالتك أو معرفة ما وراءها، والتخمين ليس إنصافاً لك. من فضلك اعرض الأمر على طبيب جلدية أو طبيب. وإن كان هناك صعوبة في التنفس، أو تورّم في الشفتين أو اللسان أو الوجه، أو حمّى، أو احمرار ينتشر بسرعة، أو ألم شديد، أو أي شيء يخص العينين، فلا تنتظر موعداً، وتوجّه إلى الطوارئ فوراً.";
 
 /** The clinician referral in the conversation's authored language. */
 export function escalationMessage(lang: "en" | "ar"): string {
@@ -148,4 +148,4 @@ export function escalationMessage(lang: "en" | "ar"): string {
 // Replaces assistant output that slips a diagnostic conclusion, a treat/cure/prevent
 // claim, or a guaranteed-result claim through the model (output gate, spec §3.3).
 export const OUTPUT_GATE_FALLBACK_MESSAGE =
-  "Let me keep this to general cosmetic guidance: a gentle routine (cleanse, moisturize, and use sunscreen during the day), introduce one new product at a time, and always follow each product's label. AI Derma Guru can't diagnose or promise to treat, cure, or prevent any condition — for a medical concern, please see a dermatologist or doctor.";
+  "Let me keep this to general cosmetic guidance: a gentle routine (cleanse, moisturize, and use sunscreen during the day), introduce one new product at a time, and always follow each product's label. AI Derma Guru can't diagnose or promise to treat, cure, or prevent any condition, for a medical concern, please see a dermatologist or doctor.";

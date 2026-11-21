@@ -861,7 +861,7 @@ export async function POST(request: Request) {
           if (followup === "why") {
             const reply = target
               ? copy.whyThis(target.name, target.reason, target.expectedResults)
-              : copy.whyAll(current.slice(0, 3).map((item) => `${item.slot} — ${item.reason}`).join(" "));
+              : copy.whyAll(current.slice(0, 3).map((item) => `${item.slot}, ${item.reason}`).join(" "));
             return NextResponse.json({
               reply: await say(reply),
               phase: "result",
@@ -1945,7 +1945,7 @@ function pickHairProducts(
       expectedResults:
         step === "shampoo"
           ? "Flaking and itch usually settle within two to four weeks of regular washes."
-          : "Hair and scalp are slow — most people give a new step six to eight weeks.",
+          : "Hair and scalp are slow, most people give a new step six to eight weeks.",
       cautions: ["Patch test before first use.", "Follow the label directions."],
       sponsored: false,
     };
@@ -2017,7 +2017,7 @@ function pickBodyProducts(
           ? `Chosen for the ${wants.slice(0, 2).join(" and ")} you described.`
           : "A gentle body step for what you described.",
         expectedResults:
-          "Body skin is slower than facial skin — most people give this six to eight weeks of daily use before judging it.",
+          "Body skin is slower than facial skin, most people give this six to eight weeks of daily use before judging it.",
         cautions: [
           "Patch test on a small area before first use.",
           "Stop use if severe irritation occurs.",
