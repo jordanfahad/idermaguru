@@ -78,8 +78,6 @@
   padding: 9px 15px; font-size: 12.5px; font-weight: 600; color: var(--cc-ink);
   box-shadow: 0 12px 30px rgba(27, 26, 23, 0.08); animation: cc-drift 7s ease-in-out infinite;
 }
-.cc-float-tl { top: 120px; left: -150px; }
-.cc-float-bl { bottom: 150px; left: -120px; animation-delay: 1.4s; }
 .cc-float-tr { top: 170px; right: -170px; animation-delay: 0.7s; }
 .cc-float-br { bottom: 120px; right: -130px; animation-delay: 2.1s; }
 @keyframes cc-drift {

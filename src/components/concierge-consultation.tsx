@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ShieldCheck, Sparkles, Star } from "lucide-react";
+import { ChevronDown, ShieldCheck } from "lucide-react";
 import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/live-consultations";
 import { LiveConsultationSearch } from "./live-consultation-search";
 import { VoiceAgent } from "./voice-agent";
@@ -10,6 +10,7 @@ import type { CicabelleMarket } from "@/lib/cicabelle-market";
 import "./concierge-consultation.css";
 
 const AI_CONSENT_KEY = "dg_ai_consent_v1";
+const MARKET_FLAGS: Record<CicabelleMarket, string> = { AE: "🇦🇪", SA: "🇸🇦", KW: "🇰🇼" };
 
 /**
  * The shopper-facing consultation: the voice/chat concierge is the product, and
@@ -150,17 +151,11 @@ export function ConciergeConsultation({
         <span className="cc-glow cc-glow-2" aria-hidden="true" />
 
         {/* floating trust cards, desktop only */}
-        <aside className="cc-float cc-float-tl" aria-hidden="true">
-          <Star size={13} /> {tr("4.9 shopper rating", "تقييم ٤٫٩")}
-        </aside>
-        <aside className="cc-float cc-float-bl" aria-hidden="true">
-          <Sparkles size={13} /> {tr("828 products matched live", "٨٢٨ منتجاً مطابقاً")}
-        </aside>
         <aside className="cc-float cc-float-tr" aria-hidden="true">
           <ShieldCheck size={13} /> {tr("Cosmetic skincare only", "عناية تجميلية بالبشرة فقط")}
         </aside>
         <aside className="cc-float cc-float-br" aria-hidden="true">
-          🇦🇪 {tr("Arabic & English", "بالعربية والإنجليزية")}
+          {MARKET_FLAGS[market]} {tr("Arabic & English", "بالعربية والإنجليزية")}
         </aside>
 
         <p className="cc-kicker">
