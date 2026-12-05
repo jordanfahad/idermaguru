@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
 
 const advisor = readFileSync(new URL("../src/components/voice-agent.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../src/components/voice-agent.css", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const embed = readFileSync(new URL("../src/app/advisor/advisor-embed.css", import.meta.url), "utf8");
+const embed = readFileSync(new URL("../src/app/(site)/advisor/advisor-embed.css", import.meta.url), "utf8");
 
 describe("the greeting is instant", () => {
   it("renders before the server has said anything", () => {

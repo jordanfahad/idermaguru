@@ -399,8 +399,10 @@ export function VoiceAgent({
   focusProduct,
   initialQuestion,
   market = "AE",
+  onLanguageChange,
 }: {
   initialLang?: Lang;
+  onLanguageChange?: (lang: Lang) => void;
   /** "full" is the shopper product; "compact" is the homepage demo. */
   variant?: "full" | "compact";
   /**
@@ -436,6 +438,9 @@ export function VoiceAgent({
   market?: CicabelleMarket;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  useEffect(() => {
+    onLanguageChange?.(lang);
+  }, [lang, onLanguageChange]);
   const [mode, setMode] = useState<Mode>("voice");
   const [phase, setPhase] = useState<Phase>("idle");
   const [turns, setTurns] = useState<Turn[]>([]);

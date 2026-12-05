@@ -72,7 +72,7 @@ describe("reading ADVISOR_HOSTS", () => {
  * rather than any of them throwing.
  */
 const widget = readFileSync(new URL("../public/dermaguru-widget.js", import.meta.url), "utf8");
-const advisorPage = readFileSync(new URL("../src/app/advisor/page.tsx", import.meta.url), "utf8");
+const advisorPage = readFileSync(new URL("../src/app/(site)/advisor/page.tsx", import.meta.url), "utf8");
 const agent = readFileSync(new URL("../src/components/voice-agent.tsx", import.meta.url), "utf8");
 const route = readFileSync(new URL("../src/app/api/voice-agent/route.ts", import.meta.url), "utf8");
 

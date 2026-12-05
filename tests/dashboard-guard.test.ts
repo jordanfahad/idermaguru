@@ -34,7 +34,7 @@ vi.mock("@/lib/tenant-context", () => ({
     }),
 }));
 
-const { default: DashboardPage } = await import("../src/app/dashboard/page");
+const { default: DashboardPage } = await import("../src/app/(site)/dashboard/page");
 const { default: sitemap } = await import("../src/app/sitemap");
 const { default: robots } = await import("../src/app/robots");
 

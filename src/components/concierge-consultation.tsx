@@ -64,6 +64,17 @@ export function ConciergeConsultation({
     }
   }, []);
   const [lang, setLang] = useState<"en" | "ar">(initialLang);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", lang);
+    window.history.replaceState(window.history.state, "", url);
+  }, [lang]);
+  useEffect(() => () => {
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+  }, []);
   // Runs after the frame check above, so the app flag always wins.
   useEffect(() => {
     if (inApp) setFramed(true);
@@ -165,7 +176,7 @@ export function ConciergeConsultation({
         </p>
 
         {aiConsent ? (
-          <VoiceAgent initialLang={lang} market={market} initialQuestion={initialQuestion} />
+          <VoiceAgent initialLang={lang} onLanguageChange={setLang} market={market} initialQuestion={initialQuestion} />
         ) : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
@@ -205,7 +216,7 @@ export function ConciergeConsultation({
 
       {aiConsent && !inApp && market === "AE" && showForm ? (
         <div className="cc-form-host">
-          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} snapshotsEnabled={snapshotsEnabled} />
+          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} snapshotsEnabled={snapshotsEnabled} initialLang={lang} onLanguageChange={setLang} />
         </div>
       ) : null}
     </div>

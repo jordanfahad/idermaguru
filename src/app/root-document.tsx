@@ -30,13 +30,15 @@ export const metadata: Metadata = {
     "A bilingual AI skin advisor and OTC skincare product discovery platform with safety-first recommendations.",
 };
 
-export default function RootLayout({
+export default function RootDocument({
   children,
+  lang = "en",
 }: Readonly<{
   children: React.ReactNode;
+  lang?: "en" | "ar";
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${plexArabic.variable}`}>
+    <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={`${fraunces.variable} ${inter.variable} ${plexArabic.variable}`}>
       <body>{children}</body>
     </html>
   );

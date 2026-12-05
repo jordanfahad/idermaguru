@@ -157,10 +157,14 @@ export function LiveConsultationSearch({
   curatedProducts,
   vendorShares = [],
   snapshotsEnabled = false,
+  initialLang = "en",
+  onLanguageChange,
 }: {
   curatedProducts: LiveConsultationProduct[];
   vendorShares?: LiveConsultationVendor[];
   snapshotsEnabled?: boolean;
+  initialLang?: Language;
+  onLanguageChange?: (lang: Language) => void;
 }) {
   const intakeRef = useRef<HTMLElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -181,7 +185,9 @@ export function LiveConsultationSearch({
   const [error, setError] = useState<string | null>(null);
   const [voiceListening, setVoiceListening] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState<string | null>(null);
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>(initialLang);
+  useEffect(() => { setLanguage(initialLang); }, [initialLang]);
+  useEffect(() => { onLanguageChange?.(language); }, [language, onLanguageChange]);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [result, setResult] = useState<{
     recommendation: RoutineRecommendation;
@@ -205,7 +211,6 @@ export function LiveConsultationSearch({
   });
 
   useEffect(() => {
-    if (/^ar/i.test(navigator.language)) setLanguage("ar");
     try {
       const saved = window.localStorage.getItem("ai-derma-recent-searches");
       if (saved) setRecentSearches(JSON.parse(saved).slice(0, 100));

@@ -109,6 +109,23 @@ export async function proxy(request: NextRequest) {
     }
   }
 
+  // Select a locale in the route tree so the root document can render its
+  // language without a global headers() read. Privacy variants are prerendered.
+  const lang = request.nextUrl.searchParams.get("lang") === "ar" ? "ar" : "en";
+  if (pathname === "/live-consultation-1" && lang === "ar") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/ar/live-consultation-1";
+    return NextResponse.rewrite(url);
+  }
+  if (pathname === "/privacy-policy") {
+    const inApp = request.nextUrl.searchParams.get("src") === "cicabelle-app";
+    if (lang === "ar" || inApp) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${lang}/privacy-policy/${inApp ? "app" : "web"}`;
+      return NextResponse.rewrite(url);
+    }
+  }
+
   if (isWidgetApi(pathname)) {
     if (request.method === "OPTIONS") {
       return new NextResponse(null, { status: 204, headers: corsHeaders() });

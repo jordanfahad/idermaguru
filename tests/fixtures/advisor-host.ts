@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { VoiceAgent } from "../../src/components/voice-agent";
 
 const css = readFileSync(new URL("../../src/components/voice-agent.css", import.meta.url), "utf8");
-const embed = readFileSync(new URL("../../src/app/advisor/advisor-embed.css", import.meta.url), "utf8");
+const embed = readFileSync(new URL("../../src/app/(site)/advisor/advisor-embed.css", import.meta.url), "utf8");
 
 /** Real advisor markup and styles, inside a store with its own floating chat button. */
 export function advisorHost(lang: "en" | "ar", width = 384, inset = 20) {

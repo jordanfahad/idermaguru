@@ -15,10 +15,13 @@ export const dynamic = "force-dynamic";
 
 export default async function LiveConsultationOnePage({
   searchParams,
+  params: routeParams,
 }: {
   searchParams: Promise<{ src?: string; lang?: string; country?: string; q?: string }>;
+  params: Promise<{ lang?: string }>;
 }) {
   const params = await searchParams;
+  const routeLang = (await routeParams).lang;
   const initialQuestion = typeof params.q === "string"
     ? params.q.replace(/\s+/g, " ").trim().slice(0, 300) || undefined
     : undefined;
@@ -36,7 +39,7 @@ export default async function LiveConsultationOnePage({
       curatedProducts={curatedProducts}
       vendorShares={config.vendors}
       inApp={params.src === "cicabelle-app"}
-      initialLang={params.lang === "ar" ? "ar" : "en"}
+      initialLang={(routeLang ?? params.lang) === "ar" ? "ar" : "en"}
       market={market}
       initialQuestion={initialQuestion}
       snapshotsEnabled={publicSnapshotsEnabled()}
