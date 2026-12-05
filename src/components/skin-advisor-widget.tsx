@@ -1,8 +1,8 @@
 "use client";
 
-import { Activity, AlertTriangle, Camera, Check, ExternalLink, Loader2, MessageCircle, Send, X } from "lucide-react";
+import { Activity, AlertTriangle, Check, ExternalLink, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CUSTOMER_DISCLAIMER, IMAGE_CONSENT_TEXT, type ProductCatalogItem, type RoutineRecommendation } from "@/domain/skincare";
+import { CUSTOMER_DISCLAIMER, type ProductCatalogItem, type RoutineRecommendation } from "@/domain/skincare";
 
 type WidgetProps = {
   tenantSlug?: string;
@@ -19,12 +19,10 @@ type ApiResult = {
 export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedded" }: WidgetProps) {
   const [open, setOpen] = useState(mode === "full");
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [tenantId, setTenantId] = useState<string | null>(null);
-  const [step, setStep] = useState<"intro" | "intake" | "image" | "results">("intro");
+  const [step, setStep] = useState<"intro" | "intake" | "results">("intro");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ApiResult | null>(null);
-  const [imageConsent, setImageConsent] = useState(false);
   const [form, setForm] = useState({
     ageRange: "",
     country: "",
@@ -70,7 +68,6 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
     }
 
     setSessionId(payload.sessionId);
-    setTenantId(payload.tenant.id);
     setStep("intake");
   }
 
@@ -103,17 +100,6 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
     setStep("results");
   }
 
-  async function uploadImage(file?: File) {
-    if (!file || !sessionId || !tenantId) return;
-    const body = new FormData();
-    body.set("sessionId", sessionId);
-    body.set("tenantId", tenantId);
-    body.set("accepted", String(imageConsent));
-    body.set("consentText", IMAGE_CONSENT_TEXT);
-    body.set("image", file);
-    await fetch("/api/upload-image", { method: "POST", body });
-  }
-
   const panel = (
     <section className="widget-panel" aria-label="AI Derma Guru widget">
       <div className="widget-header">
@@ -132,7 +118,7 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
         <div className="widget-step">
           <p className="privacy-note">{CUSTOMER_DISCLAIMER}</p>
           <p className="privacy-note">
-            Privacy: we use anonymous sessions, minimal data, optional image consent, and deletion/export endpoints.
+            Privacy: we use anonymous sessions and minimal data, with options to delete or export your session.
           </p>
           <button className="primary-button" type="button" onClick={start}>
             {loading ? <Loader2 className="spin" size={18} /> : <MessageCircle size={18} />}
@@ -206,38 +192,11 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
               Using prescription treatment
             </label>
           </div>
-          <button className="secondary-button" type="button" onClick={() => setStep("image")}>
-            <Camera size={18} />
-            Optional photo
-          </button>
           <button className="primary-button" type="button" onClick={submitIntake}>
             {loading ? <Loader2 className="spin" size={18} /> : <Send size={18} />}
             Get OTC routine
           </button>
           {error ? <p className="error-text">{error}</p> : null}
-        </div>
-      ) : null}
-
-      {step === "image" ? (
-        <div className="widget-step">
-          <p className="privacy-note">{IMAGE_CONSENT_TEXT}</p>
-          <label className="consent-box">
-            <input
-              checked={imageConsent}
-              onChange={(event) => setImageConsent(event.target.checked)}
-              type="checkbox"
-            />
-            I accept optional image-upload consent.
-          </label>
-          <input
-            accept="image/jpeg,image/png,image/webp"
-            disabled={!imageConsent}
-            type="file"
-            onChange={(event) => uploadImage(event.target.files?.[0])}
-          />
-          <button className="primary-button" type="button" onClick={submitIntake}>
-            Continue without photo
-          </button>
         </div>
       ) : null}
 

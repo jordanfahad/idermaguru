@@ -1,9 +1,9 @@
 "use client";
 
-import { Camera, ExternalLink, Heart, Loader2, Mic, Search, Send, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles } from "lucide-react";
+import { ExternalLink, Heart, Loader2, Mic, Search, Send, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { IMAGE_CONSENT_TEXT, type RoutineRecommendation } from "@/domain/skincare";
+import type { RoutineRecommendation } from "@/domain/skincare";
 import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/live-consultations";
 import { expandSearchText } from "@/data/search-keywords";
 
@@ -63,8 +63,6 @@ const copy = {
     currentActives: "Current actives or prescriptions",
     pregnant: "Pregnant or breastfeeding",
     prescription: "Using prescription treatment",
-    photoConsent: "Optional photo consent",
-    optionalPhoto: "Optional photo",
     getRoutine: "Get OTC routine",
     resultTitle: "See the recommended products for your concerns",
     resultIntro: "Start with this routine. Each step is selected for your concern, routine fit, and conservative OTC safety rules.",
@@ -104,8 +102,6 @@ const copy = {
     currentActives: "المكونات النشطة أو العلاجات الحالية",
     pregnant: "حامل أو مرضعة",
     prescription: "أستخدم علاجاً بوصفة طبية",
-    photoConsent: "الموافقة على صورة اختيارية",
-    optionalPhoto: "صورة اختيارية",
     getRoutine: "احصل على روتين OTC",
     resultTitle: "المنتجات المقترحة حسب مشكلتك",
     resultIntro: "ابدأ بهذا الروتين. كل خطوة مختارة حسب المشكلة، ملاءمة الروتين، وقواعد السلامة لمنتجات بدون وصفة.",
@@ -193,8 +189,6 @@ export function LiveConsultationSearch({
     sessionId?: string;
     tenantId?: string;
   } | null>(null);
-  const [imageConsent, setImageConsent] = useState(false);
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [form, setForm] = useState({
     mainConcern: "I have dull skin and want a simple routine.",
     ageRange: "",
@@ -325,16 +319,6 @@ export function LiveConsultationSearch({
       });
       const sessionPayload = await sessionResponse.json();
       if (!sessionResponse.ok) throw new Error(sessionPayload.error ?? "Could not start consultation.");
-
-      if (imageFile && imageConsent) {
-        const uploadBody = new FormData();
-        uploadBody.set("sessionId", sessionPayload.sessionId);
-        uploadBody.set("tenantId", sessionPayload.tenant.id);
-        uploadBody.set("accepted", "true");
-        uploadBody.set("consentText", IMAGE_CONSENT_TEXT);
-        uploadBody.set("image", imageFile);
-        await fetch("/api/upload-image", { method: "POST", body: uploadBody });
-      }
 
       const recommendationResponse = await fetch("/api/recommendations", {
         method: "POST",
@@ -726,23 +710,6 @@ export function LiveConsultationSearch({
                   type="checkbox"
                 />
                 {c.prescription}
-              </label>
-            </div>
-            <div className="live-image-option">
-              <label className="consent-box">
-                <input checked={imageConsent} onChange={(event) => setImageConsent(event.target.checked)} type="checkbox" />
-                {c.photoConsent}
-              </label>
-              <label className="secondary-button">
-                <Camera size={18} />
-                {imageFile ? imageFile.name : c.optionalPhoto}
-                <input
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={!imageConsent}
-                  hidden
-                  onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
-                  type="file"
-                />
               </label>
             </div>
             <button className="primary-button" type="button" onClick={getRoutine}>
