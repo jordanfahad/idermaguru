@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminSessionCookieName, verifyAdminSession } from "@/lib/admin-auth";
 import { isAdvisorHost } from "@/lib/advisor-hosts";
+import { resolveMarket } from "@/lib/cicabelle-market";
 
 // Endpoints the embeddable widget calls cross-origin from a merchant's store.
 const WIDGET_API_PREFIXES = ["/api/widget", "/api/chat", "/api/recommendations", "/api/events"];
@@ -121,7 +122,8 @@ export async function proxy(request: NextRequest) {
     const inApp = request.nextUrl.searchParams.get("src") === "cicabelle-app";
     if (lang === "ar" || inApp) {
       const url = request.nextUrl.clone();
-      url.pathname = `/${lang}/privacy-policy/${inApp ? "app" : "web"}`;
+      const market = resolveMarket(url.searchParams.get("country"), request.headers.get("x-vercel-ip-country"));
+      url.pathname = `/${lang}/privacy-policy/${inApp ? `app-${market}` : "web"}`;
       return NextResponse.rewrite(url);
     }
   }

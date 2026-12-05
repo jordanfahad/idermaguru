@@ -159,10 +159,10 @@ export function ConciergeHome() {
               <span className="cg-hide-sm">{c.whatsapp}</span>
             </a>
           ) : null}
-          <a className="cg-book" href="/live-consultation-1">
+          <Link className="cg-book" href="/live-consultation-1">
             {c.announceCta}
             <ArrowRight size={15} />
-          </a>
+          </Link>
         </span>
       </div>
 

@@ -14,4 +14,12 @@ describe("public snapshot disclosure follows the server flag", () => {
     }));
     expect(html.includes("Public consultation snapshots are saved as clickable pages.")).toBe(value === "true");
   });
+
+  it.each(["false", "true"])("gates the Arabic disclosure when the flag is %s", (value) => {
+    vi.stubEnv("PUBLIC_SNAPSHOTS_ENABLED", value);
+    const html = renderToStaticMarkup(createElement(LiveConsultationSearch, {
+      curatedProducts: [], initialLang: "ar", snapshotsEnabled: publicSnapshotsEnabled(),
+    }));
+    expect(html.includes("يتم حفظ ملخصات الاستشارات العامة كصفحات قابلة للنقر.")).toBe(value === "true");
+  });
 });

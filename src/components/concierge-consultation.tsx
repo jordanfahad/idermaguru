@@ -184,7 +184,9 @@ export function ConciergeConsultation({
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>
               {tr("I agree, let's start", "أوافق، لنبدأ")}
             </button>
-            <a className="cc-consent-more" href="/privacy-policy">
+            <a className="cc-consent-more" href={`/privacy-policy?${new URLSearchParams({
+              ...(inApp ? { src: "cicabelle-app" } : {}), lang, country: market,
+            })}`}>
               {tr("How we handle your data", "كيف نتعامل مع بياناتك")}
             </a>
           </section>

@@ -15,7 +15,12 @@ describe("server language routing", () => {
 
   it.each(["en", "ar"])("selects a static %s app privacy page", async (lang) => {
     const response = await proxy(request(`/privacy-policy?src=cicabelle-app&lang=${lang}`));
-    expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe(`/${lang}/privacy-policy/app`);
+    expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe(`/${lang}/privacy-policy/app-AE`);
+  });
+
+  it.each(["AE", "SA", "KW"])("preserves the selected %s market through static privacy navigation", async (country) => {
+    const response = await proxy(request(`/privacy-policy?src=cicabelle-app&lang=ar&country=${country}`));
+    expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe(`/ar/privacy-policy/app-${country}`);
   });
 
   it("selects Arabic web privacy without changing merchant-host restrictions", async () => {

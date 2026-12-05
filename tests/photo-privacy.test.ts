@@ -113,4 +113,12 @@ describe("photos are never persisted", () => {
     expect(response.status).toBe(502);
     expect(log).toHaveBeenCalledExactlyOnceWith("vision upstream failed", 502);
   });
+
+  it("does not log photo bytes embedded in a JSON parsing exception", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(new Response(image, { status: 200 }));
+    const response = await reviewPhoto(request());
+    expect(response.status).toBe(502);
+    expect(log).toHaveBeenCalledExactlyOnceWith("vision request failed");
+  });
 });

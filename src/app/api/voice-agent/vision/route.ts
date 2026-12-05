@@ -184,8 +184,9 @@ export async function POST(request: Request) {
       // instead of a face routine.
       bodyArea: SUBJECT_AREAS[subject],
     });
-  } catch (error) {
-    console.error("vision request failed", error instanceof Error ? error.message : "unknown");
+  } catch {
+    // JSON and transport errors may contain upstream text, including image data.
+    console.error("vision request failed");
     return jsonError("Could not review the photo.", 502);
   }
 }

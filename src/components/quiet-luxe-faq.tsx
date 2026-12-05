@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { faqItems } from "@/content/site";
 import { DgShell, useDg } from "@/components/dg/dg-shell";
 
@@ -54,7 +55,7 @@ function FaqContent() {
             <h2>{tr("Still have a question?", "لا يزال لديك سؤال؟")}</h2>
             <p>{tr("Try the advisor yourself — including its safety referrals — or reach the team.", "جرّب المستشار بنفسك — بما في ذلك إحالات الأمان — أو تواصل مع الفريق.")}</p>
             <div className="cta-actions">
-              <a href="/live-consultation-1" className="btn btn-white">{tr("Try the live consultation →", "جرّب الاستشارة المباشرة →")}</a>
+              <Link href="/live-consultation-1" className="btn btn-white">{tr("Try the live consultation →", "جرّب الاستشارة المباشرة →")}</Link>
               <a href="mailto:hello@idermaguru.com" className="btn btn-ghost-light">{tr("Contact the team", "تواصل مع الفريق")}</a>
             </div>
           </div>

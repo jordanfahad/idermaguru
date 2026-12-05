@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { PLANS } from "@/lib/plans";
 import { DgShell, useDg } from "@/components/dg/dg-shell";
 import { DgSubscribeButton } from "@/components/dg/dg-subscribe-button";
@@ -139,7 +140,7 @@ function PricingContent() {
             <h2>{tr("Pick a price. Start growing.", "اختر السعر. وابدأ النمو.")}</h2>
             <p>{tr("Launch the advisor on your store in minutes. No long contracts, no per-sale cut.", "أطلق المستشار على متجرك في دقائق. بلا عقود طويلة ولا عمولة على المبيعات.")}</p>
             <div className="cta-actions">
-              <a href="/live-consultation-1" className="btn btn-white">{tr("See it live", "شاهده مباشرة")}</a>
+              <Link href="/live-consultation-1" className="btn btn-white">{tr("See it live", "شاهده مباشرة")}</Link>
               <a href="mailto:hello@idermaguru.com" className="btn btn-ghost-light">{tr("Talk to us", "تواصل معنا")}</a>
             </div>
           </div>
