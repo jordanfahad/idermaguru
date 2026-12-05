@@ -41,6 +41,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("OPENAI_COMPATIBLE_API_KEY", "test-only-photo-key");
+  vi.stubEnv("OPENAI_VISION_MODEL", undefined);
 });
 
 afterEach(() => {
@@ -111,7 +112,7 @@ describe("photos are never persisted", () => {
     fetchMock.mockResolvedValueOnce(new Response(image, { status: 502 }));
     const response = await reviewPhoto(request());
     expect(response.status).toBe(502);
-    expect(log).toHaveBeenCalledExactlyOnceWith("vision upstream failed", 502);
+    expect(log).toHaveBeenCalledExactlyOnceWith('vision request failed {"status":502,"model":"gpt-6-luna","errorType":"server_error"}');
   });
 
   it("does not log photo bytes embedded in a JSON parsing exception", async () => {
@@ -119,6 +120,39 @@ describe("photos are never persisted", () => {
     fetchMock.mockResolvedValueOnce(new Response(image, { status: 200 }));
     const response = await reviewPhoto(request());
     expect(response.status).toBe(502);
-    expect(log).toHaveBeenCalledExactlyOnceWith("vision request failed");
+    expect(log).toHaveBeenCalledExactlyOnceWith('vision request failed {"status":200,"model":"gpt-6-luna","errorType":"invalid_response"}');
+  });
+
+  it.each([
+    [undefined, "gpt-6-luna", "none", 400],
+    ["GPT-4O-MINI-2024-07-18", "gpt-6-luna", "none", 400],
+    ["gpt-5-mini", "gpt-6.1-terra", "none", 400],
+    ["gpt-5-2025-08-07", "gpt-6.2-sol", "low", 4096],
+    ["gpt-4.1-nano", "gpt-5.6-luna", "none", 400],
+  ])("sends a compatible image request for %s", async (configured, model, effort, tokens) => {
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.stubEnv("OPENAI_VISION_MODEL", configured);
+    fetchMock.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"usable":false}' } }] }));
+    expect((await reviewPhoto(request())).status).toBe(200);
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent).toMatchObject({ model, reasoning_effort: effort, max_completion_tokens: tokens, response_format: { type: "json_object" } });
+    expect(sent).not.toHaveProperty("max_tokens");
+    if (effort === "low") expect(sent).not.toHaveProperty("temperature");
+    else expect(sent.temperature).toBe(0.2);
+    expect(sent.messages[1].content[1].image_url.url).toBe(image);
+  });
+
+  it.each(["bad json", "null", "[]"])("logs an invalid model JSON result once (%s)", async (content) => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockResolvedValueOnce(Response.json({ choices: [{ message: { content } }] }));
+    expect((await reviewPhoto(request())).status).toBe(502);
+    expect(log).toHaveBeenCalledExactlyOnceWith('vision request failed {"status":200,"model":"gpt-6-luna","errorType":"invalid_response"}');
+  });
+
+  it("logs a transport failure without its photo-bearing exception", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockRejectedValueOnce(new Error(image));
+    expect((await reviewPhoto(request())).status).toBe(502);
+    expect(log).toHaveBeenCalledExactlyOnceWith('vision request failed {"status":null,"model":"gpt-6-luna","errorType":"network_error"}');
   });
 });

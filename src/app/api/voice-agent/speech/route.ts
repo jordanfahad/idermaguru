@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
 import { DYNAMIC_SPEECH, rateLimit, SCRIPTED_SPEECH } from "@/lib/rate-limit";
+import { httpModelErrorType, logModelFailure, transportModelErrorType } from "@/lib/openai-models";
 import { fixedLines } from "@/services/voice-agent";
 import { jsonError, parseJson, RequestValidationError } from "../../_shared";
 
@@ -101,6 +102,7 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
     });
   }
 
+  let upstreamStatus: number | null = null;
   try {
     const body: Record<string, unknown> = {
       model,
@@ -120,9 +122,9 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
       body: JSON.stringify(body),
     });
 
+    upstreamStatus = response.status;
     if (!response.ok || !response.body) {
-      const detail = await response.text().catch(() => "");
-      console.error("TTS upstream failed", response.status, detail.slice(0, 300));
+      logModelFailure("TTS", model, response.status, response.ok ? "empty_response" : httpModelErrorType(response.status));
       return jsonError("Speech synthesis unavailable.", 502);
     }
 
@@ -158,7 +160,7 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
       },
     });
   } catch (error) {
-    console.error("TTS request failed", error);
+    logModelFailure("TTS", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
     return jsonError("Speech synthesis unavailable.", 502);
   }
 }

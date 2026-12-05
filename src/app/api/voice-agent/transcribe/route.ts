@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { rateLimit, TRANSCRIPTION } from "@/lib/rate-limit";
+import { httpModelErrorType, logModelFailure, transportModelErrorType } from "@/lib/openai-models";
 
 export const runtime = "nodejs";
 
@@ -44,30 +45,32 @@ export async function POST(request: Request) {
   const extension = contentType.includes("webm") ? "webm" : contentType.includes("ogg") ? "ogg" : "mp4";
   const lang = new URL(request.url).searchParams.get("lang");
 
+  const model = process.env.OPENAI_STT_MODEL ?? "gpt-4o-mini-transcribe";
   const form = new FormData();
   form.append("file", new Blob([audio], { type: contentType }), `turn.${extension}`);
-  form.append("model", process.env.OPENAI_STT_MODEL ?? "gpt-4o-mini-transcribe");
+  form.append("model", model);
   form.append("response_format", "json");
   // A hint sharpens short answers ("no", "لا"); omitted when unknown so the
   // model can hear whichever language the shopper actually spoke.
   if (lang === "en" || lang === "ar") form.append("language", lang);
 
+  let upstreamStatus: number | null = null;
   try {
     const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}` },
       body: form,
     });
+    upstreamStatus = response.status;
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("STT upstream failed", response.status, detail.slice(0, 300));
+      logModelFailure("STT", model, response.status, httpModelErrorType(response.status));
       return NextResponse.json({ error: "Transcription unavailable." }, { status: 502 });
     }
     const payload = (await response.json()) as { text?: unknown };
     const text = typeof payload.text === "string" ? payload.text.trim() : "";
     return NextResponse.json({ text });
   } catch (error) {
-    console.error("STT request failed", error);
+    logModelFailure("STT", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
     return NextResponse.json({ error: "Transcription unavailable." }, { status: 502 });
   }
 }

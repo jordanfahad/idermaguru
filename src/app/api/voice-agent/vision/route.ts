@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PHOTO_REVIEW, rateLimit } from "@/lib/rate-limit";
+import { chatCompletionParameters, httpModelErrorType, logModelFailure, resolveChatModel, transportModelErrorType } from "@/lib/openai-models";
 import { runSafetyTriage } from "@/services/safety-triage";
 import { jsonError, parseJson, RequestValidationError } from "../../_shared";
 
@@ -87,8 +88,9 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_COMPATIBLE_API_KEY ?? process.env.OPENAI_API_KEY;
   if (!apiKey) return jsonError("Photo review is not configured.", 503);
 
-  const model = process.env.OPENAI_VISION_MODEL ?? "gpt-4o-mini";
+  const model = resolveChatModel(process.env.OPENAI_VISION_MODEL);
   const observationLanguage = input.language === "ar" ? "Write the observation phrases in Arabic." : "";
+  let upstreamStatus: number | null = null;
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -96,9 +98,7 @@ export async function POST(request: Request) {
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
         model,
-        max_tokens: 400,
-        temperature: 0.2,
-        response_format: { type: "json_object" },
+        ...chatCompletionParameters(model, { maxTokens: 400, temperature: 0.2, json: true }),
         messages: [
           { role: "system", content: VISION_PROMPT },
           {
@@ -112,14 +112,23 @@ export async function POST(request: Request) {
       }),
     });
 
+    upstreamStatus = response.status;
     if (!response.ok) {
       // Never log the body: it can echo image data back.
-      console.error("vision upstream failed", response.status);
+      logModelFailure("vision", model, response.status, httpModelErrorType(response.status));
       return jsonError("Could not review the photo.", 502);
     }
 
-    const payload = (await response.json()) as { choices?: { message?: { content?: string } }[] };
-    const raw = payload.choices?.[0]?.message?.content ?? "{}";
+    const payload = (await response.json()) as { choices?: { finish_reason?: string; message?: { content?: string; refusal?: string } }[] };
+    const choice = payload?.choices?.[0];
+    const raw = choice?.message?.content;
+    const outputError = choice?.message?.refusal || choice?.finish_reason === "content_filter" ? "refusal"
+      : choice?.finish_reason === "length" ? "incomplete_response"
+      : typeof raw !== "string" || !raw.trim() ? "empty_response" : null;
+    if (outputError) {
+      logModelFailure("vision", model, response.status, outputError);
+      return jsonError("Could not read the photo review.", 502);
+    }
 
     let parsed: {
       subject?: unknown;
@@ -132,8 +141,10 @@ export async function POST(request: Request) {
       concerns?: unknown;
     };
     try {
-      parsed = JSON.parse(raw);
+      parsed = JSON.parse(raw as string);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid photo review");
     } catch {
+      logModelFailure("vision", model, response.status, "invalid_response");
       return jsonError("Could not read the photo review.", 502);
     }
 
@@ -184,9 +195,9 @@ export async function POST(request: Request) {
       // instead of a face routine.
       bodyArea: SUBJECT_AREAS[subject],
     });
-  } catch {
+  } catch (error) {
     // JSON and transport errors may contain upstream text, including image data.
-    console.error("vision request failed");
+    logModelFailure("vision", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
     return jsonError("Could not review the photo.", 502);
   }
 }

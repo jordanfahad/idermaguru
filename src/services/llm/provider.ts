@@ -3,6 +3,7 @@
 // enrichments off — usually never calls Anthropic at all. It is imported for
 // real the first time a request actually needs it.
 import type Anthropic from "@anthropic-ai/sdk";
+import { chatCompletionParameters, httpModelErrorType, logModelFailure, resolveChatModel, transportModelErrorType, type ModelErrorType } from "@/lib/openai-models";
 import { ADVISOR_WORDING_RULES } from "@/services/advisor-wording";
 import {
   ESCALATION_MESSAGE,
@@ -260,7 +261,7 @@ class MockLLMProvider implements LLMProvider {
 class OpenAICompatibleProvider implements LLMProvider {
   readonly id = "openai";
   private endpoint = process.env.OPENAI_COMPATIBLE_BASE_URL ?? "https://api.openai.com/v1/chat/completions";
-  private model = process.env.OPENAI_COMPATIBLE_MODEL ?? "gpt-4.1-mini";
+  private model = resolveChatModel(process.env.OPENAI_COMPATIBLE_MODEL);
 
   async generateAssistantMessage(context: AssistantMessageContext) {
     return this.chat([
@@ -286,7 +287,8 @@ class OpenAICompatibleProvider implements LLMProvider {
         { role: "system", content: READ_ANSWER_PROMPT },
         { role: "user", content: `Question asked: ${question}\nShopper said: ${utterance}` },
       ],
-      120,
+      256,
+      "answer",
     );
     return parseAnswerReading(text);
   }
@@ -295,7 +297,7 @@ class OpenAICompatibleProvider implements LLMProvider {
     const text = await this.chat([
       { role: "system", content: "Extract a concise JSON skincare intake object. Return JSON only." },
       ...messages,
-    ]);
+    ], undefined, "intake");
 
     return safeParseIntake(text) ?? { mainConcern: messages.map((message) => message.content).join(" "), freeText: text };
   }
@@ -327,7 +329,7 @@ class OpenAICompatibleProvider implements LLMProvider {
     return "Image analysis provider is stubbed. This system does not diagnose from images.";
   }
 
-  private async chat(messages: { role: string; content: string }[], maxTokens?: number) {
+  private async chat(messages: { role: string; content: string }[], maxTokens?: number, json?: "answer" | "intake") {
     let response: Response;
     try {
       response = await fetch(this.endpoint, {
@@ -338,17 +340,17 @@ class OpenAICompatibleProvider implements LLMProvider {
         },
         body: JSON.stringify({
           model: this.model,
-          temperature: 0,
-          ...(maxTokens ? { max_tokens: maxTokens } : {}),
+          ...chatCompletionParameters(this.model, { maxTokens, json: Boolean(json) }),
           messages,
         }),
       });
     } catch (error) {
-      // Network/DNS/connection fault — treat as unavailable so we fall back.
-      throw new ProviderUnavailableError(this.id, undefined, error);
+      logModelFailure("llm", this.model, null, transportModelErrorType(error));
+      throw new ProviderUnavailableError(this.id);
     }
 
     if (!response.ok) {
+      logModelFailure("llm", this.model, response.status, httpModelErrorType(response.status));
       // 429 + insufficient_quota ("tokens done"), auth, and server errors → fall back.
       if (isUnavailableStatus(response.status)) {
         throw new ProviderUnavailableError(this.id, response.status);
@@ -356,11 +358,34 @@ class OpenAICompatibleProvider implements LLMProvider {
       throw new Error(`OpenAI-compatible provider failed with ${response.status}`);
     }
 
-    const payload = (await response.json()) as {
-      choices?: { message?: { content?: string } }[];
+    const invalidResponse = (errorType: ModelErrorType): never => {
+      logModelFailure("llm", this.model, response.status, errorType);
+      throw new Error("OpenAI-compatible provider returned an unusable response");
     };
-
-    return payload.choices?.[0]?.message?.content ?? "";
+    let payload: { choices?: { finish_reason?: string; message?: { content?: string; refusal?: string } }[] };
+    try {
+      payload = await response.json();
+    } catch {
+      return invalidResponse("invalid_response");
+    }
+    const choice = payload?.choices?.[0];
+    if (choice?.message?.refusal || choice?.finish_reason === "content_filter") return invalidResponse("refusal");
+    if (choice?.finish_reason === "length") return invalidResponse("incomplete_response");
+    const content = choice?.message?.content;
+    if (typeof content !== "string" || !content.trim()) return invalidResponse("empty_response");
+    if (json) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(content);
+      } catch {
+        return invalidResponse("invalid_response");
+      }
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return invalidResponse("invalid_response");
+      if (json === "answer" && !["makesSense", "onTopic", "needsClinician"].every(
+        (key) => typeof (parsed as Record<string, unknown>)[key] === "boolean",
+      )) return invalidResponse("invalid_response");
+    }
+    return content;
   }
 }
 

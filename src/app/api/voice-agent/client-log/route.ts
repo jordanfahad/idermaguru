@@ -14,8 +14,22 @@ export const runtime = "nodejs";
  * ever arrive here, and nothing is stored beyond the function log line.
  */
 const ClientLogSchema = z.object({
-  event: z.string().min(1).max(64),
-  detail: z.record(z.string().max(32), z.union([z.string().max(200), z.number(), z.boolean()])).optional(),
+  event: z.enum([
+    "browser-voice-mute", "playback-error", "line-played", "speech-unavailable",
+    "mic-stand-down", "mic-no-audio", "mic-silent",
+  ]),
+  // Unknown keys are stripped. No client-supplied strings reach the log.
+  detail: z.object({
+    chars: z.number().int().min(0).max(1_000_000).optional(),
+    bytes: z.number().int().min(0).max(10 * 1024 * 1024).optional(),
+    ms: z.number().min(0).max(3_600_000).optional(),
+    restarts: z.number().int().min(0).max(10_000).optional(),
+    ios: z.boolean().optional(),
+    preloaded: z.boolean().optional(),
+    scripted: z.boolean().optional(),
+    everHeard: z.boolean().optional(),
+    level: z.boolean().optional(),
+  }).optional(),
 });
 
 export async function POST(request: Request) {
