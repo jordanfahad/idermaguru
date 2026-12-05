@@ -3,6 +3,7 @@ import { ConciergeConsultation } from "@/components/concierge-consultation";
 import { headers } from "next/headers";
 import { getLiveConsultationConfig } from "@/services/live-consultations";
 import { resolveMarket } from "@/lib/cicabelle-market";
+import { publicSnapshotsEnabled } from "@/lib/flags";
 
 export const metadata: Metadata = {
   title: "Skin advice chat | AI Derma Guru",
@@ -38,6 +39,7 @@ export default async function LiveConsultationOnePage({
       initialLang={params.lang === "ar" ? "ar" : "en"}
       market={market}
       initialQuestion={initialQuestion}
+      snapshotsEnabled={publicSnapshotsEnabled()}
     />
   );
 }

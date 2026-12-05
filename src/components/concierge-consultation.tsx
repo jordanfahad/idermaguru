@@ -23,6 +23,7 @@ export function ConciergeConsultation({
   initialLang = "en",
   market = "AE",
   initialQuestion,
+  snapshotsEnabled = false,
 }: {
   curatedProducts: LiveConsultationProduct[];
   vendorShares: LiveConsultationVendor[];
@@ -31,6 +32,7 @@ export function ConciergeConsultation({
   /** Cicabelle's Saudi/Kuwait store: local prices and links, nothing that cannot ship there. */
   market?: CicabelleMarket;
   initialQuestion?: string;
+  snapshotsEnabled?: boolean;
 }) {
   const [showForm, setShowForm] = useState(false);
   /*
@@ -203,7 +205,7 @@ export function ConciergeConsultation({
 
       {aiConsent && !inApp && market === "AE" && showForm ? (
         <div className="cc-form-host">
-          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} />
+          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} snapshotsEnabled={snapshotsEnabled} />
         </div>
       ) : null}
     </div>

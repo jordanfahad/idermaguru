@@ -156,9 +156,11 @@ const marketing = {
 export function LiveConsultationSearch({
   curatedProducts,
   vendorShares = [],
+  snapshotsEnabled = false,
 }: {
   curatedProducts: LiveConsultationProduct[];
   vendorShares?: LiveConsultationVendor[];
+  snapshotsEnabled?: boolean;
 }) {
   const intakeRef = useRef<HTMLElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -371,6 +373,7 @@ export function LiveConsultationSearch({
   }
 
   async function loadRecentConsultations(page: number, replace = false) {
+    if (!snapshotsEnabled) return;
     const response = await fetch(`/api/live-consultations/recent?page=${page}&limit=10`);
     if (!response.ok) return;
     const payload = await response.json();
@@ -385,6 +388,7 @@ export function LiveConsultationSearch({
   }
 
   async function saveRecentConsultation(summary: string, products: LiveConsultationProduct[]) {
+    if (!snapshotsEnabled) return;
     const response = await fetch("/api/live-consultations/recent", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -880,7 +884,7 @@ export function LiveConsultationSearch({
         ) : null}
       </div>
 
-      {!started && recentConsultations.length ? (
+      {snapshotsEnabled && !started && recentConsultations.length ? (
         <section className="lcx-section lcx-also" id="lcx-concerns">
           <div className="lcx-shell">
             <div className="lcx-section-head">
@@ -909,6 +913,7 @@ export function LiveConsultationSearch({
       ) : null}
 
       <footer className="lcx-footer">
+        {snapshotsEnabled ? <p className="lcx-shell">{c.footerCopy}</p> : null}
         <div className="lcx-shell lcx-footer-inner">
           <span>{m.footerLegal}</span>
           <span>{m.footerLinks}</span>
