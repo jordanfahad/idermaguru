@@ -50,26 +50,29 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
   async function start() {
     setLoading(true);
     setError(null);
-    const response = await fetch("/api/chat/start", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        tenantSlug,
-        locale: navigator.language,
-        sourceUrl: withoutQuestion(window.location.href),
-        referrer: withoutQuestion(document.referrer),
-      }),
-    });
-    const payload = await response.json();
-    setLoading(false);
-
-    if (!response.ok) {
-      setError(payload.error ?? "Could not start a session.");
-      return;
+    try {
+      const response = await fetch("/api/chat/start", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          tenantSlug,
+          locale: navigator.language,
+          sourceUrl: withoutQuestion(window.location.href),
+          referrer: withoutQuestion(document.referrer),
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok || typeof payload?.sessionId !== "string") {
+        setError(typeof payload?.error === "string" ? payload.error : "Could not start a session. Please try again.");
+        return;
+      }
+      setSessionId(payload.sessionId);
+      setStep("intake");
+    } catch {
+      setError("Could not start a session. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setSessionId(payload.sessionId);
-    setStep("intake");
   }
 
   async function submitIntake() {
@@ -84,21 +87,24 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
       symptoms: split(form.symptoms),
       budgetMax: Number(form.budgetMax),
     };
-    const response = await fetch("/api/recommendations", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ tenantSlug, sessionId, intake }),
-    });
-    const payload = await response.json();
-    setLoading(false);
-
-    if (!response.ok) {
-      setError(payload.error ?? "Could not create recommendations.");
-      return;
+    try {
+      const response = await fetch("/api/recommendations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tenantSlug, sessionId, intake }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload?.recommendation?.safety || !Array.isArray(payload.recommendation.items)) {
+        setError(typeof payload?.error === "string" ? payload.error : "Could not create recommendations. Please try again.");
+        return;
+      }
+      setResult(payload);
+      setStep("results");
+    } catch {
+      setError("Could not create recommendations. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setResult(payload);
-    setStep("results");
   }
 
   const panel = (
@@ -121,7 +127,7 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
           <p className="privacy-note">
             Privacy: we use anonymous sessions and keep data to a minimum.
           </p>
-          <button className="primary-button" type="button" onClick={start}>
+          <button className="primary-button" type="button" onClick={start} disabled={loading}>
             {loading ? <Loader2 className="spin" size={18} /> : <MessageCircle size={18} />}
             Start consultation
           </button>
@@ -193,7 +199,7 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
               Using prescription treatment
             </label>
           </div>
-          <button className="primary-button" type="button" onClick={submitIntake}>
+          <button className="primary-button" type="button" onClick={submitIntake} disabled={loading}>
             {loading ? <Loader2 className="spin" size={18} /> : <Send size={18} />}
             Get OTC routine
           </button>

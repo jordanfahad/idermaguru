@@ -52,6 +52,48 @@ async function send(page, text) {
 }
 
 try {
+  for (const stage of ["start", "recommendations"]) for (const failure of ["html", "empty", "network"]) await test(`widget-${stage}-${failure}`, async () => {
+    const s = await session();
+    try {
+      const endpoint = stage === "start" ? "chat/start" : "recommendations";
+      if (stage !== "start") await s.page.route("**/api/chat/start", route => route.fulfill({ json: { sessionId: "qa-session", tenant: { id: "qa-tenant" } } }));
+      await s.page.route(`**/api/${endpoint}`, route => failure === "network" ? route.abort("failed") : route.fulfill({ status: 500, contentType: "text/html", body: failure === "html" ? "<p>Unavailable</p>" : "" }));
+      await s.page.goto(`${base}/demo`);
+      await s.page.locator(".widget-panel .primary-button").click();
+      if (stage !== "start") {
+        await s.page.locator(".widget-panel textarea").waitFor();
+        await s.page.locator(".widget-panel .primary-button").click();
+      }
+      await s.page.locator(".widget-panel .error-text").waitFor();
+      assert.equal(await s.page.locator(".widget-panel .spin").count(), 0);
+      assert.equal(await s.page.locator(".widget-panel .primary-button").isEnabled(), true);
+      assert.deepEqual(s.errors, []);
+      return { errorVisible: true, spinnerGone: true, retryEnabled: true };
+    } finally { await s.context.close(); }
+  });
+  for (const lang of ["en", "ar"]) await test(`product-contrast-${lang}`, async () => {
+    const s = await session(true);
+    try {
+      await s.page.route("**/api/chat/start", route => route.fulfill({ json: { sessionId: "qa-session", tenant: { id: "qa-tenant" } } }));
+      await s.page.route("**/api/recommendations", route => route.fulfill({ json: { recommendation: { summary: "A simple skin routine", items: [{}], safety: { level: "LOW", recommendationAllowed: true } }, explanation: "Local QA fixture" } }));
+      await s.page.goto(`${base}/live-consultation-1?lang=${lang}&country=AE`);
+      await s.page.locator(".cc-alt-toggle").click();
+      await s.page.locator(".lcx-search input").fill("I have dull skin and want a simple routine");
+      await s.page.locator(".lcx-search-submit").click();
+      await s.page.locator(".live-intake-panel .primary-button").click();
+      const button = s.page.locator(".product-card-actions a:not(.add-single-cart)").first();
+      await button.waitFor();
+      const contrast = await button.evaluate(el => {
+        const style = getComputedStyle(el);
+        const luminance = color => color.match(/[\d.]+/g).slice(0, 3).map(Number).map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const fg = luminance(style.color), bg = luminance(style.backgroundColor);
+        return { foreground: style.color, background: style.backgroundColor, ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) };
+      });
+      assert(contrast.ratio >= 4.5, JSON.stringify(contrast));
+      assert.deepEqual(s.errors, []);
+      return contrast;
+    } finally { await s.context.close(); }
+  });
   await test("legacy-form-Arabic-browser", async () => {
     const s = await session(true, "ar-SA");
     try {
@@ -66,6 +108,27 @@ try {
     } finally { await s.context.close(); }
   });
   for (const country of ["AE", "SA", "KW"]) for (const lang of ["en", "ar"]) {
+    await test(`${country}-${lang}-q-returning`, async () => {
+      const s = await session(true);
+      const question = "Can I use this cleanser every day?";
+      try {
+        await Promise.all([
+          s.page.waitForResponse(r => new URL(r.url()).pathname === "/api/voice-agent"),
+          s.page.goto(entry(country, lang, question)),
+        ]);
+        await s.page.waitForFunction(() => !new URL(location.href).searchParams.has("q"));
+        await documentLanguage(s.page, lang);
+        assert.equal(s.posts.filter(p => p.utterance === question).length, 1);
+        const count = s.posts.length;
+        await s.page.locator(".cc-lang").click();
+        await documentLanguage(s.page, lang === "ar" ? "en" : "ar");
+        assert.equal(s.posts.length, count);
+        await s.page.reload();
+        await s.page.locator(".va-composer input").waitFor();
+        assert.equal(s.posts.filter(p => p.utterance === question).length, 1);
+        return { openingQuestionPosts: 1, questionRemovedFromUrl: true, toggleDoesNotReplay: true };
+      } finally { await s.context.close(); }
+    });
     for (const returning of [false, true]) await test(`${country}-${lang}-${returning ? "returning" : "first"}`, async () => {
       const s = await session(returning);
       try {
@@ -100,6 +163,9 @@ try {
         await s.page.waitForURL("**/privacy-policy?**");
         await documentLanguage(s.page, lang);
         assert.equal(s.posts.length, 0);
+        if (country === "SA" && via === "link") {
+          guard(); await s.page.screenshot({ path: `${work}/privacy-SA-${lang}.png`, fullPage: true });
+        }
         if (via === "link") await s.page.locator(".share-link").click();
         else await s.page.goBack();
         await s.page.locator(".cc-consent-yes").waitFor();
@@ -132,6 +198,9 @@ try {
         assert(await s.page.locator('link[rel="stylesheet"]').count() > 0);
         assert.match(await s.page.locator("html").getAttribute("class"), /variable/);
         assert.match(await s.page.locator('meta[name="robots"]').first().getAttribute("content"), /noindex/);
+        if (country === "AE" && lang === "en" && path === "/fr/live-consultation-1") {
+          guard(); await s.page.screenshot({ path: `${work}/global-404.png` });
+        }
         return { status: 404, styled: true, document: "en/ltr", indexable: false };
       } finally { await s.context.close(); }
     });

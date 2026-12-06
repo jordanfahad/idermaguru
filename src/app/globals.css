@@ -3705,6 +3705,10 @@ select {
   color: inherit;
 }
 
+.lcx .shop-recommended-product {
+  color: white;
+}
+
 .lcx :focus-visible {
   outline: 3px solid rgba(255, 59, 107, 0.35);
   outline-offset: 3px;

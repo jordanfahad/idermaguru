@@ -837,7 +837,7 @@ export function LiveConsultationSearch({
                                       ? "أضف للمفضلة"
                                       : "Save"}
                                 </button>
-                                <a href={product.url} target="_blank" rel="noreferrer" onClick={() => trackProductClick(product)}>
+                                <a className="shop-recommended-product" href={product.url} target="_blank" rel="noreferrer" onClick={() => trackProductClick(product)}>
                                   {c.shop}
                                   <ExternalLink size={14} />
                                 </a>
