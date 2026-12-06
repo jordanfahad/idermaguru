@@ -69,13 +69,18 @@ export function ConciergeConsultation({
   }, []);
   const [lang, setLang] = useState<"en" | "ar">(initialLang);
   useEffect(() => {
+    const root = document.documentElement;
+    const originalLang = root.lang;
+    const originalDir = root.dir;
+    return () => {
+      root.lang = originalLang;
+      root.dir = originalDir;
+    };
+  }, []);
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
-  useEffect(() => () => {
-    document.documentElement.lang = "en";
-    document.documentElement.dir = "ltr";
-  }, []);
   // Runs after the frame check above, so the app flag always wins.
   useEffect(() => {
     if (inApp) setFramed(true);
