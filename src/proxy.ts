@@ -103,7 +103,7 @@ export async function proxy(request: NextRequest) {
 
   // No other locale-prefixed URL is public. Bypass the dynamic locale layout
   // so an unsupported language also receives the complete global 404 document.
-  if (/^\/[a-z]{2}(?:\/|$)/i.test(pathname)) {
+  if (/^\/[a-z]{2}(?:\/|$)/i.test(pathname) || /^\/[^/]+\/(?:live-consultation-1|privacy-policy)(?:\/|$)/.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/_not-found";
     const response = NextResponse.rewrite(url, { status: 404 });

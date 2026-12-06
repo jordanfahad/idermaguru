@@ -188,7 +188,7 @@ try {
         return { openingQuestionPosts: 1, contextPreserved: true, privacyDirection: lang };
       } finally { await s.context.close(); }
     });
-    for (const path of ["/does-not-exist", "/fr/live-consultation-1", `/${lang}/does-not-exist`, `/${lang}/privacy-policy/invalid`, `/${lang}/faq`]) await test(`${country}-${lang}-404-${path}`, async () => {
+    for (const path of ["/does-not-exist", "/fr/live-consultation-1", "/eng/live-consultation-1", "/not-a-locale/live-consultation-1", "/ar-SA/privacy-policy/web", `/${lang}/does-not-exist`, `/${lang}/privacy-policy/invalid`, `/${lang}/faq`]) await test(`${country}-${lang}-404-${path}`, async () => {
       const s = await session();
       try {
         const response = await s.page.goto(`${base}${path}?src=cicabelle-app&country=${country}&lang=${lang}`);

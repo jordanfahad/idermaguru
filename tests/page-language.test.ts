@@ -6,7 +6,7 @@ const request = (path: string, host = "idermaguru.com") =>
   new NextRequest(`https://${host}${path}`, { headers: { host } });
 
 describe("server language routing", () => {
-  it.each(["/fr/live-consultation-1", "/xx/privacy-policy/web", "/ar/faq", "/en", "/ar/privacy-policy/invalid"])(
+  it.each(["/fr/live-consultation-1", "/eng/live-consultation-1", "/not-a-locale/live-consultation-1", "/ar-SA/privacy-policy/web", "/xx/privacy-policy/web", "/ar/faq", "/en", "/ar/privacy-policy/invalid"])(
     "routes %s to the styled global 404", async path => {
       const response = await proxy(request(path));
       expect(response.status).toBe(404);
