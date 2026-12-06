@@ -790,7 +790,7 @@ export function VoiceAgent({
     const panel = transcriptRef.current;
     if (panel) panel.scrollTop = panel.scrollHeight;
     pinnedRef.current = true;
-  }, [turns, interim, products, phase, focus]);
+  }, [turns, interim, products, phase, focus, photoReview]);
 
   /*
    * And keep it there when the thread changes SIZE rather than content.

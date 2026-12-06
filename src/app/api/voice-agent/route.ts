@@ -534,7 +534,7 @@ export async function POST(request: Request) {
     // Never while the allergen list or the body-area answer is open: "what
     // about my hands" is an answer to the question, not a shopping query.
     // A usage question refers to the displayed IDs and must not rebuild the routine.
-    const usageQuestion = routineSettled && /\b(?:how (?:do|should|can) I (?:use|apply)|how (?:often|many times)|when (?:do|should|can) I (?:use|apply)|daily|twice a day)\b|كيف (?:أستخدم|استخدم|أستعمل|استعمل)|كم مرة|متى (?:أستخدم|استخدم)/i.test(input.utterance);
+    const usageQuestion = routineSettled && /\b(?:how (?:do|should|can) I (?:use|apply)|how to (?:use|apply)|how (?:often|many times)|when (?:do|should|can) I (?:use|apply)|daily|twice a day)\b|كيف (?:أستخدم|استخدم|أستعمل|استعمل)|كم مرة|متى (?:أستخدم|استخدم)/i.test(input.utterance);
     if (usageQuestion) {
       const catalogue = await catalogueForMarket(input.tenantSlug, input.market);
       const current = catalogue.filter(product => before.lastRoutine?.includes(product.id)).map(product => ({ ...product, step: routineStep(product), slot: "" }));
