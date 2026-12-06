@@ -101,6 +101,16 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
+  // No other locale-prefixed URL is public. Bypass the dynamic locale layout
+  // so an unsupported language also receives the complete global 404 document.
+  if (/^\/[a-z]{2}(?:\/|$)/i.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/_not-found";
+    const response = NextResponse.rewrite(url, { status: 404 });
+    response.headers.set("X-Robots-Tag", "noindex");
+    return response;
+  }
+
   if (isAdvisorHost(request.headers.get("host"))) {
     // The root IS the advisor here. Rewritten, not redirected, so the shopper
     // sees advisor.theirstore.com rather than .../advisor.

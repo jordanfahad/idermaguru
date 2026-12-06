@@ -4,7 +4,7 @@ import RootDocument from "./root-document";
 
 export const metadata: Metadata = {
   title: "Page not found | AI Derma Guru",
-  robots: { index: false, follow: false },
+  description: "The requested page could not be found.",
 };
 
 export default function GlobalNotFound() {

@@ -6,6 +6,14 @@ const request = (path: string, host = "idermaguru.com") =>
   new NextRequest(`https://${host}${path}`, { headers: { host } });
 
 describe("server language routing", () => {
+  it.each(["/fr/live-consultation-1", "/xx/privacy-policy/web", "/ar/faq", "/en", "/ar/privacy-policy/invalid"])(
+    "routes %s to the styled global 404", async path => {
+      const response = await proxy(request(path));
+      expect(response.status).toBe(404);
+      expect(new URL(response.headers.get("x-middleware-rewrite")!).pathname).toBe("/_not-found");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex");
+    },
+  );
   for (const lang of ["en", "ar"]) {
     it(`redirects the internal ${lang} consultation URL permanently`, async () => {
       const response = await proxy(request(`/${lang}/live-consultation-1?src=cicabelle-app&country=SA&q=test`));
