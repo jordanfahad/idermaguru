@@ -133,11 +133,11 @@ const marketing = {
     heroTitleA: "Meet your AI",
     heroTitleB: "skin advisor.",
     heroLead:
-      "Tell us one skin concern and get a personalized routine with products matched to your skin — in seconds.",
+      "Tell us one skin concern and get a personalized routine with products matched to your skin, in seconds.",
     examplePrefix: "Try:",
     chipsLabel: "Popular right now",
     valueProps: ["Personalized routine", "Products matched to you", "Safe, OTC-only guidance"],
-    footerLegal: "© AI Derma Guru. Cosmetic guidance only — not a medical diagnosis.",
+    footerLegal: "© AI Derma Guru. Cosmetic guidance only, not a medical diagnosis.",
     footerLinks: "Privacy · Terms · Cosmetic guidance only",
   },
   ar: {
@@ -145,11 +145,11 @@ const marketing = {
     heroTitleA: "تعرّف على مستشار",
     heroTitleB: "البشرة الذكي.",
     heroLead:
-      "أخبرنا بمشكلة بشرتك واحصل على روتين مخصص مع منتجات مناسبة لبشرتك — خلال ثوانٍ.",
+      "أخبرنا بمشكلة بشرتك واحصل على روتين مخصص مع منتجات مناسبة لبشرتك، خلال ثوانٍ.",
     examplePrefix: "مثال:",
     chipsLabel: "الأكثر رواجاً الآن",
     valueProps: ["روتين مخصص", "منتجات مناسبة لك", "إرشاد آمن بدون وصفة"],
-    footerLegal: "© AI Derma Guru. إرشاد تجميلي فقط — ليس تشخيصاً طبياً.",
+    footerLegal: "© AI Derma Guru. إرشاد تجميلي فقط، وليس تشخيصاً طبياً.",
     footerLinks: "الخصوصية · الشروط · إرشاد تجميلي فقط",
   },
 } as const;
@@ -898,8 +898,8 @@ export function LiveConsultationSearch({
               <h2>{c.footerTitle}</h2>
               <p>
                 {language === "ar"
-                  ? "استشارات حديثة حقيقية — اضغط واحدة لرؤية الروتين والمنتجات."
-                  : "Real recent consultations — tap one to see the routine and products."}
+                  ? "ملخصات نصائح البشرة الحديثة. اضغط على أحدها لرؤية الروتين والمنتجات."
+                  : "Recent skin advice summaries. Tap one to see the routine and products."}
               </p>
             </div>
             <div className="lcx-recent-grid">

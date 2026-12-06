@@ -102,9 +102,9 @@ export const faqItems = [
   },
   {
     q: "Can a customer upload a photo?",
-    a: "Yes, only after explicit optional consent. The MVP stores consent records and supports image deletion.",
+    a: "You can add a skin photo in the skin advice chat after giving permission. It goes to OpenAI for a visual description; we do not save it on our servers.",
     arQ: "هل يمكن رفع صورة؟",
-    arA: "نعم، فقط بعد موافقة اختيارية وصريحة، مع حفظ سجل الموافقة ودعم حذف الصورة.",
+    arA: "يمكنك إضافة صورة لبشرتك في دردشة نصائح البشرة بعد موافقتك. نرسلها إلى OpenAI لوصف ما يظهر فيها، ولا نحفظها على خوادمنا.",
   },
 ];
 
