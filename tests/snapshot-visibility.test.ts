@@ -12,7 +12,8 @@ describe("public snapshot disclosure follows the server flag", () => {
     const html = renderToStaticMarkup(createElement(LiveConsultationSearch, {
       curatedProducts: [], snapshotsEnabled: publicSnapshotsEnabled(),
     }));
-    expect(html.includes("Public consultation snapshots are saved as clickable pages.")).toBe(value === "true");
+    expect(html.includes("published on a public page that anyone can find, including through search engines")).toBe(value === "true");
+    expect(html).not.toContain("keep a maximum of 100");
   });
 
   it.each(["false", "true"])("gates the Arabic disclosure when the flag is %s", (value) => {
@@ -20,6 +21,6 @@ describe("public snapshot disclosure follows the server flag", () => {
     const html = renderToStaticMarkup(createElement(LiveConsultationSearch, {
       curatedProducts: [], initialLang: "ar", snapshotsEnabled: publicSnapshotsEnabled(),
     }));
-    expect(html.includes("يتم حفظ ملخصات الاستشارات العامة كصفحات قابلة للنقر.")).toBe(value === "true");
+    expect(html.includes("في صفحة عامة يمكن لأي شخص العثور عليها، بما في ذلك عبر محركات البحث")).toBe(value === "true");
   });
 });

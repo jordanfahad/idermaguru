@@ -194,8 +194,8 @@ export function ConciergeConsultation({
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
             <p>
               {tr(
-                "To give you skincare guidance, what you type, what you say and any skin photo you choose to add are sent to our AI provider, OpenAI, for processing. They are not used to train AI models. Please don't share anything you'd rather keep private.",
-                "لنقدّم لك إرشاد العناية بالبشرة، يُرسَل ما تكتبه وما تقوله وأي صورة لبشرتك تختار إضافتها إلى مزوّد الذكاء الاصطناعي لدينا، OpenAI، لمعالجتها. لا تُستخدم لتدريب نماذج الذكاء الاصطناعي. يُرجى عدم مشاركة أي معلومات تفضّل إبقاءها خاصة.",
+                "For skincare guidance, we send your messages and any skin photo you choose to add to OpenAI. Voice is converted to text by OpenAI on supported iPhones and iPads, or by your browser's speech service elsewhere. That text goes to OpenAI. OpenAI does not use API data for training by default. Please avoid sharing private information.",
+                "لإرشادك في العناية بالبشرة، نرسل رسائلك وأي صورة لبشرتك تختار إضافتها إلى OpenAI. لتحويل الصوت إلى نص، نستخدم OpenAI على أجهزة iPhone وiPad التي تدعم التسجيل، وخدمة التعرّف على الكلام في المتصفح على الأجهزة الأخرى. ثم نرسل النص إلى OpenAI. لا تستخدم OpenAI بيانات الواجهة البرمجية للتدريب افتراضياً. يُرجى تجنّب مشاركة معلومات خاصة.",
               )}
             </p>
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>

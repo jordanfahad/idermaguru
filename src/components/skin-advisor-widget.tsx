@@ -118,7 +118,7 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
         <div className="widget-step">
           <p className="privacy-note">{CUSTOMER_DISCLAIMER}</p>
           <p className="privacy-note">
-            Privacy: we use anonymous sessions and minimal data, with options to delete or export your session.
+            Privacy: we use anonymous sessions and keep data to a minimum.
           </p>
           <button className="primary-button" type="button" onClick={start}>
             {loading ? <Loader2 className="spin" size={18} /> : <MessageCircle size={18} />}

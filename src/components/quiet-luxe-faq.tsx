@@ -27,8 +27,8 @@ function FaqContent() {
           </h1>
           <p className="lead muted" style={{ maxWidth: 560 }}>
             {tr(
-              "Everything shoppers and beauty brands tend to ask about DermaGuru — how the advisor works, where guidance ends, and how we keep it honest.",
-              "كل ما يسأل عنه المتسوّقون وعلامات التجميل حول ديرماغورو — كيف يعمل المستشار، وأين تنتهي الإرشادات، وكيف نُبقيها صادقة.",
+              "Everything shoppers and beauty brands tend to ask about DermaGuru: how the advisor works, where guidance ends, and how we keep it honest.",
+              "كل ما يسأل عنه المتسوّقون وعلامات التجميل حول ديرماغورو: كيف يعمل المستشار، وأين تنتهي الإرشادات، وكيف نُبقيها صادقة.",
             )}
           </p>
         </div>
@@ -53,9 +53,9 @@ function FaqContent() {
         <div className="wrap">
           <div className="cta-teal">
             <h2>{tr("Still have a question?", "لا يزال لديك سؤال؟")}</h2>
-            <p>{tr("Try the advisor yourself — including its safety referrals — or reach the team.", "جرّب المستشار بنفسك — بما في ذلك إحالات الأمان — أو تواصل مع الفريق.")}</p>
+            <p>{tr("Try the advisor yourself, including when it refers you to a pharmacist or doctor, or reach the team.", "جرّب المستشار بنفسك، بما في ذلك توجيهك إلى الصيدلي أو الطبيب عند الحاجة، أو تواصل مع الفريق.")}</p>
             <div className="cta-actions">
-              <Link href="/live-consultation-1" className="btn btn-white">{tr("Try the live consultation →", "جرّب الاستشارة المباشرة →")}</Link>
+              <Link href="/live-consultation-1" className="btn btn-white">{tr("Try the skin advice chat", "جرّب دردشة نصائح البشرة")}</Link>
               <a href="mailto:hello@idermaguru.com" className="btn btn-ghost-light">{tr("Contact the team", "تواصل مع الفريق")}</a>
             </div>
           </div>
