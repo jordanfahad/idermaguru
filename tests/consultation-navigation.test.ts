@@ -3,10 +3,10 @@ import { consultationReturn, prepareConsultationReturn, readConsultationVisit, r
 
 afterEach(() => vi.unstubAllGlobals());
 
-function browser() {
+function browser(url = "https://idermaguru.com/live-consultation-1?src=cicabelle-app&country=SA&lang=ar") {
   const storage = new Map<string, string>();
   const history = { state: null as unknown, replaceState(value: unknown) { this.state = value; } };
-  const location = { href: "https://idermaguru.com/live-consultation-1?src=cicabelle-app&country=SA&lang=ar", origin: "https://idermaguru.com" };
+  const location = { href: url, origin: "https://idermaguru.com" };
   vi.stubGlobal("window", { history, location, sessionStorage: {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
@@ -47,5 +47,18 @@ describe("opening question across privacy navigation", () => {
     expect(consultationReturn("/")).toBeUndefined();
     history.state = null;
     expect(readConsultationVisit().question).toBeUndefined();
+  });
+});
+
+
+describe("real app privacy destinations", () => {
+  it.each(["AE", "SA", "KW"].flatMap(market => ["en", "ar"].map(language => ({ market, language }))))("preserves q for $market $language", ({ market, language }) => {
+    const url = `https://idermaguru.com/live-consultation-1?src=cicabelle-app&country=${market}${language === "ar" ? "&lang=ar" : ""}`;
+    const { history } = browser(url);
+    const first = readConsultationVisit("Is The Ordinary Niacinamide right for my skin?");
+    rememberConsultationReturn(); history.state = null;
+    prepareConsultationReturn(url);
+    expect(readConsultationVisit()).toEqual(first);
+    expect(consultationReturn(url)?.visit.question).toBe(first.question);
   });
 });

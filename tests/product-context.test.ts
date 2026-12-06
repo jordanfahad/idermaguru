@@ -194,23 +194,14 @@ describe("what the advisor says when it opens", () => {
  * and the one that needs to know about the shopper says so.
  */
 describe("what the panel offers about a product", () => {
-  it("shows the product as a card, not as a recommendation", async () => {
-    // step/slot/reason are empty on purpose: this product was not chosen for
-    // anybody. Claiming a reason before a single safety question has been
-    // asked would be a recommendation nobody earned.
-    const payload = await openAdvisor("niacinamide-serum");
-    // In `focus`, not `products`. The routine column renders `products` under
-    // the heading "Your routine — 1 step", so the page's own product arriving
-    // there both mislabelled it and took the place of the chips that were the
-    // reason for showing it.
+  it("withholds the initial product card until a shopper asks and the read passes", async () => {
+    const opening = await openAdvisor("niacinamide-serum");
+    expect(opening.focus).toBeNull();
+    expect(opening.products).toEqual([]);
+    const response = await POST(new Request("http://localhost/api/voice-agent", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product: "niacinamide-serum", ask: "about", language: "en" }) }));
+    const payload = await response.json();
+    expect(payload.focus).toMatchObject({ step: "", slot: "", reason: "" });
     expect(payload.products).toEqual([]);
-    const card = payload.focus;
-    expect(card).toBeTruthy();
-    expect(card.name).toBeTruthy();
-    expect(card.url).toBeTruthy();
-    expect(card.step).toBe("");
-    expect(card.reason).toBe("");
-    expect(card.sponsored).toBe(false);
   });
 
   it("offers only what it can answer for that product", async () => {

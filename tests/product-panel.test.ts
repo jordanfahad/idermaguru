@@ -225,7 +225,7 @@ describe("a question the storefront asked on the shopper's behalf", () => {
   });
 
   it("is sent as an utterance, which is the one thing the engine never obeys", () => {
-    expect(advisor).toMatch(/void send\(initialQuestion\)/);
+    expect(advisor).toMatch(/void send\(initialQuestion, undefined, true\)/);
   });
 
   it("takes precedence over the plain opening turn rather than racing it", () => {

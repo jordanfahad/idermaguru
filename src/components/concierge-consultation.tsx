@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { privacySections } from "@/content/privacy";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/live-consultations";
 import { LiveConsultationSearch } from "./live-consultation-search";
@@ -36,6 +37,12 @@ export function ConciergeConsultation({
   initialQuestion?: string;
   snapshotsEnabled?: boolean;
 }) {
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const privacyDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (privacyOpen) privacyDialog.current?.showModal(); else privacyDialog.current?.close(); }, [privacyOpen]);
+  const openPrivacy = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (inApp) { event.preventDefault(); setPrivacyOpen(true); } else rememberConsultationReturn();
+  };
   const [showForm, setShowForm] = useState(false);
   const [visit, setVisit] = useState<ConsultationVisit>();
   useEffect(() => { setVisit(readConsultationVisit(initialQuestion)); }, [initialQuestion]);
@@ -68,6 +75,13 @@ export function ConciergeConsultation({
     }
   }, []);
   const [lang, setLang] = useState<"en" | "ar">(initialLang);
+  useEffect(() => { setLang(initialLang); }, [initialLang]);
+  useEffect(() => {
+    const syncLanguage = () => setLang(new URL(window.location.href).searchParams.get("lang") === "ar" ? "ar" : "en");
+    window.addEventListener("popstate", syncLanguage);
+    window.addEventListener("pageshow", syncLanguage);
+    return () => { window.removeEventListener("popstate", syncLanguage); window.removeEventListener("pageshow", syncLanguage); };
+  }, []);
   useEffect(() => {
     const root = document.documentElement;
     const originalLang = root.lang;
@@ -125,6 +139,13 @@ export function ConciergeConsultation({
 
   return (
     <div className={`cc${inApp ? " cc-inapp" : ""}${aiConsent ? " cc-active" : ""}${isAr ? " cc-rtl" : ""}`} dir={isAr ? "rtl" : "ltr"}>
+      <dialog ref={privacyDialog} className="cc-privacy-sheet" onClose={() => setPrivacyOpen(false)} aria-labelledby="cc-privacy-title">
+        <div className="cc-privacy-heading"><h2 id="cc-privacy-title">{tr("Privacy policy", "سياسة الخصوصية")}</h2>
+          <button type="button" autoFocus onClick={() => setPrivacyOpen(false)}>{tr("Close", "إغلاق")}</button></div>
+        {privacySections.map(section => <article key={section.title}>
+          <h3>{tr(section.title, section.arTitle)}</h3><p>{tr(section.body, section.arBody)}</p>
+        </article>)}
+      </dialog>
       <header className="cc-bar">
         {/* The identity stays wherever this runs; the link out does not.
             Framed, tapping it would navigate the merchant's panel to our
@@ -191,7 +212,7 @@ export function ConciergeConsultation({
         </p>
 
         {aiConsent ? (visit ? (
-          <VoiceAgent initialLang={lang} market={market} initialQuestion={visit.sent ? undefined : visit.question}
+          <VoiceAgent initialLang={lang} onLanguageChange={setLang} market={market} initialQuestion={visit.sent ? undefined : visit.question}
             onInitialQuestionSent={() => {
               const next = { ...visit, sent: true };
               saveConsultationVisit(next);
@@ -210,14 +231,14 @@ export function ConciergeConsultation({
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>
               {tr("I agree, let's start", "أوافق، لنبدأ")}
             </button>
-            <a className="cc-consent-more" onClick={rememberConsultationReturn} href={privacyHref}>
+            <a className="cc-consent-more" onClick={openPrivacy} href={privacyHref}>
               {tr("How we handle your data", "كيف نتعامل مع بياناتك")}
             </a>
           </section>
         )}
 
         {aiConsent ? <div className="cc-data-controls">
-          <a onClick={rememberConsultationReturn} href={privacyHref}>{tr("How we handle your data", "كيف نتعامل مع بياناتك")}</a>
+          <a onClick={openPrivacy} href={privacyHref}>{tr("How we handle your data", "كيف نتعامل مع بياناتك")}</a>
           <button type="button" onClick={withdrawConsent}>{tr("Stop using AI chat on this device", "إيقاف دردشة الذكاء الاصطناعي على هذا الجهاز")}</button>
         </div> : null}
         <p className="cc-disclaimer">

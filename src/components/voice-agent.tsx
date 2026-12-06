@@ -1180,12 +1180,13 @@ export function VoiceAgent({
 
   /** One turn's round trip, with no side effects — so callers can overlap it. */
   const requestTurn = useCallback(
-    async (utterance: string, ask?: Suggestion["ask"]) => {
+    async (utterance: string, ask?: Suggestion["ask"], seeded = false) => {
       const response = await fetch("/api/voice-agent", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           utterance,
+          seeded,
           slots: slotsRef.current,
           language: spokenLangRef.current,
           // Omitted rather than sent empty: the route defaults the field, and a
@@ -1256,7 +1257,7 @@ export function VoiceAgent({
       }
       if (!referredRef.current && Array.isArray(payload.products) && payload.products.length) {
         setProducts(payload.products);
-        setDisclosure(typeof payload.disclosure === "string" ? payload.disclosure : null);
+        setDisclosure(typeof payload.disclosure === "string" ? (payload.language === "ar" ? "قد تتضمن التوصيات منتجات برعاية المتجر. تُطبّق معايير السلامة نفسها على جميع المنتجات." : payload.disclosure) : null);
       }
       // Only ever set, never cleared by a turn that carries none. What the
       // shopper is looking at does not stop being true because they asked
@@ -1310,7 +1311,7 @@ export function VoiceAgent({
   );
 
   const send = useCallback(
-    async (utterance: string, ask?: Suggestion["ask"]) => {
+    async (utterance: string, ask?: Suggestion["ask"], seeded = false) => {
       /*
        * How this was asked, and on which call — read now, not when the reply
        * lands seconds later. By then the shopper may have hung up, or tapped
@@ -1326,8 +1327,9 @@ export function VoiceAgent({
       if (utterance) setTurns((current) => [...current, { role: "user", text: utterance }]);
 
       try {
-        const payload = await requestTurn(utterance, ask);
+        const payload = await requestTurn(utterance, ask, seeded);
         handleTurn(payload, { silent: typed || gen !== callGenRef.current });
+        if (seeded && !payload.retryable) onInitialQuestionSent?.();
       } catch {
         setNotice(t.error);
         setPhase((current) => (current === "thinking" ? "idle" : current));
@@ -1423,11 +1425,10 @@ export function VoiceAgent({
     // and it answers with the product in hand anyway, so it replaces the
     // opening turn rather than racing it.
     if (initialQuestion) {
-      onInitialQuestionSent?.();
       modeRef.current = "chat";
       setMode("chat");
       markStarted();
-      void send(initialQuestion);
+      void send(initialQuestion, undefined, true);
       return;
     }
 
@@ -1603,7 +1604,7 @@ export function VoiceAgent({
             }
             const blob = new Blob(chunks, { type: mime ?? "audio/mp4" });
             setPhase("thinking");
-            void fetch(`/api/voice-agent/transcribe?lang=${spokenLangRef.current === "ar" ? "ar" : "en"}`, {
+            void fetch(`/api/voice-agent/transcribe${["ar", "en"].includes(spokenLangRef.current) ? `?lang=${spokenLangRef.current}` : ""}`, {
               method: "POST",
               headers: { "content-type": blob.type },
               body: blob,
@@ -2011,6 +2012,11 @@ export function VoiceAgent({
       if (!response.ok) throw new Error(payload?.error ?? "vision failed");
 
       if (payload.refer) {
+        slotsRef.current = { ...slotsRef.current, gateReferral: "refer", referralLevel: "REFER_CLINIC", sawPhoto: true };
+        referredRef.current = true;
+        setReferred(true);
+        setProducts([]); setFocus(null); setSuggestions([]); setDisclosure(null);
+        routinePosRef.current = null;
         const line = t.cameraRefer;
         setTurns((current) => [...current, { role: "agent", text: line }]);
         void speak(line, () => setPhase("idle"));
@@ -2033,6 +2039,8 @@ export function VoiceAgent({
       // Skin, but too tightly framed to place. Ask — the body-area question
       // already exists and changes which products are even eligible.
       if (payload.needsContext) {
+        slotsRef.current = { ...slotsRef.current, sawPhoto: true, awaitingPhotoContext: true, askedBodyArea: true,
+          photoDescription: [...(payload.observations ?? []), ...(payload.concerns ?? [])].filter(Boolean).join(", ").slice(0, 2000) || (lang === "ar" ? "البشرة في الصورة" : "skin in the photo") };
         const line = t.cameraWhichPart;
         setTurns((current) => [...current, { role: "user", text: t.cameraShared }, { role: "agent", text: line }]);
         if (modeRef.current === "voice") {
@@ -2046,28 +2054,6 @@ export function VoiceAgent({
       if (payload.usable === false) {
         setNotice(t.cameraUnusable);
         setPhase("idle");
-        return;
-      }
-
-      // Somebody testing with a photo of their lunch is told it looks like
-      // lunch — and asked for skin. "I couldn't read that clearly" was a lie.
-      if (payload.notSkin) {
-        const line = t.cameraNotSkin(typeof payload.shows === "string" ? normaliseAdvisorText(payload.shows) : "");
-        setTurns((current) => [...current, { role: "user", text: t.cameraShared }, { role: "agent", text: line }]);
-        if (modeRef.current === "voice") {
-          continueRef.current = true;
-          void speak(line, () => listen());
-        } else setPhase("idle");
-        return;
-      }
-      // Skin, but it could not place the body part: asking beats guessing.
-      if (payload.needsContext) {
-        const line = t.cameraWhichPart;
-        setTurns((current) => [...current, { role: "user", text: t.cameraShared }, { role: "agent", text: line }]);
-        if (modeRef.current === "voice") {
-          continueRef.current = true;
-          void speak(line, () => listen());
-        } else setPhase("idle");
         return;
       }
 
@@ -2539,7 +2525,7 @@ export function VoiceAgent({
           ) : null}
 
           {camera === "consent" ? (
-            <div className="va-consent" role="dialog" aria-label={t.cameraTitle}>
+            <div className="va-consent" role="dialog" aria-modal="true" aria-label={t.cameraTitle}>
               <strong>{t.cameraTitle}</strong>
               <p>{t.cameraBody}</p>
               <div className="va-consent-actions">

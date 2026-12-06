@@ -20,7 +20,9 @@ function sameDestination(left: string, right: string) {
   const a = new URL(left, window.location.origin);
   const b = new URL(right, window.location.origin);
   return a.origin === window.location.origin && b.origin === a.origin && a.pathname === b.pathname &&
-    ["src", "country", "lang"].every(key => a.searchParams.get(key) === b.searchParams.get(key));
+    ["src", "country"].every(key => a.searchParams.get(key) === b.searchParams.get(key)) &&
+    (a.searchParams.get("lang") ?? (a.pathname.startsWith("/ar/") ? "ar" : "en")) ===
+    (b.searchParams.get("lang") ?? (b.pathname.startsWith("/ar/") ? "ar" : "en"));
 }
 
 export function saveConsultationVisit(visit: ConsultationVisit) {
