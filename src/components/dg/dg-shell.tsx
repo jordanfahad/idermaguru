@@ -74,8 +74,8 @@ export function DgShell({ children }: { children: ReactNode }) {
               </Link>
               <p style={{ color: "var(--faint)", maxWidth: 280, marginTop: 16, fontSize: ".92rem" }}>
                 {tr(
-                  "The bilingual AI skincare advisor for modern beauty brands. An advisor — never medical advice.",
-                  "مستشار العناية بالبشرة بالذكاء الاصطناعي وثنائي اللغة لعلامات التجميل الحديثة. مستشار — وليس نصيحة طبية.",
+                  "The bilingual AI skincare advisor for modern beauty brands. An advisor, never medical advice.",
+                  "مستشار العناية بالبشرة بالذكاء الاصطناعي وثنائي اللغة لعلامات التجميل الحديثة. مستشار، وليس نصيحة طبية.",
                 )}
               </p>
             </div>
