@@ -72,3 +72,18 @@ describe("server language routing", () => {
     },
   );
 });
+
+
+describe("release 1 route boundaries", () => {
+  it.each(["/recommendations/live-consultation-1", "/recommendations/privacy-policy"])("preserves the recommendation route for %s", async path => {
+    const response = await proxy(request(path));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("location")).toBeNull();
+  });
+  it.each(["/ar/live-consultation-1", "/en/privacy-policy/app-SA", "/fr/live-consultation-1", "/recommendations/privacy-policy"])("redirects advisor hosts once before locale routing: %s", async path => {
+    const response = await proxy(request(path, "advisor.cicabelle.com"));
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("https://advisor.cicabelle.com/");
+  });
+});

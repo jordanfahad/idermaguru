@@ -84,33 +84,6 @@ function allowedOnAdvisorHost(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // These paths exist only as rewrite targets, not as public page variants.
-  // Proxy runs before a rewrite, so a matching incoming path is a direct request.
-  const internal = pathname.match(/^\/(en|ar)\/(live-consultation-1|privacy-policy\/(web|app-(?:AE|SA|KW)))\/?$/);
-  if (internal) {
-    const url = request.nextUrl.clone();
-    const [, locale, page, context] = internal;
-    url.pathname = page === "live-consultation-1" ? "/live-consultation-1" : "/privacy-policy";
-    if (!url.searchParams.has("lang")) url.searchParams.set("lang", locale);
-    if (context?.startsWith("app-")) {
-      if (!url.searchParams.has("src")) url.searchParams.set("src", "cicabelle-app");
-      if (!url.searchParams.has("country")) url.searchParams.set("country", context.slice(4));
-    }
-    const response = NextResponse.redirect(url, 308);
-    response.headers.set("X-Robots-Tag", "noindex");
-    return response;
-  }
-
-  // No other locale-prefixed URL is public. Bypass the dynamic locale layout
-  // so an unsupported language also receives the complete global 404 document.
-  if (/^\/[a-z]{2}(?:\/|$)/i.test(pathname) || /^\/[^/]+\/(?:live-consultation-1|privacy-policy)(?:\/|$)/.test(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/_not-found";
-    const response = NextResponse.rewrite(url, { status: 404 });
-    response.headers.set("X-Robots-Tag", "noindex");
-    return response;
-  }
-
   if (isAdvisorHost(request.headers.get("host"))) {
     // The root IS the advisor here. Rewritten, not redirected, so the shopper
     // sees advisor.theirstore.com rather than .../advisor.
@@ -135,6 +108,33 @@ export async function proxy(request: NextRequest) {
       url.search = "";
       return NextResponse.redirect(url);
     }
+  }
+
+  // These paths exist only as rewrite targets, not as public page variants.
+  // Proxy runs before a rewrite, so a matching incoming path is a direct request.
+  const internal = pathname.match(/^\/(en|ar)\/(live-consultation-1|privacy-policy\/(web|app-(?:AE|SA|KW)))\/?$/);
+  if (internal) {
+    const url = request.nextUrl.clone();
+    const [, locale, page, context] = internal;
+    url.pathname = page === "live-consultation-1" ? "/live-consultation-1" : "/privacy-policy";
+    if (!url.searchParams.has("lang")) url.searchParams.set("lang", locale);
+    if (context?.startsWith("app-")) {
+      if (!url.searchParams.has("src")) url.searchParams.set("src", "cicabelle-app");
+      if (!url.searchParams.has("country")) url.searchParams.set("country", context.slice(4));
+    }
+    const response = NextResponse.redirect(url, 308);
+    response.headers.set("X-Robots-Tag", "noindex");
+    return response;
+  }
+
+  // No other locale-prefixed URL is public. Bypass the dynamic locale layout
+  // so an unsupported language also receives the complete global 404 document.
+  if (/^\/[a-z]{2}(?:\/|$)/i.test(pathname) || /^\/(?!recommendations\/)[^/]+\/(?:live-consultation-1|privacy-policy)(?:\/|$)/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/_not-found";
+    const response = NextResponse.rewrite(url, { status: 404 });
+    response.headers.set("X-Robots-Tag", "noindex");
+    return response;
   }
 
   // Select a locale in the route tree so the root document can render its
