@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PrivacyBackLink } from "@/components/privacy-back-link";
 
 const privacySections = [
   {
@@ -55,9 +55,9 @@ export default async function PrivacyPolicyPage({ params }: {
             ? "كيف يتعامل AI Derma Guru مع معلوماتك، بالعربية والإنجليزية."
             : "How AI Derma Guru handles your information, in English and Arabic."}
         </p>
-        <Link className="share-link" href={backUrl}>
+        <PrivacyBackLink href={backUrl}>
           {inApp ? (isAr ? "رجوع" : "Back") : (isAr ? "العودة للرئيسية" : "Back home")}
-        </Link>
+        </PrivacyBackLink>
       </header>
       <section className="legal-grid">
         {privacySections.map((section) => (

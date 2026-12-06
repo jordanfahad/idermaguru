@@ -7,6 +7,7 @@ import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/liv
 import { LiveConsultationSearch } from "./live-consultation-search";
 import { VoiceAgent } from "./voice-agent";
 import type { CicabelleMarket } from "@/lib/cicabelle-market";
+import { readConsultationVisit, rememberConsultationReturn, saveConsultationVisit, type ConsultationVisit } from "@/lib/consultation-navigation";
 import "./concierge-consultation.css";
 
 const AI_CONSENT_KEY = "dg_ai_consent_v1";
@@ -36,6 +37,8 @@ export function ConciergeConsultation({
   snapshotsEnabled?: boolean;
 }) {
   const [showForm, setShowForm] = useState(false);
+  const [visit, setVisit] = useState<ConsultationVisit>();
+  useEffect(() => { setVisit(readConsultationVisit(initialQuestion)); }, [initialQuestion]);
   /*
    * Whether this page is sitting inside somebody else's.
    *
@@ -173,8 +176,14 @@ export function ConciergeConsultation({
           )}
         </p>
 
-        {aiConsent ? (
-          <VoiceAgent initialLang={lang} market={market} initialQuestion={initialQuestion} />
+        {aiConsent ? (visit ? (
+          <VoiceAgent initialLang={lang} market={market} initialQuestion={visit.sent ? undefined : visit.question}
+            onInitialQuestionSent={() => {
+              const next = { ...visit, sent: true };
+              saveConsultationVisit(next);
+              setVisit(next);
+            }} />
+        ) : null
         ) : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
@@ -187,7 +196,7 @@ export function ConciergeConsultation({
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>
               {tr("I agree, let's start", "أوافق، لنبدأ")}
             </button>
-            <a className="cc-consent-more" href={`/privacy-policy?${new URLSearchParams({
+            <a className="cc-consent-more" onClick={rememberConsultationReturn} href={`/privacy-policy?${new URLSearchParams({
               ...(inApp ? { src: "cicabelle-app" } : {}), lang, country: market,
             })}`}>
               {tr("How we handle your data", "كيف نتعامل مع بياناتك")}

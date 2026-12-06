@@ -398,6 +398,7 @@ export function VoiceAgent({
   tenantSlug,
   focusProduct,
   initialQuestion,
+  onInitialQuestionSent,
   market = "AE",
   onLanguageChange,
 }: {
@@ -430,6 +431,7 @@ export function VoiceAgent({
    * nobody has tapped anything a browser will let us speak through yet.
    */
   initialQuestion?: string;
+  onInitialQuestionSent?: () => void;
   /**
    * Cicabelle's Saudi or Kuwait store. Products that cannot be sold there are never
    * shown, prices are that market's (SAR, or KWD for Kuwait), and links and the cart
@@ -1408,6 +1410,7 @@ export function VoiceAgent({
     // and it answers with the product in hand anyway, so it replaces the
     // opening turn rather than racing it.
     if (initialQuestion) {
+      onInitialQuestionSent?.();
       modeRef.current = "chat";
       setMode("chat");
       markStarted();
