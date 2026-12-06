@@ -16,15 +16,15 @@ export function QuietLuxePricing() {
 const PRICING_FAQ: [string, string, string, string][] = [
   [
     "How does it go on my store?",
-    "A lightweight embed snippet. It works on Shopify and non-Shopify sites — paste it once and the consultation widget appears.",
+    "A lightweight embed snippet. It works on Shopify and non-Shopify sites, paste it once and the consultation widget appears.",
     "كيف يُضاف إلى متجري؟",
-    "شفرة تضمين خفيفة. تعمل على Shopify وغيرها — الصقها مرة واحدة وتظهر أداة الاستشارة.",
+    "شفرة تضمين خفيفة. تعمل على Shopify وغيرها, الصقها مرة واحدة وتظهر أداة الاستشارة.",
   ],
   [
     "Is it safe & compliant?",
-    "It gives OTC cosmetic guidance only — never a diagnosis or prescription — and flags serious cases to see a clinician. The disclaimer is always visible.",
+    "It gives OTC cosmetic guidance only, never a diagnosis or prescription, and flags serious cases to see a clinician. The disclaimer is always visible.",
     "هل هو آمن ومتوافق؟",
-    "يقدّم إرشادات تجميلية فقط — دون تشخيص أو وصفة — ويحيل الحالات الجادّة إلى مختص. التنويه ظاهر دائماً.",
+    "يقدّم إرشادات تجميلية فقط, دون تشخيص أو وصفة, ويحيل الحالات الجادّة إلى مختص. التنويه ظاهر دائماً.",
   ],
   [
     "Can I cancel anytime?",
@@ -34,9 +34,9 @@ const PRICING_FAQ: [string, string, string, string][] = [
   ],
   [
     "Does it support Arabic?",
-    "Yes — full English + Arabic with right-to-left support, ideal for GCC and global audiences.",
+    "Yes, full English + Arabic with right-to-left support, ideal for GCC and global audiences.",
     "هل يدعم العربية؟",
-    "نعم — إنجليزي وعربي كامل مع دعم الكتابة من اليمين لليسار، مثالي لجمهور الخليج والعالم.",
+    "نعم, إنجليزي وعربي كامل مع دعم الكتابة من اليمين لليسار، مثالي لجمهور الخليج والعالم.",
   ],
 ];
 
@@ -55,8 +55,8 @@ function PricingContent() {
           </h1>
           <p className="lead muted" style={{ maxWidth: 620, margin: "0 auto" }}>
             {tr(
-              "Embed the AI skin consultation widget on Shopify or any site. Simple monthly plans — cancel anytime, no per-sale cut.",
-              "ضمّن أداة استشارة البشرة بالذكاء الاصطناعي على Shopify أو أي موقع. باقات شهرية بسيطة — ألغِ متى شئت، دون عمولة على المبيعات.",
+              "Embed the AI skin consultation widget on Shopify or any site. Simple monthly plans, cancel anytime, no per-sale cut.",
+              "ضمّن أداة استشارة البشرة بالذكاء الاصطناعي على Shopify أو أي موقع. باقات شهرية بسيطة, ألغِ متى شئت، دون عمولة على المبيعات.",
             )}
           </p>
         </div>

@@ -406,7 +406,7 @@ function flagIngredientConflicts(items: RecommendationCandidate[], profile: Inta
     if (retinoids.length && acids.length && (isRetinoid || isAcid)) {
       const other = (isRetinoid ? acids : retinoids)[0];
       leading.push(
-        `Use this on different nights from ${other.product.name} — an exfoliating acid and a retinoid in the same session is the usual cause of stinging and peeling.`,
+        `Use this on different nights from ${other.product.name}, an exfoliating acid and a retinoid in the same session is the usual cause of stinging and peeling.`,
       );
     }
     if (sensitive && (isRetinoid || isAcid || POTENT.test(activesOf(item)))) {
@@ -420,7 +420,7 @@ function flagIngredientConflicts(items: RecommendationCandidate[], profile: Inta
         : "Use this one in the evening";
       leading.push(
         other
-          ? `${when}, and keep ${other.product.name} for the other end of the day — layering both in one go is what causes stinging.`
+          ? `${when}, and keep ${other.product.name} for the other end of the day, layering both in one go is what causes stinging.`
           : `${when}.`,
       );
     }
@@ -442,13 +442,17 @@ function slotLabel(step: RoutineStep) {
  * the work, or the concern it targets, or say plainly what the step is for.
  */
 function reasonFor(product: ProductCatalogItem, profile: IntakeProfileInput, step: RoutineStep) {
-  const text = profileText(profile);
+  const text = normalize([profile.mainConcern, ...(profile.secondaryConcerns ?? []), profile.freeText].filter(Boolean).join(" "));
   const concerns = [...product.concernsJson, ...derivedConcerns(product)];
   const matching = [...new Set(concerns.filter((concern) => text.includes(normalize(concern))))];
   const actives = product.activeIngredientsJson.slice(0, 2);
 
+  if (step === "sunscreen") return actives.length
+    ? `${actives.join(" and ")}, for everyday sun protection.`
+    : "Your daily sun protection step. Follow the label for the amount and reapplication.";
+
   if (matching.length && actives.length) {
-    return `${actives.join(" and ")} — that's what's working on your ${matching.slice(0, 2).join(" and ")}.`;
+    return `${actives.join(" and ")}, chosen for your ${matching.slice(0, 2).join(" and ")}.`;
   }
   if (matching.length) {
     return `Chosen for your ${matching.slice(0, 2).join(" and ")}.`;
@@ -471,7 +475,7 @@ function expectedResultsFor(product: ProductCatalogItem, step: RoutineStep): str
   const slow = /retino|azelaic|kojic|arbutin|vitamin c|ascorbic|niacinamide|hydroquinone|peptide/.test(actives);
 
   if (step === "sunscreen") {
-    return "Works from day one, but as prevention — you feel nothing change, which is the point.";
+    return "Works from day one, but as prevention, you feel nothing change, which is the point.";
   }
   if (step === "cleanser") {
     return "Comfort and less tightness usually show within the first week or two.";
@@ -480,7 +484,7 @@ function expectedResultsFor(product: ProductCatalogItem, step: RoutineStep): str
     return "Hydration and less tightness are usually noticeable within days.";
   }
   if (slow) {
-    return "Tone and texture shift slowly — most people look for a change around 8 to 12 weeks of steady use.";
+    return "Tone and texture shift slowly, most people look for a change around 8 to 12 weeks of steady use.";
   }
   return "Most people give a new step 4 to 6 weeks of consistent use before judging it.";
 }

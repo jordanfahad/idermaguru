@@ -41,11 +41,17 @@ export function ConciergeConsultation({
   const privacyDialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (privacyOpen) privacyDialog.current?.showModal(); else privacyDialog.current?.close(); }, [privacyOpen]);
   const openPrivacy = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (inApp) { event.preventDefault(); setPrivacyOpen(true); } else rememberConsultationReturn();
+    rememberConsultationReturn();
+    if (inApp) { event.preventDefault(); setPrivacyOpen(true); }
   };
   const [showForm, setShowForm] = useState(false);
   const [visit, setVisit] = useState<ConsultationVisit>();
-  useEffect(() => { setVisit(readConsultationVisit(initialQuestion)); }, [initialQuestion]);
+  useEffect(() => {
+    setVisit(readConsultationVisit(initialQuestion));
+    rememberConsultationReturn();
+    window.addEventListener("pagehide", rememberConsultationReturn);
+    return () => window.removeEventListener("pagehide", rememberConsultationReturn);
+  }, [initialQuestion]);
   /*
    * Whether this page is sitting inside somebody else's.
    *

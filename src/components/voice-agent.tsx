@@ -1180,13 +1180,14 @@ export function VoiceAgent({
 
   /** One turn's round trip, with no side effects — so callers can overlap it. */
   const requestTurn = useCallback(
-    async (utterance: string, ask?: Suggestion["ask"], seeded = false) => {
+    async (utterance: string, ask?: Suggestion["ask"], seeded = false, fromChip = false) => {
       const response = await fetch("/api/voice-agent", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           utterance,
-          seeded,
+          source: ask || fromChip ? "chip" : "typed",
+          seeded: seeded && (new URL(window.location.href).searchParams.has("lang") || window.location.pathname.startsWith("/ar/")),
           slots: slotsRef.current,
           language: spokenLangRef.current,
           // Omitted rather than sent empty: the route defaults the field, and a
@@ -1208,7 +1209,7 @@ export function VoiceAgent({
       if (!response.ok) throw new Error(payload?.error ?? "agent error");
       return payload;
     },
-    [tenantSlug, focusProduct],
+    [tenantSlug, focusProduct, market],
   );
 
   /** Applies a turn's payload: state, transcript, and the spoken reply. */
@@ -1310,8 +1311,11 @@ export function VoiceAgent({
     [speakSequence],
   );
 
+  const turnInFlightRef = useRef(false);
   const send = useCallback(
-    async (utterance: string, ask?: Suggestion["ask"], seeded = false) => {
+    async (utterance: string, ask?: Suggestion["ask"], seeded = false, fromChip = false) => {
+      if (turnInFlightRef.current) return;
+      turnInFlightRef.current = true;
       /*
        * How this was asked, and on which call — read now, not when the reply
        * lands seconds later. By then the shopper may have hung up, or tapped
@@ -1327,15 +1331,17 @@ export function VoiceAgent({
       if (utterance) setTurns((current) => [...current, { role: "user", text: utterance }]);
 
       try {
-        const payload = await requestTurn(utterance, ask, seeded);
+        const payload = await requestTurn(utterance, ask, seeded, fromChip);
         handleTurn(payload, { silent: typed || gen !== callGenRef.current });
         if (seeded && !payload.retryable) onInitialQuestionSent?.();
       } catch {
         setNotice(t.error);
         setPhase((current) => (current === "thinking" ? "idle" : current));
+      } finally {
+        turnInFlightRef.current = false;
       }
     },
-    [requestTurn, handleTurn, t.error],
+    [requestTurn, handleTurn, t.error, onInitialQuestionSent],
   );
 
   /**
@@ -2122,9 +2128,9 @@ export function VoiceAgent({
   }
 
   /** Typed send, and the starter chips. Works with no microphone at all. */
-  function submitText(text: string) {
+  function submitText(text: string, fromChip = false) {
     const clean = text.trim();
-    if (!clean) return;
+    if (!clean || turnInFlightRef.current || photoReview) return;
     // Typing during a live call is the shopper choosing text over voice —
     // put the microphone down and stop talking before answering in kind.
     if (modeRef.current === "voice") stop();
@@ -2133,7 +2139,7 @@ export function VoiceAgent({
     markStarted();
     setDraft("");
     setNotice(null);
-    void send(clean);
+    void send(clean, undefined, false, fromChip);
   }
 
   /**
@@ -2216,6 +2222,7 @@ export function VoiceAgent({
 
   /** Clears the routine so the panel goes back to concerns and the intake restarts. */
   function resetRoutine() {
+    if (turnInFlightRef.current || photoReview) return;
     referredRef.current = false;
     setReferred(false);
     setProducts([]);
@@ -2234,7 +2241,7 @@ export function VoiceAgent({
     return `/api/cart/cicabelle?items=${encodeURIComponent(JSON.stringify(payload))}${where}`;
   }
 
-  const busy = phase === "thinking";
+  const busy = phase === "thinking" || photoReview;
   const voiceLive = mode === "voice" && phase !== "idle";
   const presence = busy ? t.thinking : voiceLive ? (phase === "listening" ? t.listening : t.speaking) : t.online;
 
@@ -2255,7 +2262,7 @@ export function VoiceAgent({
    * it, with later answers arriving BELOW — a message in the thread, not a
    * side panel the thread competes with.
    */
-  const routinePos = shown.length ? Math.min(routinePosRef.current ?? turns.length, turns.length) : -1;
+  const routinePos = products.length ? Math.min(routinePosRef.current ?? turns.length, turns.length) : -1;
 
   const bubble = (turn: Turn, index: number) => (
     <p key={`${turn.role}-${index}-${turn.text.slice(0, 12)}`} className={`va-turn va-turn-${turn.role}`} dir="auto">
@@ -2273,6 +2280,7 @@ export function VoiceAgent({
       </p>
 
       <div className="va-routine">
+        {shown.length < products.length ? <p className="va-market-unavailable" role="status">{lang === "ar" ? "بعض المنتجات غير متوفرة في متجر بلدك." : "Some products are unavailable in your country's store."}</p> : null}
         {(slotsRef.current as Record<string, unknown>).pregnantOrBreastfeeding === true ? <p className="va-pregnancy-note">{pregnancyRoutineNote[lang]}</p> : null}
         {groupRoutine(shown).map((group) => (
           <section className="va-routine-group" key={group.bucket}>
@@ -2333,6 +2341,9 @@ export function VoiceAgent({
                     <a
                       className="va-icon-btn"
                       href={productHref(product)}
+                      aria-disabled={busy}
+                      tabIndex={busy ? -1 : 0}
+                      onClick={event => { if (busy) event.preventDefault(); }}
                       target="_blank"
                       rel="noreferrer"
                       aria-label={t.view}
@@ -2348,16 +2359,16 @@ export function VoiceAgent({
         ))}
       </div>
 
-      <a className="va-cart-all" href={cartUrl(shown)} target="_blank" rel="noreferrer">
+      <a className="va-cart-all" href={cartUrl(shown)} target="_blank" rel="noreferrer" aria-disabled={busy} tabIndex={busy ? -1 : 0} onClick={event => { if (busy) event.preventDefault(); }}>
         <ShoppingCart size={15} />
         {t.cart}
       </a>
       {disclosure ? <p className="va-disclosure" dir="auto">{disclosure}</p> : null}
-      <button type="button" className="va-restart" onClick={resetRoutine}>
+      <button type="button" className="va-restart" onClick={resetRoutine} disabled={busy}>
         {t.startOver}
       </button>
     </div>
-  ) : null;
+  ) : products.length ? <div className="va-routine-msg" key="routine"><p className="va-market-unavailable" role="status">{lang === "ar" ? "هذه المنتجات غير متوفرة في متجر بلدك حالياً." : "These products are currently unavailable in your country's store."}</p><button type="button" className="va-restart" onClick={resetRoutine} disabled={busy}>{t.startOver}</button></div> : null;
 
   /*
    * The thread as ONE keyed list, with the routine spliced in where it was
@@ -2446,11 +2457,11 @@ export function VoiceAgent({
               <strong dir="auto">{focus.name}</strong>
               <span className="va-price" dir="auto">{priceLabel(focus)}</span>
               <div className="va-focus-actions">
-                <button type="button" className="va-focus-add" onClick={() => addToParentCart(focus)}>
+                <button type="button" className="va-focus-add" onClick={() => addToParentCart(focus)} disabled={busy}>
                   <ShoppingCart size={14} />
                   {t.addToBag}
                 </button>
-                <a className="va-focus-view" href={productHref(focus)} target="_blank" rel="noreferrer">
+                <a className="va-focus-view" href={productHref(focus)} target="_blank" rel="noreferrer" aria-disabled={busy} tabIndex={busy ? -1 : 0} onClick={event => { if (busy) event.preventDefault(); }}>
                   <ExternalLink size={13} />
                   <span className="va-sr">{t.view}</span>
                 </a>
@@ -2586,7 +2597,7 @@ export function VoiceAgent({
           ) : !started && turns.length === 0 ? (
             <div className="va-picks" aria-label={t.quickPicks}>
               {(abroad ? PROMPTS_ABROAD : PROMPTS)[lang].slice(0, 4).map((prompt) => (
-                <button key={prompt} type="button" className="va-pick" onClick={() => submitText(prompt)}>
+                <button key={prompt} type="button" className="va-pick" onClick={() => submitText(prompt, true)} disabled={busy}>
                   {prompt}
                 </button>
               ))}

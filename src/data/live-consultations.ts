@@ -214,7 +214,7 @@ export const liveConsultationOne: LiveConsultationConfig = {
       price: "Partner price",
       url: "https://www.amazon.ae/hydrocolloid-spot-patches",
       routineSlot: "5. Optional spot support",
-      why: "A low-cost option for mild occasional blemishes — gentle, non-prescription spot support.",
+      why: "A low-cost option for mild occasional blemishes, gentle, non-prescription spot support.",
       safety: "Do not use on infected, painful, or open wounds; seek care for severe symptoms.",
       trust: "Selected from an approved retail catalog after suitability checks.",
       priority: 60,
