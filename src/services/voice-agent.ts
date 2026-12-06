@@ -2,7 +2,7 @@ import { escalationMessage, type IntakeProfileInput } from "@/domain/skincare";
 import { distressCopy, feelingCopy, sorrowCopy } from "./empathy";
 import { areaRoute, extractBodyArea, namesSkinType, needsBodyArea, type BodyArea } from "./body-area";
 import { readsAge, readsThirdParty } from "./audience";
-import { normaliseTranscript, type AgentLang } from "./text";
+import { normaliseArabicText, normaliseTranscript, type AgentLang } from "./text";
 
 /**
  * Deterministic dialogue backbone for the voice concierge.
@@ -407,8 +407,8 @@ const SKIN_TYPES: { key: string; en: RegExp; ar: RegExp }[] = [
   // "حساسية" (allergy) contains "حساس" (sensitive), so saying "no allergies" in
   // Arabic used to classify the shopper as sensitive-skinned. Exclude it.
   { key: "sensitive", en: /\bsensitive|reactive\b/i, ar: /حساس(?!ية)/ },
-  { key: "oily", en: /\boily|greasy|shiny\b/i, ar: /دهني|دهنية/ },
-  { key: "dry", en: /\bdry|dehydrated|tight\b/i, ar: /جاف|جافة/ },
+  { key: "oily", en: /\boily|greasy|shiny|d[ah]*h?ni(?:ya)?\b/i, ar: /دهني|دهنية/ },
+  { key: "dry", en: /\bdry|dehydrated|tight|jafa\b/i, ar: /جاف|جافة/ },
   { key: "combination", en: /\bcombination|combo\b/i, ar: /مختلط|مختلطة/ },
   { key: "normal", en: /\bnormal\b/i, ar: /عادي|عادية/ },
 ];
@@ -416,33 +416,33 @@ const SKIN_TYPES: { key: string; en: RegExp; ar: RegExp }[] = [
 // "i am" is deliberately NOT an affirmative: "I am a man" was being read as a
 // yes to "are you pregnant?", which recorded the wrong safety answer.
 const YES = /\b(yes|yeah|yep|yup|correct|sure|i do|i have|affirmative)\b/i;
-const YES_AR = /نعم|أجل|ايوه|إيوه|صح/;
-const NO = /\b(no|nope|nah|not|none|neither|negative|never|nothing)\b/i;
-const NO_AR = /لا|كلا|ما في|مافي|ولا|ما عندي/;
+const YES_AR = /(?<!\p{L})(?:نعم|اجل|ايوه|صح)(?!\p{L})/u;
+const NO = /\b(no|nope|nah|not|none|neither|negative|never|nothing|la|la2|mafi)\b/i;
+const NO_AR = /(?<!\p{L})(?:لا|كلا|ما في|مافي|ولا|ما عندي)(?!\p{L})/u;
 // Statements that answer "are you pregnant/breastfeeding?" with an implicit no.
 const NOT_PREGNANT = /\b(man|male|guy|boy|father|husband|not pregnant)\b/i;
 const NOT_PREGNANT_AR = /رجل|ذكر|لست حامل/;
 // Written against the normalised transcript, so compounds are matched with an
 // optional space: "breastfeeding" / "breast-feeding" / "breast feeding".
-const PREGNANT = /\b(pregnant|pregnancy|expecting|breast ?feeding|nursing|feeding my baby)\b/i;
-const PREGNANT_AR = /حامل|مرضع/;
+const PREGNANT = /\b(pregnant|pregnancy|expecting|breast ?feeding|nursing|feeding my baby|postpartum|trimester|7amel)\b|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine)\s+(?:weeks?|months?)\s+along\b|\b(?:due\s+(?:in|on)|due date)\b/i;
+const PREGNANT_AR = /حامل|مرضع|ارضع|رضاعه|حبلي|نفاس|(?:بالشهر|الشهر)\s+(?:الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع)|موعد\s+ولادتي/;
 // Negation must sit next to the pregnancy word. A sentence-wide "no" test read
 // "I am pregnant, no allergies" as NOT pregnant, because "no allergies"
 // supplied the negative - and that silently disabled the retinoid filter.
 const NOT_PREGNANT_PHRASE =
   /\b(?:not|never|no longer|isn'?t|ain'?t|am ?n[o']?t|'m not)\s+(?:\w+\s+){0,2}?(?:pregnant|pregnancy|expecting|breast ?feeding|nursing)\b/i;
-const NOT_PREGNANT_PHRASE_AR = /(?:لست|لسنا|غير|لا)\s*(?:حامل|مرضع)/;
+const NOT_PREGNANT_PHRASE_AR = /(?:لست|لسنا|غير|لا|مو|مش|ماني)\s*(?:حامل|مرضع|ارضع|حبلي)/;
 
 /**
  * Single source of truth for "is this person pregnant or breastfeeding?".
  * Returns undefined when the text does not say either way.
  */
 export function readsPregnant(input: string): boolean | undefined {
-  const text = normaliseTranscript(input);
-  if (NOT_PREGNANT_PHRASE.test(text) || NOT_PREGNANT_PHRASE_AR.test(input)) return false;
+  const text = normaliseArabicText(normaliseTranscript(input));
+  if (NOT_PREGNANT_PHRASE.test(text) || NOT_PREGNANT_PHRASE_AR.test(text)) return false;
 
-  const saysPregnant = PREGNANT.test(text) || PREGNANT_AR.test(input);
-  const saysNot = NOT_PREGNANT.test(text) || NOT_PREGNANT_AR.test(input);
+  const saysPregnant = PREGNANT.test(text) || PREGNANT_AR.test(text);
+  const saysNot = NOT_PREGNANT.test(text) || NOT_PREGNANT_AR.test(text);
   // "I am breast-feeding man" says both things at once. Taking the first match
   // resolved it silently and read back "I'll skip the ingredients that aren't
   // advised" to somebody who had just said they were a man. An answer that
@@ -465,8 +465,9 @@ export function extractSkinType(input: string): string | undefined {
 /** Explicit yes/no reading. Returns undefined when the answer is unclear. */
 export function readYesNo(input: string): boolean | undefined {
   const text = normaliseTranscript(input);
-  const negative = NO.test(text) || NO_AR.test(input);
-  const positive = YES.test(text) || YES_AR.test(input);
+  const arabic = normaliseArabicText(input);
+  const negative = NO.test(text) || NO_AR.test(arabic);
+  const positive = YES.test(text) || YES_AR.test(arabic);
   if (negative && !positive) return false;
   if (positive && !negative) return true;
   return undefined;
@@ -483,7 +484,7 @@ export function readPregnancyAnswer(text: string): boolean | undefined {
   // "Hey I have hair dandruff and acne" contains "I have" — a yes-marker —
   // and was recorded as a pregnancy. A sentence that is busy describing a
   // skin or hair concern is not answering this question at all.
-  if (describesConcern(text)) return undefined;
+  if (describesConcern(text) || /allerg|حساسي[ةه]/i.test(text)) return undefined;
   return readYesNo(text);
 }
 
@@ -537,7 +538,7 @@ export function extractInlineSlots(input: string): Partial<AgentSlots> {
   // type, and neither does "super dry dandruff" — which was recorded as a dry
   // skin type and read straight back as "Got it — dry skin" to somebody talking
   // about their scalp. A word-count rule was too loose to tell them apart.
-  const statesType = namesSkinType(text) || BARE_SKIN_TYPE.test(text);
+  const statesType = namesSkinType(text) || BARE_SKIN_TYPE.test(text) || /\b(?:bshra|bshrti|dhni|dhniya|dahni|dahniya|jafa)\b/i.test(text);
   const skinType = statesType ? extractSkinType(text) : undefined;
   if (skinType) found.skinType = skinType;
 
@@ -572,7 +573,7 @@ export function extractInlineSlots(input: string): Partial<AgentSlots> {
 }
 
 const SKIN_TERMS =
-  /\b(skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|cleansing|lotion|balm|mascara|makeup|nail\s+polish|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
+  /\b(bshra|bshrti|dhni|dhniya|dahni|dahniya|jafa|7boob|7amel|skin|hair|scalp|face|facial|complexion|acne|pimple|blemish|spot|patch|blotch|bruis|dry|oily|greasy|pore|blackhead|whitehead|wrinkle|line|dull|glow|tone|pigment|redness|irritat|itch|flake|dandr|serum|cream|cleanser|cleansing|lotion|balm|mascara|makeup|nail\s+polish|wash|sunscreen|spf|moistur|routine|product|allerg|pregnan|breast|sensitive|barrier|eczema|rash|hives|burn|scar|stretch mark|mole|ingrown|chaf|callus|blister|lip|eye|nose|cheek|forehead|chin|neck|beard|shave|rosacea|rosacia|psoria|melasma|keratosis|dermatitis|vitiligo|seborrh|folliculitis|milia|alopecia|urticaria|fungal|ringworm|tinea|wart|cold sore|impetigo|perioral|sun damage|sunburn|sun spot|crow'?s feet|crows feet|sag|puff|textur|razor|split end)/i;
 /**
  * How skin looks, as opposed to what it is attached to.
  *
@@ -588,7 +589,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
+const SKIN_TERMS_AR = /إكزيما|أكزيما|اكزيما|صدفية|طفح|جلد|ارضع|أرضع|رضاعة|نفاس|حبلى|بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;

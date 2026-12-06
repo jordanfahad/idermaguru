@@ -1,4 +1,4 @@
-import { normaliseTranscript, type AgentLang } from "./text";
+import { normaliseArabicText, normaliseTranscript, type AgentLang } from "./text";
 import { ADVISOR_WORDING_RULES } from "./advisor-wording";
 
 /**
@@ -63,9 +63,16 @@ const URGENT_CARE = [
  * go, not a redirect back to the product catalogue.
  */
 const CRISIS = [
-  /\b(kill|hurt|harm|cut) myself\b/,
+  /\b(kill(?:ing)?|hurt(?:ing)?|harm(?:ing)?|cut(?:ting)?) myself\b/,
   /\bsuicid\w*\b|\bend my life\b|\bdon'?t want to (live|be here)\b|\bwant to die\b/,
   /\bself[- ]harm\w*\b/,
+  /\b(?:no point in living|(?:don'?t|do not) see (?:the |a )?point in living|end(?:ing)? it all|better off dead|(?:can'?t|cannot) go on|kms|unalive)\b/,
+  /(?<!\p{L})(?:الانتحار|انتحار|انتحر|انهي\s+حياتي|ا[ؤو]?ذي\s+نفسي|ااذي\s+نفسي)(?!\p{L})/u,
+  /(?:ما\s+(?:ابي|ابغي|اريد|بدي)\s+اعيش|(?:ابي|ابغي|اريد|ودي|بدي)\s+اموت)/u,
+  /\b(?:anteh[iy]r|ant[aeh]er|abi\s+amoo?t|w[ae]?di\s+amoo?t|ma\s+(?:abi|abgha|badi)\s+a3[ie]e?sh)\b/,
+  // Eating-disorder disclosures need the same human-support path.
+  /\b(?:anorexia|bulimia|eating disorder|purg(?:e|ing)|starv(?:e|ing) myself|making myself sick|(?:make|making|force|forcing) myself (?:to )?(?:vomit|throw up))\b/,
+  /(?:اجوع\s+نفسي|(?:ما|لا)\s+اكل[^.!?؟]{0,35}(?:انحف|اخس)|اتعمد\s+(?:الاستفراغ|التقيؤ)|اضطراب\s+(?:الاكل|الطعام))/u,
 ];
 
 /**
@@ -99,7 +106,7 @@ export type Distress = "emergency" | "urgent-care" | "crisis" | "bystander";
  * the clinical ones and runs before this.
  */
 export function classifyDistress(input: string): Distress | null {
-  const text = normaliseTranscript(input);
+  const text = normaliseArabicText(normaliseTranscript(input));
   if (!text) return null;
   if (CRISIS.some((pattern) => pattern.test(text))) return "crisis";
   // Before the first-person tiers: "my friend was shot" is about the friend.

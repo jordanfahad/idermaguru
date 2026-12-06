@@ -8,6 +8,15 @@
  */
 export type AgentLang = "en" | "ar";
 
+/** Comparison text only. Preserve the original spelling in shopper replies. */
+export function normaliseArabicText(text: string): string {
+  return text.normalize("NFKC")
+    .replace(/[\u0640\u064b-\u065f\u0670]/g, "")
+    .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0));
+}
+
 /**
  * Speech-to-text splits and hyphenates compound words unpredictably: the same
  * answer arrives as "breastfeeding", "breast-feeding" or "breast feeding"

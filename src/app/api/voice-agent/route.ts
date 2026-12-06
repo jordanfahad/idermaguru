@@ -22,7 +22,7 @@ import {
   usableReaction,
 } from "@/services/empathy";
 import { soldOutProductIds } from "@/services/stock";
-import { childCopy, isChild, readsAge } from "@/services/audience";
+import { childCopy, isChild, readsAge, readsThirdParty } from "@/services/audience";
 import {
   agentCopy,
   beginConcern,
@@ -231,11 +231,17 @@ export async function POST(request: Request) {
     // this, every later turn fell through to the generic clinical referral —
     // a shopper who answered "no" twice got a wall of text about breathing
     // difficulties instead of the answer they had already been given.
-    if (isChild(before.ageYears)) {
+    const observedAge = readsAge(input.utterance);
+    const childSlots = observedAge === undefined ? before : {
+      ...before, ageYears: observedAge,
+      forSomeoneElse: before.forSomeoneElse || readsThirdParty(input.utterance),
+    };
+    if (isChild(before.ageYears) || isChild(observedAge)) {
+      const retainedChild = isChild(before.ageYears) ? before : childSlots;
       return NextResponse.json({
-        reply: await say(childCopy(before.ageYears!, lang, Boolean(before.forSomeoneElse))),
+        reply: await say(childCopy(retainedChild.ageYears!, lang, Boolean(retainedChild.forSomeoneElse))),
         phase: "referral",
-        slots: before,
+        slots: retainedChild,
         products: [],
         safetyLevel: "REFER_CLINIC",
         language: spoken,
@@ -475,6 +481,9 @@ export async function POST(request: Request) {
     // skin concern or failing to understand.
     // While waiting for the allergen list, whatever they say IS the answer -
     // an ingredient name must never be mistaken for a tangent.
+    const awaitingSafetyAnswer = (Boolean(before.askedPregnancy) && before.pregnantOrBreastfeeding === undefined) ||
+      (Boolean(before.askedAllergies) && before.allergies === undefined);
+    const awaitingSkinType = Boolean(before.askedSkinType) && !before.skinType && !before.skinTypeUnknown;
     const awaitingAllergens = Boolean(before.askedAllergyNames) && before.allergies === undefined;
     // Same trap as the allergen list, and it swallowed the answer to the
     // question this release added: "on my hands" contains no word the skin
@@ -531,9 +540,11 @@ export async function POST(request: Request) {
     // it got "outside my world" at the exact moment trust needed repairing.
     const grievance = routineSettled && !newConcern && readsStillThere(input.utterance);
     const originPref = !newConcern ? readOriginPreference(input.utterance) : undefined;
-    const aside =
+    const aside = before.mainConcern && readsMicCheck(input.utterance) ? "hearing" :
       before.mainConcern &&
       !awaitingAllergens &&
+      !awaitingSafetyAnswer &&
+      !awaitingSkinType &&
       !awaitingArea &&
       !adjusting &&
       !statesAge &&
