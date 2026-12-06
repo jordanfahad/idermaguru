@@ -71,7 +71,11 @@ export function conversationLanguage(text: string, previous?: LanguageCode): Lan
   if (detected === previous) return previous;
   // Require sentence evidence as well as script. Long product names alone
   // should not change an established conversation's language.
-  if (detected === "en" && !/\b(i|i'm|i've|my|me|we|our|you|your|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help)\b/i.test(text)) return previous;
+  if (detected === "en") {
+    const markers = text.toLowerCase().match(/\b(i|i'm|i've|my|me|we|our|you|your|it|this|that|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help|feels|looks|makes|causes|hurts|irritates)\b/g) ?? [];
+    // One marker can be part of a brand: My Clarins, I'm From, IS Clinical.
+    if (new Set(markers).size < 2) return previous;
+  }
   if (detected === "ar" && !/(?:^|\s)(?:أنا|انا|عندي|بشرتي|هل|كيف|ما|ماذا|أريد|اريد|أحتاج|احتاج|أستخدم|استخدم|ابي|أبي|ابغى|أبغى|أعاني|اعاني|ينفع|ممكن|وش|ليش|لدي|بدي|محتاج|أقدر|اقدر)(?:\s|$)/u.test(text)) return previous;
   return detected;
 }

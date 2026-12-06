@@ -14,7 +14,7 @@ async function replyLanguage(utterance: string, language: string) {
 }
 
 describe("conversation language continuity", () => {
-  it.each(["CeraVe", "La Roche-Posay", "50 ml", "25", "ok", "dry skin", "La Roche Posay Toleriane Hydrating Cleanser"])(
+  it.each(["CeraVe", "La Roche-Posay", "50 ml", "25", "ok", "dry skin", "La Roche Posay Toleriane Hydrating Cleanser", "My Clarins Re-Boost Moisturizer", "I'm From Rice Toner", "IS Clinical Cleansing Complex"])(
     "keeps Arabic after %s", async (text) => {
       expect(await replyLanguage(text, "ar")).toBe("ar");
     },
