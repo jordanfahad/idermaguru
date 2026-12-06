@@ -211,6 +211,7 @@ export function LiveConsultationSearch({
   });
 
   useEffect(() => {
+    if (/^ar/i.test(navigator.language)) setLanguage("ar");
     try {
       const saved = window.localStorage.getItem("ai-derma-recent-searches");
       if (saved) setRecentSearches(JSON.parse(saved).slice(0, 100));

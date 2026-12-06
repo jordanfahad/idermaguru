@@ -35,6 +35,7 @@ async function session(consented = false, locale = "en-US") {
   return { context, page, posts, errors };
 }
 async function test(id, fn) {
+  if (process.env.DG_QA_FILTER && !id.includes(process.env.DG_QA_FILTER)) return;
   guard();
   try { const detail = await fn(); results.push({ id, status: "pass", detail }); }
   catch (error) { results.push({ id, status: "fail", detail: error.stack }); }
@@ -51,6 +52,19 @@ async function send(page, text) {
 }
 
 try {
+  await test("legacy-form-Arabic-browser", async () => {
+    const s = await session(true, "ar-SA");
+    try {
+      await s.page.goto(`${base}/live-consultation-1`);
+      await s.page.locator(".cc-alt-toggle").click();
+      await s.page.locator(".lcx").waitFor();
+      assert.equal(await s.page.locator(".lcx").getAttribute("lang"), "ar");
+      assert.equal(await s.page.locator(".lcx-nav select").inputValue(), "ar");
+      await documentLanguage(s.page, "en");
+      assert.equal(new URL(s.page.url()).searchParams.has("lang"), false);
+      return { form: "ar", page: "en", urlUnchanged: true };
+    } finally { await s.context.close(); }
+  });
   for (const country of ["AE", "SA", "KW"]) for (const lang of ["en", "ar"]) {
     for (const returning of [false, true]) await test(`${country}-${lang}-${returning ? "returning" : "first"}`, async () => {
       const s = await session(returning);
