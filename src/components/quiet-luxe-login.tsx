@@ -69,7 +69,7 @@ export function QuietLuxeLogin() {
                 Turn skin concerns into confident routines.
               </h2>
               <p style={{ color: "rgba(255,255,255,.82)", fontSize: "1.02rem", lineHeight: 1.6, marginTop: 18, maxWidth: 400 }}>
-                An embeddable advisor that understands a shopper&apos;s skin in English or Arabic — and recommends only the products you actually sell.
+                An embeddable advisor that understands a shopper&apos;s skin in English or Arabic, and recommends only the products you actually sell.
               </p>
               <div className="trust" style={{ marginTop: 28 }}>
                 <span style={{ background: "rgba(255,255,255,.14)", color: "#fff" }}>✦ Catalog-grounded</span>
@@ -87,7 +87,7 @@ export function QuietLuxeLogin() {
               <span className="mark">D</span>
               <span>DermaGuru<small>AI Skincare Advisor</small></span>
             </Link>
-            <Link href="/" className="muted" style={{ fontSize: ".86rem" }}>← Back to site</Link>
+            <Link href="/" className="muted" style={{ fontSize: ".86rem" }}>Back to site</Link>
           </div>
 
           <div className="auth-card">
@@ -97,7 +97,7 @@ export function QuietLuxeLogin() {
                 Sign in to your store advisor
               </h1>
               <p className="muted" style={{ fontSize: ".96rem" }}>
-                We&apos;ll email you a secure magic link — no password to remember. New here? It creates your account automatically.
+                We&apos;ll email you a secure magic link, no password to remember. New here? It creates your account automatically.
               </p>
 
               <form onSubmit={submit} style={{ marginTop: 18 }}>
@@ -121,7 +121,7 @@ export function QuietLuxeLogin() {
                   <p className="muted" style={{ fontSize: ".86rem", marginTop: 14 }}>{status}</p>
                 ) : null}
                 <p className="muted" style={{ fontSize: ".78rem", marginTop: 14, lineHeight: 1.45 }}>
-                  Stripe billing runs in TEST mode during onboarding — you won&apos;t be charged.
+                  Stripe billing runs in TEST mode during onboarding, you won&apos;t be charged.
                 </p>
               </form>
             </div>
@@ -129,7 +129,7 @@ export function QuietLuxeLogin() {
 
           <div className="auth-foot">
             <span>© 2026 DermaGuru</span>
-            <span>Educational beauty guidance — not medical advice.</span>
+            <span>Educational beauty guidance, not medical advice.</span>
           </div>
         </main>
       </div>

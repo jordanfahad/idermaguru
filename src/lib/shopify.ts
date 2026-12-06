@@ -296,3 +296,5 @@ export async function fetchShopifyProducts(
   // A page still waiting when the loop ended means the cap stopped us short.
   return { products: collected.slice(0, maxProducts), complete: complete && !url };
 }
+
+export const SHOPIFY_STATE_COOKIE = "shopify_oauth_state";

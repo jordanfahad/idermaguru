@@ -7,7 +7,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 // rules directly.
 const eslintConfig = tseslint.config(
   {
-    ignores: [".next/**", "node_modules/**", "next-env.d.ts", "public/**", "prisma/**"],
+    ignores: [".agent-bus/**", ".next/**", "node_modules/**", "next-env.d.ts", "public/**", "prisma/**"],
   },
   {
     files: ["**/*.{ts,tsx}"],

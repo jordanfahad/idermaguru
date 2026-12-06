@@ -3,7 +3,7 @@ import { timingSafeEqual } from "@/lib/hmac";
 import { exchangeCodeForToken, normaliseShopDomain, shopifyConfig, verifyShopifyHmac } from "@/lib/shopify";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { seedTenant } from "@/data/seed-catalog";
-import { SHOPIFY_STATE_COOKIE } from "../install/route";
+import { SHOPIFY_STATE_COOKIE } from "@/lib/shopify";
 
 export const runtime = "nodejs";
 

@@ -86,12 +86,12 @@ export async function GET(request: Request) {
         `[cron-sync] ${outcome.shop} imported=${outcome.imported}/${outcome.fetched} retired=${outcome.retired} truncated=${outcome.truncated}`,
       );
       results.push(outcome);
-    } catch (caught) {
+    } catch {
       // One store's bad day must not stop the others. A shop whose token has
       // been revoked would otherwise take every other merchant's catalogue
       // down with it, silently, on a schedule.
-      const reason = caught instanceof Error ? caught.message : "sync failed";
-      console.error(`[cron-sync] ${connection.shop_domain} failed: ${reason}`);
+      const reason = "sync_failure";
+      console.error("Scheduled Shopify sync failed", { category: "sync_failure" });
       results.push({ shop: connection.shop_domain, error: reason });
     }
   }

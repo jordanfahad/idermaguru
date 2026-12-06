@@ -73,7 +73,7 @@ describe("one store's bad day", () => {
     // A shop whose token has been revoked would otherwise take every other
     // merchant's catalogue down with it, silently, on a schedule.
     expect(route).toMatch(/for \(const connection of[\s\S]{0,120}try \{/);
-    expect(route).toMatch(/\} catch \(caught\) \{/);
+    expect(route).toMatch(/\} catch \{/);
     expect(route).toMatch(/results\.push\(\{ shop: connection\.shop_domain, error: reason \}\)/);
     // And the catch itself keeps going rather than returning out of the loop,
     // which would end the whole run on the first bad store.

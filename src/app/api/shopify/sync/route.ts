@@ -22,12 +22,12 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   try {
     return await sync(request);
-  } catch (error) {
+  } catch {
     // Anything uncaught here would reach the browser as the platform's HTML
     // error page, and the panel's response.json() would fail on it — which is
     // how a timeout surfaced as "Unexpected token 'A'".
-    console.error("Shopify sync failed", error);
-    return jsonError(error instanceof Error ? error.message : "Sync failed.", 500);
+    console.error("Shopify sync failed", { category: "sync_failure" });
+    return jsonError("Sync failed. Please try again.", 500);
   }
 }
 

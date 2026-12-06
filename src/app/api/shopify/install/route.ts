@@ -1,10 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { buildAuthorizeUrl, normaliseShopDomain, shopifyConfig } from "@/lib/shopify";
+import { buildAuthorizeUrl, normaliseShopDomain, shopifyConfig, SHOPIFY_STATE_COOKIE } from "@/lib/shopify";
 import { base64UrlEncodeBytes } from "@/lib/hmac";
 
 export const runtime = "nodejs";
-
-export const SHOPIFY_STATE_COOKIE = "shopify_oauth_state";
 
 /**
  * Starts the Shopify install: GET /api/shopify/install?shop=store.myshopify.com

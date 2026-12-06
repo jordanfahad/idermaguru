@@ -65,11 +65,11 @@
     en: {
       launch: "Skincare advisor",
       close: "Close advisor",
-      disclaimer: "Educational beauty guidance — not medical advice.",
+      disclaimer: "Educational beauty guidance, not medical advice.",
       consentTitle: "Before we start",
       consentBody:
         "This is educational beauty guidance to help you build an over-the-counter routine. It does not diagnose, treat, or replace a doctor or dermatologist.",
-      consentButton: "I understand — continue",
+      consentButton: "I understand, continue",
       greeting: "Hi! Tell me your main skin concern and I’ll suggest a simple routine from this store.",
       placeholder: "e.g. dry skin and dullness",
       send: "Send",
@@ -83,11 +83,11 @@
     ar: {
       launch: "مستشار العناية بالبشرة",
       close: "إغلاق",
-      disclaimer: "إرشادات تجميلية تثقيفية — ليست نصيحة طبية.",
+      disclaimer: "إرشادات تجميلية تثقيفية، ليست نصيحة طبية.",
       consentTitle: "قبل أن نبدأ",
       consentBody:
         "هذه إرشادات تجميلية تثقيفية لمساعدتك في بناء روتين من المنتجات المتاحة دون وصفة. لا تُشخّص أو تعالج أو تحل محل الطبيب أو طبيب الجلدية.",
-      consentButton: "أوافق — تابع",
+      consentButton: "أوافق، تابع",
       greeting: "مرحبًا! أخبرني بأهم ما يشغلك في بشرتك وسأقترح روتينًا بسيطًا من هذا المتجر.",
       placeholder: "مثال: جفاف وبهتان البشرة",
       send: "إرسال",
@@ -498,7 +498,7 @@
       this.input.addEventListener("keydown", (e) => {
         if (e.key === "Enter") this.submit();
       });
-      var send = el("button", { class: "send", type: "button", "aria-label": t(loc, "send"), text: "↑" });
+      var send = el("button", { class: "send", type: "button", "aria-label": t(loc, "send"), text: t(loc, "send") });
       send.addEventListener("click", this.submit.bind(this));
       this.foot = el("div", { class: "foot" }, [this.input, send]);
       this.foot.style.display = "none";
@@ -584,20 +584,24 @@
       this.sendTyping(true);
       this.state.sending = true;
 
-      this.body.querySelectorAll(".cards").forEach((card) => card.remove());
       this.api("/api/chat/message", {
         tenantSlug: this.cfg.tenant,
         sessionId: this.state.sessionId,
         messages: this.state.history,
+        gateReferral: this.state.gateReferral,
+        language: this.state.language || this.cfg.locale,
       })
         .then((data) => {
           this.sendTyping(false);
           this.state.sending = false;
           if (!data) return this.addMsg("refer", t(this.cfg.locale, "error"));
+          this.state.gateReferral = data.gateReferral || this.state.gateReferral;
+          this.state.language = data.language || this.state.language;
+          if (data.clearProducts) this.body.querySelectorAll(".cards").forEach((card) => card.remove());
           var blocked = data.safety && data.safety.recommendationAllowed === false;
           var reply = data.message || t(this.cfg.locale, "greeting");
           this.addMsg(blocked ? "refer" : "bot", reply);
-          if (!blocked) this.state.history.push({ role: "assistant", content: reply });
+          this.state.history.push({ role: "assistant", content: reply });
         })
         .catch(() => {
           this.sendTyping(false);
@@ -616,12 +620,14 @@
       }
       this.sendTyping(true);
       this.state.sending = true;
-      this.body.querySelectorAll(".cards").forEach((card) => card.remove());
-      this.api("/api/recommendations", { tenantSlug: this.cfg.tenant, sessionId: this.state.sessionId, concern: c, messages: this.state.history })
+      this.api("/api/recommendations", { tenantSlug: this.cfg.tenant, sessionId: this.state.sessionId, concern: c, messages: this.state.history, gateReferral: this.state.gateReferral, language: this.state.language || this.cfg.locale })
         .then((data) => {
           this.sendTyping(false);
           this.state.sending = false;
           if (!data) return this.addMsg("refer", t(this.cfg.locale, "error"));
+          this.state.gateReferral = data.gateReferral || this.state.gateReferral;
+          this.state.language = data.language || this.state.language;
+          if (data.clearProducts) this.body.querySelectorAll(".cards").forEach((card) => card.remove());
           var rec = data.recommendation || {};
           var items = rec.items || [];
           var blocked = rec.safety && rec.safety.recommendationAllowed === false;
@@ -630,6 +636,7 @@
             return;
           }
           if (data.explanation) this.addMsg("bot", data.explanation);
+          this.body.querySelectorAll(".cards").forEach((card) => card.remove());
           this.renderCards(items, data.id);
         })
         .catch(() => {

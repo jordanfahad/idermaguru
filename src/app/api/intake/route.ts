@@ -9,7 +9,7 @@ import { runSafetyTriage } from "@/services/safety-triage";
 import { getPrisma } from "@/server/db";
 import { jsonError, parseJson, RequestValidationError } from "../_shared";
 
-export const IntakeSchema = z.object({
+const IntakeSchema = z.object({
   tenantSlug: z.string().default(seedTenant.slug),
   sessionId: z.string().optional(),
   ageRange: z.string().optional(),

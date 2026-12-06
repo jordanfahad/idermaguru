@@ -75,7 +75,7 @@ export function QuietLuxeHome() {
         <div className="wrap hero-grid">
           <div className="reveal">
             <span className="kicker">
-              <span className="dot" /> {tr("Skincare advisor — never medical advice", "مستشار العناية بالبشرة — ليس نصيحة طبية")}
+              <span className="dot" /> {tr("Skincare advisor, never medical advice", "مستشار العناية بالبشرة، ليس نصيحة طبية")}
             </span>
             <h1 className="display" style={{ margin: "22px 0 18px" }}>
               {tr("Beauty advice that", "نصائح جمالٍ")}
@@ -85,8 +85,8 @@ export function QuietLuxeHome() {
             </h1>
             <p className="lead" style={{ maxWidth: 520 }}>
               {tr(
-                "An embeddable AI advisor that understands a shopper's skin in English or Arabic — and recommends only the products you actually sell. Grounded, on-brand, and safe by design.",
-                "مستشار ذكاء اصطناعي قابل للتضمين يفهم بشرة المتسوّق بالعربية أو الإنجليزية — ويوصي فقط بالمنتجات التي تبيعها. مبنيّ على كتالوجك، بهوية علامتك، وآمن بالتصميم.",
+                "An embeddable AI advisor that understands a shopper's skin in English or Arabic, and recommends only the products you actually sell. Grounded, on-brand, and safe by design.",
+                "مستشار ذكاء اصطناعي قابل للتضمين يفهم بشرة المتسوّق بالعربية أو الإنجليزية، ويوصي فقط بالمنتجات التي تبيعها. مبنيّ على كتالوجك، بهوية علامتك، وآمن بالتصميم.",
               )}
             </p>
             <div className="hero-actions">
@@ -118,7 +118,7 @@ export function QuietLuxeHome() {
                   </span>
                 </div>
               </div>
-              <div className="panel-disc">{tr("Educational beauty guidance — not medical advice.", "إرشادات تجميلية تثقيفية — ليست نصيحة طبية.")}</div>
+              <div className="panel-disc">{tr("Educational beauty guidance, not medical advice.", "إرشادات تجميلية تثقيفية، ليست نصيحة طبية.")}</div>
               <div className="panel-body" style={{ padding: 16 }}>
                 <div className="bubble me" style={{ fontSize: ".84rem" }}>{tr("Dry skin & some dullness?", "بشرة جافة وبعض الباهتة؟")}</div>
                 <div className="product" style={{ padding: 10, gridTemplateColumns: "54px 1fr" }}>
@@ -172,8 +172,8 @@ export function QuietLuxeHome() {
             <h2>{tr("Own the advisor, or ride the traffic.", "امتلك المستشار، أو استفد من الزيارات.")}</h2>
             <p className="lead muted">
               {tr(
-                "DermaGuru is both a white-label widget for your own store and a free public consultation that sends qualified shoppers — and sponsored placements — your way.",
-                "ديرماغورو أداة white-label لمتجرك، واستشارة عامة مجانية تُرسل إليك متسوّقين مؤهّلين — وأماكن إعلانية مموّلة.",
+                "DermaGuru is both a white-label widget for your own store and a free public consultation that sends qualified shoppers, and sponsored placements, your way.",
+                "ديرماغورو أداة white-label لمتجرك، واستشارة عامة مجانية تُرسل إليك متسوّقين مؤهّلين، وأماكن إعلانية مموّلة.",
               )}
             </p>
           </div>
@@ -183,8 +183,8 @@ export function QuietLuxeHome() {
               <h3 style={{ fontSize: "1.9rem" }}>{tr("Your store, your advisor", "متجرك، مستشارك")}</h3>
               <p className="muted">
                 {tr(
-                  "Theme it to your brand, curate the catalog, and embed it in one line. It recommends only your products — no competitors, no noise.",
-                  "خصّصه لهوية علامتك، نسّق الكتالوج، وضمّنه بسطر واحد. يوصي بمنتجاتك فقط — بلا منافسين ولا تشويش.",
+                  "Theme it to your brand, curate the catalog, and embed it in one line. It recommends only your products, no competitors, no noise.",
+                  "خصّصه لهوية علامتك، نسّق الكتالوج، وضمّنه بسطر واحد. يوصي بمنتجاتك فقط، بلا منافسين ولا تشويش.",
                 )}
               </p>
               <div className="bar"><i style={{ width: "100%" }} /></div>
@@ -195,8 +195,8 @@ export function QuietLuxeHome() {
               <h3 style={{ fontSize: "1.9rem" }}>{tr("A traffic magnet + demo", "مغناطيس زيارات + عرض حي")}</h3>
               <p className="muted">
                 {tr(
-                  "Our free public advisor answers thousands of skin questions and surfaces sponsored products you can bid on — clearly disclosed, always safety-gated.",
-                  "مستشارنا العام المجاني يجيب على آلاف أسئلة البشرة ويعرض منتجات مموّلة يمكنك المزايدة عليها — مُفصح عنها بوضوح ودائماً ضمن بوابة أمان.",
+                  "Our free public advisor answers thousands of skin questions and surfaces sponsored products you can bid on, clearly disclosed, always safety-gated.",
+                  "مستشارنا العام المجاني يجيب على آلاف أسئلة البشرة ويعرض منتجات مموّلة يمكنك المزايدة عليها، مُفصح عنها بوضوح ودائماً ضمن بوابة أمان.",
                 )}
               </p>
               <div className="bar"><i style={{ width: "78%" }} /></div>
@@ -214,8 +214,8 @@ export function QuietLuxeHome() {
             <h2>{tr("Concern in. Confident routine out.", "اطرح مشكلتك. احصل على روتين واثق.")}</h2>
           </div>
           <div className="grid g-4">
-            <HowCard n="01" title={tr("Listens", "يستمع")} text={tr("Shopper describes their skin in natural language — Arabic or English, typed or spoken.", "يصف المتسوّق بشرته بلغة طبيعية — عربية أو إنجليزية، كتابةً أو صوتاً.")} />
-            <HowCard n="02" title={tr("Screens", "يفحص")} text={tr("A deterministic safety gate runs first. Red flags are routed to “see a professional” — never sold to.", "تعمل بوابة أمان حاسمة أولاً. تُوجَّه العلامات التحذيرية إلى “مراجعة مختص” — دون أي بيع.")} />
+            <HowCard n="01" title={tr("Listens", "يستمع")} text={tr("Shopper describes their skin in natural language, Arabic or English, typed or spoken.", "يصف المتسوّق بشرته بلغة طبيعية، عربية أو إنجليزية، كتابةً أو صوتاً.")} />
+            <HowCard n="02" title={tr("Screens", "يفحص")} text={tr("A deterministic safety gate runs first. Red flags are routed to “see a professional”, never sold to.", "تعمل بوابة أمان حاسمة أولاً. تُوجَّه العلامات التحذيرية إلى “مراجعة مختص”، دون أي بيع.")} />
             <HowCard n="03" title={tr("Grounds", "يؤسّس")} text={tr("Claude recommends only real SKUs retrieved from your catalog, with a short, honest “why”.", "يوصي كلود فقط بمنتجات حقيقية من كتالوجك، مع “سبب” قصير وصادق.")} />
             <HowCard n="04" title={tr("Converts", "يحوّل")} text={tr("A clean routine with AED pricing and one-tap add-to-cart. Every impression and click is attributed.", "روتين واضح بأسعار بالدرهم وإضافة للسلة بنقرة. كل ظهور ونقرة مُنسوبان.")} />
           </div>
@@ -234,8 +234,8 @@ export function QuietLuxeHome() {
             </h2>
             <p className="lead muted">
               {tr(
-                "Every turn passes a deterministic input gate and an output gate — so the AI can explain a routine, but can never diagnose, promise a cure, invent a product, or sell into a red flag.",
-                "كل تفاعل يمرّ ببوابة إدخال وبوابة إخراج حاسمتين — فيمكن للذكاء الاصطناعي شرح الروتين، لكنه لا يشخّص ولا يعِد بعلاج ولا يخترع منتجاً ولا يبيع عند وجود علامة تحذيرية.",
+                "Every turn passes a deterministic input gate and an output gate, so the AI can explain a routine, but can never diagnose, promise a cure, invent a product, or sell into a red flag.",
+                "كل تفاعل يمرّ ببوابة إدخال وبوابة إخراج حاسمتين، فيمكن للذكاء الاصطناعي شرح الروتين، لكنه لا يشخّص ولا يعِد بعلاج ولا يخترع منتجاً ولا يبيع عند وجود علامة تحذيرية.",
               )}
             </p>
             <div className="stat-row" style={{ marginTop: 30 }}>
@@ -249,12 +249,12 @@ export function QuietLuxeHome() {
               <span className="av" style={{ background: "linear-gradient(140deg,var(--rose),var(--rose-dk))" }}>C</span>
               <div><strong style={{ fontSize: ".95rem" }}>Cicabelle</strong><br /><span className="muted" style={{ fontSize: ".74rem" }}>مستشار العناية بالبشرة</span></div>
             </div>
-            <div className="panel-disc" style={{ background: "var(--rose-tint)", color: "var(--rose-dk)" }}>إرشادات تجميلية تثقيفية — ليست نصيحة طبية.</div>
+            <div className="panel-disc" style={{ background: "var(--rose-tint)", color: "var(--rose-dk)" }}>إرشادات تجميلية تثقيفية، ليست نصيحة طبية.</div>
             <div className="panel-body">
               <div className="bubble me rtl" dir="rtl" style={{ background: "var(--rose-tint)", color: "var(--rose-dk)" }}>بشرتي ملتهبة ومؤلمة منذ أيام</div>
               <div className="referral rtl" dir="rtl">
                 <strong>قد يحتاج هذا إلى مراجعة مختص.</strong><br />
-                يمكنني تقديم إرشادات تجميلية عامة فقط — يُفضّل مراجعة طبيب الجلدية.
+                يمكنني تقديم إرشادات تجميلية عامة فقط، يُفضّل مراجعة طبيب الجلدية.
               </div>
               <div className="bubble bot rtl" dir="rtl" style={{ marginRight: "auto" }}>يمكنني مشاركة نصائح عامة للعناية اليومية بالبشرة.</div>
             </div>
@@ -272,8 +272,8 @@ export function QuietLuxeHome() {
             </h2>
             <p style={{ fontSize: "1.1rem", lineHeight: 1.65 }}>
               {tr(
-                "The public consultation is a living demo with real reach. Bid for sponsored slots, set budgets and caps, and we'll place your SKUs — disclosed, grounded, and suppressed whenever a session is a safety red flag.",
-                "الاستشارة العامة عرضٌ حيّ بوصول حقيقي. زايد على المساحات المموّلة، حدّد الميزانيات والحدود، وسنعرض منتجاتك — مُفصحاً عنها، مبنيّة على الكتالوج، ومحجوبة عند أي علامة تحذيرية.",
+                "The public consultation is a living demo with real reach. Bid for sponsored slots, set budgets and caps, and we'll place your SKUs, disclosed, grounded, and suppressed whenever a session is a safety red flag.",
+                "الاستشارة العامة عرضٌ حيّ بوصول حقيقي. زايد على المساحات المموّلة، حدّد الميزانيات والحدود، وسنعرض منتجاتك، مُفصحاً عنها، مبنيّة على الكتالوج، ومحجوبة عند أي علامة تحذيرية.",
               )}
             </p>
             <Link href={ROUTES.pricing} className="btn btn-brass" style={{ marginTop: 26 }}>{tr("Start a campaign", "ابدأ حملة")}</Link>
@@ -311,7 +311,7 @@ export function QuietLuxeHome() {
             <Link href={ROUTES.dictionary} className="link-underline">{tr("Read the Journal", "اقرأ المجلة")}</Link>
           </div>
           <div className="grid g-3">
-            <JournalCard href={ROUTES.dictionary} badge={tr("Routines", "روتينات")} title={tr("The 4-step routine for dry, dull skin in a desert climate", "روتين من 4 خطوات للبشرة الجافة الباهتة في المناخ الصحراوي")} text={tr("What humidity does to your barrier — and the gentle actives that help.", "ما تفعله الرطوبة بحاجز بشرتك — والمكوّنات اللطيفة التي تساعد.")} img="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1400&q=80" />
+            <JournalCard href={ROUTES.dictionary} badge={tr("Routines", "روتينات")} title={tr("The 4-step routine for dry, dull skin in a desert climate", "روتين من 4 خطوات للبشرة الجافة الباهتة في المناخ الصحراوي")} text={tr("What humidity does to your barrier, and the gentle actives that help.", "ما تفعله الرطوبة بحاجز بشرتك، والمكوّنات اللطيفة التي تساعد.")} img="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1400&q=80" />
             <JournalCard href={ROUTES.dictionary} badge={tr("Ingredients", "مكوّنات")} title={tr("Niacinamide vs. vitamin C: which, when, and why not both at once", "النياسيناميد مقابل فيتامين C: أيّهما ومتى ولماذا ليس معاً")} text={tr("A calm, evidence-first guide to layering brighteners.", "دليل هادئ مبني على الأدلّة لتركيب مكوّنات التفتيح.")} img="https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=1400&q=80" />
             <JournalCard href={ROUTES.dictionary} badge={tr("Arabic", "بالعربية")} title="روتين العناية بالبشرة للمناخ الحار" text="دليل لطيف ومبني على الأدلّة للبشرة الجافة." img="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=1400&q=80" rtl />
           </div>
@@ -358,7 +358,7 @@ export function QuietLuxeHome() {
               <span>DermaGuru<small>{tr("AI Skincare Advisor", "مستشار العناية بالبشرة")}</small></span>
             </Link>
             <p style={{ color: "var(--faint)", maxWidth: 280, marginTop: 16, fontSize: ".92rem" }}>
-              {tr("The bilingual AI skincare advisor for modern beauty brands. An advisor — never medical advice.", "مستشار العناية بالبشرة بالذكاء الاصطناعي وثنائي اللغة لعلامات التجميل الحديثة. مستشار — وليس نصيحة طبية.")}
+              {tr("The bilingual AI skincare advisor for modern beauty brands. An advisor, never medical advice.", "مستشار العناية بالبشرة بالذكاء الاصطناعي وثنائي اللغة لعلامات التجميل الحديثة. مستشار، وليس نصيحة طبية.")}
             </p>
           </div>
           <FooterCol title={tr("Product", "المنتج")} links={[[tr("Live consultation", "استشارة مباشرة"), ROUTES.live], [tr("Pricing", "الأسعار"), ROUTES.pricing], [tr("Skin dictionary", "قاموس البشرة"), ROUTES.dictionary], [tr("FAQ", "الأسئلة الشائعة"), ROUTES.faq]]} />
@@ -367,7 +367,7 @@ export function QuietLuxeHome() {
         </div>
         <div className="wrap foot-base">
           <span>© 2026 DermaGuru. {tr("All rights reserved.", "جميع الحقوق محفوظة.")}</span>
-          <span>{tr("Educational beauty guidance — not a medical device.", "إرشادات تجميلية تثقيفية — ليست جهازاً طبياً.")}</span>
+          <span>{tr("Educational beauty guidance, not a medical device.", "إرشادات تجميلية تثقيفية، ليست جهازاً طبياً.")}</span>
         </div>
       </footer>
     </div>
