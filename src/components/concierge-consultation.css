@@ -156,7 +156,7 @@
 .cc-data-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 8px; font-size: 11px; }
 .cc-data-controls a, .cc-data-controls button { color: #565047; text-decoration: underline; text-underline-offset: 3px; }
 .cc-data-controls button { background: none; border: 0; font: inherit; padding: 2px; cursor: pointer; }
-.cc-inapp { position: fixed; inset: 0; width: 100%; overflow: hidden; height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+.cc-inapp { position: fixed; inset: 0; width: 100%; overflow: clip; height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
 .cc-inapp .cc-bar { flex: none; padding: 8px 14px; }
 .cc-inapp .cc-brand-mark { width: 30px; height: 30px; }
 .cc-inapp .cc-stage { width: 100%; flex: 1; min-height: 0; padding: 10px 12px 8px; }
