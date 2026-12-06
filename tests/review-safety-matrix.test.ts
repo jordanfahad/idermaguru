@@ -190,7 +190,7 @@ describe("phase ordering and retained safety context", () => {
     for (const chip of ["about", "actives", "suits"]) {
       payload = await ask("", language, { slots: payload.slots, ask: chip, product: "prod_niacinamide_serum" });
       expect(payload).toMatchObject({ phase: "referral", products: [], safetyLevel: "REFER_CLINIC" });
-      expect(payload.focus).toBeUndefined();
+      expect(payload.focus).toBeNull();
     }
     const fresh = await ask(language === "ar" ? "بقع داكنة" : "dark spots", language);
     expect(fresh.phase).not.toBe("referral");
@@ -219,12 +219,12 @@ describe("phase ordering and retained safety context", () => {
     for (const [language, utterance] of [["en", "the mole on my arm is bleeding"], ["ar", "شامه في يدي تنزف"], ["en", "severe pain in my eye"], ["ar", "تورم الحلق بعد الكريم"]]) {
       const payload = await ask(utterance, language, context);
       expect(payload).toMatchObject({ phase: "referral", products: [] });
-      expect(payload.focus).toBeUndefined();
+      expect(payload.focus).toBeNull();
     }
     expect(fetch).not.toHaveBeenCalled();
   });
   it("uses a real catalogue product in the focus contexts", async () => {
-    const payload = await ask("", "en", { product: "prod_niacinamide_serum" });
+    const payload = await ask("", "en", { product: "prod_niacinamide_serum", ask: "about" });
     expect(payload.focus).toMatchObject({ id: "prod_niacinamide_serum", name: "Niacinamide Serum" });
     expect(payload.phase).toBe("asking");
   });

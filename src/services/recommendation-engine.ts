@@ -167,7 +167,7 @@ export function passesHardFilters(
     normalize(profile.skinType).includes("sensitive") ||
     normalize(profile.previousIrritationHistory).includes("burn");
 
-  if (profile.pregnantOrBreastfeeding && (wantsOrUsesRetinoid || product.pregnancySafety === "AVOID")) {
+  if (profile.pregnantOrBreastfeeding && (wantsOrUsesRetinoid || (product.pregnancySafety === "AVOID" || product.pregnancySafety === "CAUTION"))) {
     return false;
   }
 
@@ -495,11 +495,10 @@ function usageFor(product: ProductCatalogItem) {
 
 function cautionsFor(product: ProductCatalogItem, profile: IntakeProfileInput, safety: SafetyTriage) {
   const cautions = ["Patch test before first use.", "Stop use if severe irritation occurs."];
-  if (safety.level === "CAUTION") cautions.push("Because caution signals were detected, introduce one product at a time.");
+  if (safety.level === "CAUTION") cautions.push("Introduce one product at a time and pause if irritation develops.");
   if (profile.pregnantOrBreastfeeding && product.pregnancySafety === "CAUTION") {
     cautions.push("Ask a clinician before using while pregnant or breastfeeding.");
   }
-  if (product.sponsoredBidCpc > 0) cautions.push("Sponsored placement does not change safety filtering.");
   return cautions;
 }
 

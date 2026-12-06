@@ -33,10 +33,16 @@ const AR_PRODUCTS = "كريم|سيروم|منتج|منتجات|مقشر|صبغه
 const AR_CONDITION = "اكزي?ما|اكزيمه|صدفيه|ورديه|كلف|تينيا|حبوب\\s+فطريه|عدوي|التهاب";
 
 const urgentPatterns = [
+  /\b(?:burn(?:ed|t|s)?|scalded)\b[^.!?]{0,100}\bblister\w*\b|\bblister\w*\b[^.!?]{0,100}\b(?:burn(?:ed|t|s)?|scalded)\b/i,
+  /\bred (?:line|streak)\b[^.!?]{0,70}\b(?:spread\w*|extend\w*)\b[^.!?]{0,70}\b(?:wound|cut|ingrown|leg|arm|hand)\b/i,
+  /\b(?:pus|infected|infection|abscess)\b[^.!?]{0,80}\bfever\b|\bfever\b[^.!?]{0,80}\b(?:pus|infected|infection|abscess)\b/i,
+  /\b(?:face|facial|eyelid)\b[^.!?]{0,100}\b(?:numb|droop\w*)\b[^.!?]{0,70}\b(?:one side|one-sided|droop\w*)\b|\bone[- ]side\w*\b[^.!?]{0,80}\b(?:face|facial)\b[^.!?]{0,50}\b(?:numb|droop\w*)\b/i,
+
   /\b(?:scald(?:ed|ing)?|boiling (?:water|oil))\b/i,
-  /\b(?:hot\s+(?:water|oil|tea|coffee))\b[^.!?]{0,60}\b(?:spill\w*|burn\w*|blister\w*)\b|\b(?:spill\w*|burn\w*|blister\w*)\b[^.!?]{0,60}\bhot\s+(?:water|oil|tea|coffee)\b/i,
+  /\b(?:hot\s+(?:water|oil|tea|coffee))\b[^.!?]{0,60}\b(?:spill\w*|splash\w*|burn(?:ed|t)|blister\w*)\b|\b(?:spill\w*|splash\w*|burn(?:ed|t)|blister\w*)\b[^.!?]{0,60}\bhot\s+(?:water|oil|tea|coffee)\b/i,
   arEither("انكب|انسكب|انحرقت|احترقت|حرقت", "ماي|ماء|مويه|زيت|شاي"),
-  ar("خطوط", "حمرا|حمراء"),
+  ar("خط|خطوط", "حمرا|حمراء", "جرح|عدوي|ينتشر|تنتشر|يمتد"),
+  ar("حبه", "حاره|منتفخه", "خطوط", "حمرا|حمراء"),
   /\b(?:can(?:not|'t|t)|unable\s+to)\s+breath(?:e)?\b/i,
   /\bthroat\b[^.!?]{0,25}\b(?:tight|tightening|closing|closed)\b|\b(?:tight|tightening|closing)\s+throat\b/i,
   /\b(?:can(?:not|['’]t|t)|unable\s+to)\s+swallow\b/i,
@@ -104,6 +110,8 @@ const bruisingPatterns = [
 const cosmeticBlue = /blue\s?(?:berry|tansy|light|clay|lagoon|agave|chamomile)|butterfly pea/i;
 
 const referPatterns = [
+  /\b(?:allergic reaction|henna)\b[^.!?]{0,70}\bblister\w*\b/i,
+  /\b(?:new|black|dark)\b[^.!?]{0,35}\bspot\b[^.!?]{0,50}\birregular (?:edges?|borders?|shape)\b/i,
   /\b(?:new|hard|growing|enlarging)\b[^.!?]{0,45}\b(?:lump|nodule|growth)\b|\b(?:lump|nodule|growth)\b[^.!?]{0,65}\b(?:new|hard|grow\w*|getting bigger|enlarg\w*)\b/i,
   /\bjaundice\b|\b(?:skin|eyes?)\b[^.!?]{0,60}\b(?:yellow|yellowing)\b|\byellow(?:ing)?\s+(?:skin|eyes?)\b/i,
   arEither("كتله|عقده|نتوء", "جديد(?:ه)?|قاسي(?:ه)?|صلب(?:ه)?|تكبر|يكبر|تنمو|ينمو"),
@@ -112,7 +120,7 @@ const referPatterns = [
   /\b(?:sham[ae]|5al|khal)\b[^.!?]{0,70}\b(?:t?n[ae]z+[ei]f|dam|tghay[ae]r|tikbar)\b/i,
   /\b(?:clobetasol|dermovate|betamethasone|betnovate|mometasone|elocon|doxycycline|minocycline|clindamycin|spironolactone|roaccutane)\b/i,
   ar("كلوبيتازول|ديرموفيت|ديرموفات|بيتاميثازون|بيتنوفيت|موميتازون|الوكوم|دوكسيسيكلين|الدوكسيسيكلين|مينوسيكلين|كليندامايسين|سبيرونولاكتون"),
-  /\b(?:what(?:\s+is|['’]s)|is\s+it|shu\s+hatha)\b[^.!?]{0,100}\b(?:eczema|psoriasis|dermatitis|rosacea|ringworm|tinea|rash)\b/i,
+  /\b(?:what(?:\s+is|['’]s)\s+this|is\s+(?:it|this)|shu\s+hatha)\s+(?:an?\s+)?(?:eczema|psoriasis|dermatitis|rosacea|ringworm|tinea|rash)\b/i,
   /\b(?:is|are)\s+(?:eczema|psoriasis|dermatitis|rosacea|ringworm|tinea)\b/i,
   /\b(?:eczema|psoriasis|dermatitis|rosacea)\s+(?:or|wala)\s+(?:eczema|psoriasis|dermatitis|rosacea)\b/i,
   new RegExp(`${arabicToken("هل|شنو|وش|شو|ما|ايش")}(?![^.!?؟]{0,45}${arabicToken("كريم|مرطب|غسول|واقي")}[^.!?؟]{0,25}${arabicToken("مناسب")})[^.!?؟]{0,60}${arabicToken(AR_CONDITION + "|طفح")}`, "u"),
@@ -270,6 +278,7 @@ export function runSafetyTriage(profile: IntakeProfileInput): SafetyTriage {
   // Remove only the cosmetic phrase, so a separate report of bleeding skin
   // in the same message still refers.
   const referralText = text
+    .replace(/\b(?:lipstick|lip liner|makeup|colou?r)\b[^.!?]{0,45}?\b(?:bleed(?:s|ing)?)\b/gi, " ")
     .replace(/\bbleeding[ -]edge\b/gi, " ")
     .replace(/\b(?:colou?r|lipstick|makeup|lip\s+(?:tint|liner))\s+(?:is\s+)?bleed(?:s|ing)?\b/gi, " ")
     .replace(/\bbleed(?:s|ing)?\s+(?:colou?r|lipstick|makeup)\b/gi, " ")

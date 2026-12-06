@@ -37,7 +37,7 @@ describe("advisor latency with local dependencies", () => {
       const response = await POST(request({ product: "prod_gentle_cleanser", language }));
       const payload = await response.json();
       expect(response.status).toBe(200);
-      expect(payload.focus?.id).toBe("prod_gentle_cleanser");
+      expect(payload.focus).toBeNull();
       console.log(JSON.stringify({ measurement: "opening", language, ms: rounded(performance.now() - start), importMs: rounded(importMs), external: "disabled" }));
     }
     const start = performance.now();

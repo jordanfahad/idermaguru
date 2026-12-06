@@ -116,6 +116,8 @@ export const TRANSCRIPTION: RequestBudget = { name: "transcribe", limit: 120, wi
  */
 export const PHOTO_REVIEW: RequestBudget = { name: "vision", limit: 120, windowMs: MINUTE };
 
+export const VOICE_CHAT: RequestBudget = { name: "voice-chat", limit: 240, windowMs: MINUTE };
+
 type Window = { count: number; resetAt: number };
 
 const windows = new Map<string, Window>();

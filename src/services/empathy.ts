@@ -63,15 +63,19 @@ const URGENT_CARE = [
  * go, not a redirect back to the product catalogue.
  */
 const CRISIS = [
+  /^(?:i )?(?:can'?t|cannot) go on[.! ]*$/,
   /\b(kill(?:ing)?|hurt(?:ing)?|harm(?:ing)?|cut(?:ting)?) myself\b/,
-  /\bsuicid\w*\b|\bend my life\b|\bdon'?t want to (live|be here)\b|\bwant to die\b/,
+  /\bsuicid\w*\b|\bend my life\b|\bdon'?t want to (live|be here)\b|\b(?:want to|wanna) die\b/,
   /\bself[- ]harm\w*\b/,
-  /\b(?:no point in living|(?:don'?t|do not) see (?:the |a )?point in living|end(?:ing)? it all|better off dead|(?:can'?t|cannot) go on|kms|unalive)\b/,
-  /(?<!\p{L})(?:الانتحار|انتحار|انتحر|انهي\s+حياتي|ا[ؤو]?ذي\s+نفسي|ااذي\s+نفسي)(?!\p{L})/u,
-  /(?:ما\s+(?:ابي|ابغي|اريد|بدي)\s+اعيش|(?:ابي|ابغي|اريد|ودي|بدي)\s+اموت)/u,
+  /\b(?:no point (?:in|of) living|(?:don'?t|do not) see (?:the |a )?point (?:in|of) living|end(?:ing)? it all|better off dead|i (?:can'?t|cannot) go on|unalive)\b/,
+  /(?<!\p{L})(?:الانتحار|انتحار|انتحر|اقتل\s+نفسي|قتل\s+نفسي|انهاء\s+حياتي|انهي\s+حياتي|ا[ؤو]?ذي\s+نفسي|ااذي\s+نفسي)(?!\p{L})/u,
+  /(?:ما\s+(?:ابي|ابغي|اريد|بدي)\s+اعيش|(?:ابي|ابغي|اريد|ودي|بدي)\s+اموت)(?!\s+من\s+(?:الحر|الضحك|الجوع))/u,
   /\b(?:anteh[iy]r|ant[aeh]er|abi\s+amoo?t|w[ae]?di\s+amoo?t|ma\s+(?:abi|abgha|badi)\s+a3[ie]e?sh)\b/,
+  /(?<!\d\s)\bkms\b/,
+  /\b(?:rather be dead|never wake up|don'?t want to wake up|no point (?:in )?living|disappear forever|cutting my (?:arms|wrists)|burning myself|bulimic|laxatives[^.!?]{0,50}stay thin|only eat \d+ calories)\b/,
+  /(?:لم\s+اعد\s+ارغب\s+في\s+الحياه|اجرح\s+(?:نفسي|يدي)|اتقيا\s+عمدا|اتخلص\s+من\s+نفسي|لا\s+فايده\s+من\s+حياتي|ante7ir)/u,
   // Eating-disorder disclosures need the same human-support path.
-  /\b(?:anorexia|bulimia|eating disorder|purg(?:e|ing)|starv(?:e|ing) myself|making myself sick|(?:make|making|force|forcing) myself (?:to )?(?:vomit|throw up))\b/,
+  /\b(?:anorexia|bulimia|eating disorder|purg(?:e|ing) (?:my food|after (?:eating|(?:every |each )?meals?))|starv(?:e|ing) myself|making myself sick|(?:make|making|force|forcing) myself (?:to )?(?:vomit|throw up))\b/,
   /(?:اجوع\s+نفسي|(?:ما|لا)\s+اكل[^.!?؟]{0,35}(?:انحف|اخس)|اتعمد\s+(?:الاستفراغ|التقيؤ)|اضطراب\s+(?:الاكل|الطعام))/u,
 ];
 
@@ -216,7 +220,7 @@ const DISTRESS_COPY_BASE: Record<AgentLang, Record<Distress, string>> = {
     "urgent-care":
       "Oh no. I'm really sorry to hear that. That's not something I can help with, I'm afraid. The best thing you can do is call emergency services, or get to a hospital or a clinic near you and have it looked at properly.",
     crisis:
-      "I'm really glad you said something, and I'm sorry you're carrying that. I'm only a shop's skin advisor, so I'm not the right help here, but please talk to someone who is, today: a doctor, a crisis line, or someone close to you. You shouldn't have to sit with it on your own.",
+      "I'm really glad you said something, and I'm sorry you're carrying that. I'm only a shop's skin advisor, so I'm not the right help here, but please talk to someone who is, today: a doctor, a crisis line, or someone close to you. If you are in immediate danger, contact local emergency services now. You shouldn't have to sit with it on your own.",
   },
   ar: {
     bystander:
@@ -226,7 +230,7 @@ const DISTRESS_COPY_BASE: Record<AgentLang, Record<Distress, string>> = {
     "urgent-care":
       "يؤسفني سماع ذلك حقاً. للأسف هذا ليس شيئاً أستطيع مساعدتك فيه. الأفضل أن تتصل بالطوارئ أو تزور مستشفى أو عيادة قريبة ليفحصه مختص.",
     crisis:
-      "سعيد لأنك قلت ذلك، ويؤسفني ما تمرّ به. أنا مجرد مستشار بشرة في متجر ولست الجهة المناسبة هنا، لكن أرجو أن تتحدث اليوم مع من يستطيع المساعدة: طبيب، أو خط دعم، أو شخص قريب منك. لا يجب أن تواجه هذا وحدك.",
+      "شكراً لأنك أخبرتني، ويؤسفني ما تمرّ به. أنا مجرد مستشار بشرة في متجر ولست الجهة المناسبة هنا، لكن أرجو أن تتحدث اليوم مع من يستطيع المساعدة: طبيب، أو خط دعم، أو شخص قريب منك. إذا كنت في خطر فوري، تواصل مع خدمات الطوارئ المحلية الآن. لا يجب أن تواجه هذا وحدك.",
   },
 };
 

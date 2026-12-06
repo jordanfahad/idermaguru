@@ -43,7 +43,7 @@ const AREAS: { area: BodyArea; en: RegExp; ar: RegExp }[] = [
   {
     area: "hands",
     en: /\b(hands?|knuckles?|fingers?|palms?|wrists?|fingertips?)\b/,
-    ar: /اليد|اليدين|الأصابع|مفاصل الأصابع|الكف/,
+    ar: /يدي|اليد|اليدين|الأصابع|مفاصل الأصابع|الكف/,
   },
   {
     area: "elbows-knees",
@@ -63,17 +63,17 @@ const AREAS: { area: BodyArea; en: RegExp; ar: RegExp }[] = [
   {
     area: "neck",
     en: /\b(neck|nape|d[eé]collet[eé]|collarbone)\b/,
-    ar: /الرقبة|العنق/,
+    ar: /الرقبة|العنق|رقبتي/,
   },
   {
     area: "face",
     en: /\b(face|facial|cheeks?|forehead|chin|nose|jaw ?line|jaw|t ?zone|under ?eyes?|eyelids?|around my eyes|temples?)\b/,
-    ar: /الوجه|وجهي|الخد|الجبين|الذقن|الأنف|حول العين/,
+    ar: /الوجه|وجهي|خدي|الخد|الجبين|الذقن|الأنف|حول العين/,
   },
   {
     area: "body",
     en: /\b(body|back|chest|shoulders?|stomach|belly|torso|legs?|thighs?|shins?|calves|calf|arms?|forearms?|buttocks?|bum|hips?|waist|all over|everywhere|everywhere else)\b/,
-    ar: /الجسم|الظهر|الصدر|الكتف|البطن|الساق|الفخذ|الذراع/,
+    ar: /الجسم|الظهر|الصدر|الكتف|البطن|الساق|الفخذ|الذراع|ذراعي|ظهري|صدري|بطني|ساقي|كتفي/,
   },
 ];
 

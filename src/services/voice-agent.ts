@@ -18,6 +18,10 @@ export { normaliseTranscript };
 export type AgentSlots = {
   /** A medical referral stays in force until the client starts a fresh routine. */
   referralLevel?: "REFER_CLINIC" | "URGENT";
+  retryProductTurn?: { utterance: string; ask?: "about" | "actives" | "suits"; product?: string };
+  awaitingPhotoContext?: boolean;
+  photoDescription?: string;
+  shownFocusId?: string;
   gateReferral?: import("./product-safety").GateReferral;
   shopperTurns?: import("./product-safety").ShopperTurn[];
   mainConcern?: string;
@@ -97,7 +101,7 @@ export type AgentSlots = {
 export type RoutineAdjustment = "fuller" | "simpler" | "gentler";
 
 const WANT_GENTLER =
-  /\b(gentler|too harsh|too strong|too much for|milder|softer|less harsh|less aggressive|irritat\w*|stings?|burning|too intense)\b/;
+  /\b(gentler|too harsh|too strong|too much for|milder|softer|less harsh|less aggressive|irritat\w*|stings?|burning|too intense)\b|(?<!\p{L})(?:ألطف|الطف|أخف|اخف|أهدأ|اهدا)(?!\p{L})/u;
 const WANT_SIMPLER =
   /\b(simpler|simplest|fewer steps|less steps|too many|too complicated|shorter|minimal|bare minimum|just the essentials|cut it down|trim it)\b/;
 const WANT_FULLER =
@@ -426,7 +430,7 @@ const NOT_PREGNANT = /\b(man|male|guy|boy|father|husband|not pregnant)\b/i;
 const NOT_PREGNANT_AR = /رجل|ذكر|لست حامل/;
 // Written against the normalised transcript, so compounds are matched with an
 // optional space: "breastfeeding" / "breast-feeding" / "breast feeding".
-const PREGNANT = /\b(pregnant|pregnancy|expecting|breast ?feeding|nursing|feeding my baby|postpartum|trimester|7amel)\b|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine)\s+(?:weeks?|months?)\s+along\b|\b(?:due\s+(?:in|on)|due date)\b/i;
+const PREGNANT = /\b(pregnant|pregnancy|expecting|breast ?feed(?:ing)?|nursing|nurse(?= my (?:baby|newborn|child))|feeding my baby|postpartum|trimester|7amel)\b|\b(?:\d+|one|two|three|four|five|six|seven|eight|nine)\s+(?:weeks?|months?)\s+along\b|\b(?:due\s+(?:in|on)|due date)\b/i;
 const PREGNANT_AR = /حامل|مرضع|ارضع|رضاعه|حبلي|نفاس|(?:بالشهر|الشهر)\s+(?:الاول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع)|موعد\s+ولادتي/;
 // Negation must sit next to the pregnancy word. A sentence-wide "no" test read
 // "I am pregnant, no allergies" as NOT pregnant, because "no allergies"
@@ -441,7 +445,7 @@ const NOT_PREGNANT_PHRASE_AR = /(?:لست|لسنا|غير|لا|مو|مش|مان�
  */
 export function readsPregnant(input: string): boolean | undefined {
   const text = normaliseArabicText(normaliseTranscript(input));
-  if (NOT_PREGNANT_PHRASE.test(text) || NOT_PREGNANT_PHRASE_AR.test(text)) return false;
+  if (/\b(?:mish|mesh|mu|mo|mou|la)\s+7am[ei]l\b/i.test(text) || NOT_PREGNANT_PHRASE.test(text) || NOT_PREGNANT_PHRASE_AR.test(text)) return false;
 
   const saysPregnant = PREGNANT.test(text) || PREGNANT_AR.test(text);
   const saysNot = NOT_PREGNANT.test(text) || NOT_PREGNANT_AR.test(text);
@@ -591,7 +595,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /إكزيما|أكزيما|اكزيما|صدفية|طفح|جلد|ارضع|أرضع|رضاعة|نفاس|حبلى|بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
+const SKIN_TERMS_AR = /هالات|تصبغات|رؤوس سوداء|كلف|نمش|اسمرار|ندبات|عيون|خدي|ذراعي|رقبتي|إكزيما|أكزيما|اكزيما|صدفية|طفح|جلد|ارضع|أرضع|رضاعة|نفاس|حبلى|بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;
@@ -810,8 +814,8 @@ const KNOWN_ALLERGENS = [
  * it reads like one, or if they explicitly said "allergic to" it.
  */
 export function extractAllergies(input: string): string[] | undefined {
-  if (readYesNo(input) === false) return [];
   const text = normaliseTranscript(input);
+  if (/^(?:no|not)\s+(?:allergies|allergy|allergic to .+)[.! ]*$/i.test(text)) return [];
 
   // Explicitly named: believe them, whatever the ingredient is.
   const named = ALLERGIC_TO.exec(text)?.[1] ?? ALLERGIC_TO_AR.exec(input)?.[1];
@@ -831,7 +835,7 @@ export function extractAllergies(input: string): string[] | undefined {
   const specific = matched.filter(
     (allergen) => !matched.some((other) => other !== allergen && other.includes(allergen)),
   );
-  return specific.length ? Array.from(new Set(specific)).slice(0, 6) : undefined;
+  return specific.length ? Array.from(new Set(specific)).slice(0, 6) : readYesNo(input) === false ? [] : undefined;
 }
 
 function arabicProductCount(count: number): string {

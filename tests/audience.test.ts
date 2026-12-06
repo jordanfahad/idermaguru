@@ -55,7 +55,7 @@ describe("reading an age", () => {
     ["a 3 year old", 3],
     ["aged 12", 12],
     ["he just turned 16", 16],
-    ["my baby has cradle cap", 2],
+    ["my baby has cradle cap", 0],
     ["I'm 34", 34],
   ];
 

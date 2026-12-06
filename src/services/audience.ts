@@ -56,7 +56,11 @@ const AR_NUMBER_WORDS: Record<string, number> = {
   ثمان: 8, ثمانيه: 8, تسع: 9, تسعه: 9, عشر: 10, عشره: 10,
 };
 const AR_CHILD = /(?<!\p{L})(?:طفل(?:ي|تي|ه)?|ابني|بنتي|ولدي|رضيع(?:ي|ه)?)(?!\p{L})/u;
-const MATERNAL = /\b(?:breast ?feeding|nursing|expecting|pregnant|postpartum)\b|ارضع|رضاعه|حامل|حبلي|نفاس/u;
+const MATERNAL = /\b(?:breast ?feed(?:ing)?|nursing|nurse(?= my (?:baby|newborn|child))|expecting|pregnant|postpartum)\b|مرضع|ارضع|رضاعه|حامل|حبلي|نفاس/u;
+export function readsSelfCorrection(input: string): boolean {
+  const text = normaliseArabicText(normaliseTranscript(input));
+  return /\b(?:for me|for myself|i['’]?m the (?:mum|mom|mother))\b[^.!?]{0,50}\b(?:not for (?:the |my )?baby|not (?:the |my )?baby)\b|\b(?:serum|moisturi[sz]er|cream) is for me\b|(?:لي انا|لنفسي)[^.!?؟]{0,40}(?:مو|ليس|مش)[^.!?؟]{0,20}(?:طفل|رضيع)/u.test(text);
+}
 function maternalAnswer(text: string): boolean {
   // "I'm breastfeeding my baby" is about the parent. An explicit complaint
   // about the child still wins when both are mentioned in the same sentence.
@@ -68,7 +72,7 @@ function maternalAnswer(text: string): boolean {
  */
 export function readsAge(input: string): number | undefined {
   const text = normaliseArabicText(normaliseTranscript(input));
-  if (!text) return undefined;
+  if (!text || maternalAnswer(text) || readsSelfCorrection(text)) return undefined;
 
   const smallAge = text.match(new RegExp(`\\b(\\d{1,3}|${WORD_NUMBER})\\s*(months?|weeks?)\\s*(?:old|of age)\\b`)) ??
     text.match(new RegExp(`\\b(?:my\\s+)?${RELATION}\\s+(?:is|aged)\\s+(\\d{1,3}|${WORD_NUMBER})\\s+(months?|weeks?)\\b`));
@@ -76,7 +80,7 @@ export function readsAge(input: string): number | undefined {
     const count = NUMBER_WORDS[smallAge[1]] ?? Number(smallAge[1]);
     return count / (smallAge[2].startsWith("week") ? 52 : 12);
   }
-  const arabicAge = text.match(new RegExp(`(?:عمر(?:ه|ها|ي)?\\s+)?(\\d{1,2}|${Object.keys(AR_NUMBER_WORDS).join("|")})\\s*(سنوات|سنين|سنه|شهور|اشهر|شهر|اسابيع|اسبوع)(?!\\p{L})`, "u"));
+  const arabicAge = text.match(new RegExp(`(?:عمر(?:ه|ها|ي)?\\s+)(\\d{1,2}|${Object.keys(AR_NUMBER_WORDS).join("|")})\\s*(سنوات|سنين|سنه|شهور|اشهر|شهر|اسابيع|اسبوع)(?!\\p{L})`, "u"));
   if (arabicAge) {
     const count = AR_NUMBER_WORDS[arabicAge[1]] ?? Number(arabicAge[1]);
     const unit = arabicAge[2];
@@ -95,7 +99,7 @@ export function readsAge(input: string): number | undefined {
 
   // "my baby has cradle cap" states an age well enough for the only decision
   // that turns on it.
-  if (!maternalAnswer(text) && (VERY_YOUNG.test(text) || AR_CHILD.test(text))) return 2;
+  if ((VERY_YOUNG.test(text.replace(/\bbaby (?:hair|hairs|soft|smooth)\b/g, "")) || AR_CHILD.test(text))) return 0;
   return undefined;
 }
 
@@ -112,7 +116,7 @@ const THIRD_PARTY = new RegExp(
 
 export function readsThirdParty(input: string): boolean {
   const text = normaliseArabicText(normaliseTranscript(input));
-  return !maternalAnswer(text) && (THIRD_PARTY.test(text) || AR_CHILD.test(text) ||
+  return !maternalAnswer(text) && !readsSelfCorrection(text) && (THIRD_PARTY.test(text) || AR_CHILD.test(text) ||
     new RegExp(`\\bmy\\s+(?:\\d+|${WORD_NUMBER})\\s+(?:month|week|year)s?\\s+old\\s+${RELATION}\\b`).test(text));
 }
 
@@ -136,20 +140,11 @@ export function isChild(age: number | undefined): boolean {
   return age !== undefined && age < MIN_ADVICE_AGE;
 }
 
-const CHILD_COPY: Record<AgentLang, (age: number, other: boolean) => string> = {
-  en: (age, other) =>
-    age <= 12
-      ? `Ah — ${age} changes it, I'm afraid. Children's skin genuinely is not adult skin, and everything this store stocks is formulated and tested for adults, so anything I picked would be a guess. A pharmacist or ${other ? "her doctor" : "their doctor"} can look properly and suggest something made for that age. I'm sorry not to be more use.`
-      : `Ah — at ${age} I'd want a pharmacist to have the final say rather than me. This store's products are formulated for adults, and I'm not set up to advise anyone under ${MIN_ADVICE_AGE} without a parent or guardian in the conversation. A pharmacy counter is a good next stop, and they'll be able to help properly.`,
-  ar: (age, other) =>
-    age <= 12
-      ? `آه — عمر ${age} يغيّر الأمر للأسف. بشرة الأطفال ليست كبشرة البالغين، وكل ما يوفّره هذا المتجر مُصمّم ومُختبر للبالغين، لذلك سيكون أي اقتراح مني تخميناً. يمكن لصيدلي أو ${other ? "طبيبها" : "طبيبه"} الفحص واقتراح ما يناسب هذا العمر. آسف لعدم قدرتي على المساعدة أكثر.`
-      : `آه — في عمر ${age} أفضّل أن يكون القرار للصيدلي وليس لي. منتجات هذا المتجر مخصصة للبالغين، ولستُ مهيّأ لتقديم النصح لمن هم دون ${MIN_ADVICE_AGE} دون وجود ولي أمر. الصيدلية محطة تالية جيدة وسيساعدونك بشكل صحيح.`,
-};
-
-export function childCopy(age: number, lang: AgentLang, forSomeoneElse: boolean): string {
+export function childCopy(age: number, lang: AgentLang, _forSomeoneElse: boolean): string {
   if (age < 1) return lang === "ar"
-    ? "بشرة الرضيع تحتاج عناية تناسب عمره. يمكن لطبيب الأطفال أو الصيدلي اقتراح ما يناسبه، لذلك لن أقترح منتجات هنا."
+    ? "بشرة الرضيع تحتاج عناية تناسب العمر. يُرجى سؤال طبيب الأطفال أو الصيدلي عن العناية المناسبة، لذلك لن أقترح منتجات هنا."
     : "A baby's skin needs care suited to their age. Please ask a pediatrician or pharmacist for suitable guidance. I won't suggest products here.";
-  return CHILD_COPY[lang](age, forSomeoneElse);
+  return lang === "ar"
+    ? `بشرة الأطفال في عمر ${age} تحتاج عناية تناسب العمر. يُرجى سؤال طبيب الأطفال أو الصيدلي عن المنتجات المناسبة. لن أقترح منتجات هنا.`
+    : `Children's skin at age ${age} needs care suited to their age. Please ask their doctor or pharmacist about suitable products. I won't suggest products here.`;
 }

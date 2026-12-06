@@ -14,7 +14,7 @@ const cautionCopy: Record<string, string> = {
   "Patch test before first use.": "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
   "Patch test on a small area before first use.": "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
   "Stop use if severe irritation occurs.": "يجب إيقاف الاستخدام إذا حدث تهيج شديد.",
-  "Because caution signals were detected, introduce one product at a time.": "لتقليل احتمال التهيج، يُضاف منتج واحد فقط في كل مرة.",
+  "Introduce one product at a time and pause if irritation develops.": "يُضاف منتج واحد فقط في كل مرة، ويُوقف الاستخدام عند ظهور تهيّج.",
   "Ask a clinician before using while pregnant or breastfeeding.": "تجب مراجعة الطبيب قبل استخدام هذا المنتج أثناء الحمل أو الرضاعة.",
   "Sponsored placement does not change safety filtering.": "الظهور المموّل لا يغيّر فحوصات ملاءمة المنتج.",
   "Follow the label directions.": "يُرجى اتباع تعليمات العبوة.",
@@ -22,6 +22,8 @@ const cautionCopy: Record<string, string> = {
 };
 
 export function localCaution(text: string, lang: "en" | "ar"): string {
+  if (text === "Because caution signals were detected, introduce one product at a time.") text = "Introduce one product at a time and pause if irritation develops.";
+  if (text === "Sponsored placement does not change safety filtering.") return "";
   if (lang === "en") return normaliseAdvisorText(text);
   if (cautionCopy[text]) return cautionCopy[text];
   const conflict = text.match(/^Use this on different nights from (.+?) [\u2014-] /);
@@ -36,7 +38,7 @@ export function localCaution(text: string, lang: "en" | "ar"): string {
 
 export function routineCardCopy(product: { step?: string; slot: string; reason: string; expectedResults?: string; cautions?: string[] }, lang: "en" | "ar") {
   const cautions = [...(product.cautions ?? [])].sort((a, b) => Number(/clinician|pregnan|طبيب|حمل/i.test(b)) - Number(/clinician|pregnan|طبيب|حمل/i.test(a)));
-  if (lang === "en") return { ...product, cautions: cautions.map(text => localCaution(text, lang)) };
+  if (lang === "en") return { ...product, cautions: cautions.map(text => localCaution(text, lang)).filter(Boolean) };
   const slot = steps[product.step ?? ""] ?? "عناية بالبشرة";
   const expected = product.expectedResults ?? "";
   const expectedResults = !expected ? "" : /six to eight|six to eight|6 to 8/.test(expected)
@@ -47,7 +49,7 @@ export function routineCardCopy(product: { step?: string; slot: string; reason: 
     : product.step === "cleanser" ? "قد تتحسن الراحة ويقل الشعور بالشد خلال أسبوع أو أسبوعين."
     : product.step === "moisturizer" ? "قد يتحسن الترطيب ويقل الشعور بالشد خلال أيام."
     : "يُفضّل تقييم هذه الخطوة بعد 4 إلى 6 أسابيع من الاستخدام المنتظم، وقد تختلف النتيجة من شخص لآخر.";
-  return { slot, reason: product.reason === "In because you asked for it by name." ? "أُضيف هذا المنتج بناءً على طلبك بالاسم." : `هذه خطوة ${slot} في الروتين المقترح بناءً على ما ذكرت.`, expectedResults, cautions: cautions.map(text => localCaution(text, lang)) };
+  return { slot, reason: product.reason === "In because you asked for it by name." ? "أُضيف هذا المنتج بناءً على طلبك بالاسم." : `هذه خطوة ${slot} في الروتين المقترح بناءً على ما ذكرت.`, expectedResults, cautions: cautions.map(text => localCaution(text, lang)).filter(Boolean) };
 }
 
 export function routineUsage(step: string, lang: "en" | "ar") {
