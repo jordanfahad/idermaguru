@@ -110,11 +110,11 @@ describe("fail-closed product safety read", () => {
     const input = seen.at(-1)!.input as { shopperTurns: { original: string }[] };
     expect(input.shopperTurns.map(item => item.original)).toEqual(["My skin feels dry", "show me that cleanser"]);
   });
-  it("keeps retained routine cards without a read for unchanged usage", async () => {
+  it("keeps retained routine cards when the every-turn usage read fails", async () => {
     mode = "http500";
     const result = await turn(request({ utterance: "How often do I use the cleanser?", language: "en", slots: { mainConcern: "dry face", bodyArea: "face", skinType: "dry", allergies: [], pregnantOrBreastfeeding: false, gaveRoutine: true, lastRoutine: [seedProducts[0].id] } })).then(response => response.json());
     expect(result.clearProducts).not.toBe(true); expect(result.products).toEqual([]);
-    expect(seen).toHaveLength(0);
+    expect(seen).toHaveLength(1);
   });
   it("gates the first routine and can retry its last answer", async () => {
     let result;
@@ -198,13 +198,15 @@ describe("abort budgets and latency", () => {
     expect(vi.mocked(console.info).mock.calls[0][0]).toBe('safety read {"result":"timeout","ms":4000}');
     process.stdout.write("GATE LATENCY product | mock=hang | elapsed=4000ms | aborted=true\n");
   });
-  it("a hung read adds no time to a no-product intake question", async () => {
+  it("a hung every-turn read fails open after four seconds on an intake question", async () => {
     vi.useFakeTimers(); mode = "hang";
     const started = Date.now();
-    const result = await turn(request({ utterance: "My skin feels dry", language: "en" })).then(response => response.json());
+    const pending = turn(request({ utterance: "My skin feels dry", language: "en" })).then(response => response.json());
+    await vi.advanceTimersByTimeAsync(4000);
+    const result = await pending;
     expect(result.products).toEqual([]); expect(result.focus).toBeUndefined();
-    expect(Date.now() - started).toBe(0); expect(seen).toHaveLength(0);
-    process.stdout.write("GATE LATENCY intake | mock=hang | elapsed=0ms | no read started\n");
+    expect(Date.now() - started).toBe(4000); expect(seen).toHaveLength(1);
+    process.stdout.write("GATE LATENCY intake | mock=hang | elapsed=4000ms | fail open\n");
   });
   it("aborts when response headers arrive but the body hangs", async () => {
     vi.useFakeTimers();

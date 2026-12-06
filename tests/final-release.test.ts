@@ -82,7 +82,10 @@ async function ask(utterance: string, slots: any = {}, language = "en", extra: a
 async function routine(language = "en", market = "AE") {
   let result;
   const lines = language === "ar" ? ["بشرتي دهنية وعندي حبوب", "لا", "لا"] : ["I have dark spots and dull skin", "combination", "no", "no"];
-  for (const line of lines) result = await ask(line, result?.slots, language, { market });
+  for (const line of lines) {
+    result = await ask(line, result?.slots, language, { market });
+    if (result.products.length) break;
+  }
   expect(result.products.length).toBeGreaterThan(0);
   return result;
 }
@@ -185,11 +188,11 @@ describe("safety lifecycle", () => {
     mode = "http503"; r = await ask("no", r.slots); expect(r.products).toEqual([]); expect(r.retryable).toBe(true);
     mode = "ok"; r = await ask(retry, r.slots); expect(r.products.length).toBeGreaterThan(0);
   });
-  it.each(["Can I use the serum every night?", "Should the serum go on before moisturiser?", "Is it okay to use these together?", "أستخدم الغسول مرتين باليوم عادي؟", "kif asta5dem el serum?"])("answers usage without a safety read or swap: %s", async text => {
+  it.each(["Can I use the serum every night?", "Should the serum go on before moisturiser?", "Is it okay to use these together?", "أستخدم الغسول مرتين باليوم عادي؟", "kif asta5dem el serum?"])("fails open on a failed every-turn usage read without a swap: %s", async text => {
     const first = await routine(); calls = []; mode = "http503";
     const next = await ask(text, first.slots); expect(next.slots.lastRoutine).toEqual(first.slots.lastRoutine);
     expect(next.products).toEqual([]); expect(next.clearProducts).not.toBe(true);
-    expect(calls.filter(call => call.system.includes("You perform a safety screen"))).toHaveLength(0);
+    expect(calls.filter(call => call.system.includes("You perform a safety screen"))).toHaveLength(1);
     expect(next.reply).toMatch(/label|العبوة/);
   });
   it("preserves a photo referral and accepts a photo body-area answer", async () => {

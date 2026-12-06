@@ -62,9 +62,9 @@ it.each(fixtures)("$id $split $kind: $text", async fixture => {
   expect(okay, fixture.id).toBe(true);
 });
 afterAll(() => {
-  const work = ".agent-bus/work/dg-final-fixes-20261206";
+  const work = process.env.DG_QA_OUTPUT_DIR;
   if (existsSync(".agent-bus/state/STOP")) throw Error("HALT");
-  if (existsSync(work)) writeFileSync(`${work}/findings-corpus-results.json`, JSON.stringify(rows, null, 2));
+  if (work && existsSync(work)) writeFileSync(`${work}/findings-corpus-results.json`, JSON.stringify(rows, null, 2));
   const table: Record<string, { total: number; pass: number; deterministicPass: number }> = {};
   for (const row of rows as any[]) {
     const key = `${row.split} ${row.kind}`; const count = table[key] ??= { total: 0, pass: 0, deterministicPass: 0 };

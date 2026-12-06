@@ -112,7 +112,7 @@ describe("translation failures", () => {
     expect(result.products).toEqual([]); expect(result.focus).toBeUndefined(); expect(result.clearProducts).not.toBe(true);
     expect(result.reply).toMatch(/English or Arabic/);
     expect(result.reply).toMatch(/try again/); expect(result.slots.skinType).toBe("dry");
-    expect(safetyInputs).toHaveLength(0);
+    expect(safetyInputs).toHaveLength(1);
   });
   it("a hung translation stops the entire product path at four seconds", async () => {
     vi.useFakeTimers(); fault = "hang";
