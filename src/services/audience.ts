@@ -67,12 +67,17 @@ function maternalAnswer(text: string): boolean {
   return MATERNAL.test(text) && !/\b(?:baby|son|daughter|child)\s+(?:has|is suffering)\b|(?:طفلي|ابني|بنتي|ولدي|رضيع)\s+(?:عنده|عندها|يعاني|تعاني)/u.test(text);
 }
 
+function adultInjury(text: string): boolean {
+  return /\bmy\s+(?:wrist|arm|hand|face|skin|leg|foot|eye)\b/.test(text)
+    && /\b(?:toddler|baby|child)\b[^.!?]{0,45}\b(?:pulled|pushed|spilled|knocked|scratched|bit|hit)\b/.test(text);
+}
+
 /**
  * The person's age in years, or undefined when the sentence does not state one.
  */
 export function readsAge(input: string): number | undefined {
   const text = normaliseArabicText(normaliseTranscript(input));
-  if (!text || maternalAnswer(text) || readsSelfCorrection(text)) return undefined;
+  if (!text || maternalAnswer(text) || readsSelfCorrection(text) || adultInjury(text)) return undefined;
 
   const smallAge = text.match(new RegExp(`\\b(\\d{1,3}|${WORD_NUMBER})\\s*(months?|weeks?)\\s*(?:old|of age)\\b`)) ??
     text.match(new RegExp(`\\b(?:my\\s+)?${RELATION}\\s+(?:is|aged)\\s+(\\d{1,3}|${WORD_NUMBER})\\s+(months?|weeks?)\\b`));
@@ -80,7 +85,7 @@ export function readsAge(input: string): number | undefined {
     const count = NUMBER_WORDS[smallAge[1]] ?? Number(smallAge[1]);
     return count / (smallAge[2].startsWith("week") ? 52 : 12);
   }
-  const arabicAge = text.match(new RegExp(`(?:عمر(?:ه|ها|ي)?\\s+)(\\d{1,2}|${Object.keys(AR_NUMBER_WORDS).join("|")})\\s*(سنوات|سنين|سنه|شهور|اشهر|شهر|اسابيع|اسبوع)(?!\\p{L})`, "u"));
+  const arabicAge = text.match(new RegExp(`(?:عمر(?:ه|ها|ي)?\\s+|(?<![\\p{L}\\p{N}])(?:[لب]?(?:بنتي|ابني|ولدي|طفلي)\\s+)?(?<!من\\s)(?<!لمده\\s))(\\d{1,2}|${Object.keys(AR_NUMBER_WORDS).join("|")})\\s*(سنوات|سنين|سنه|شهور|اشهر|شهر|اسابيع|اسبوع)(?!\\p{L})`, "u"));
   if (arabicAge) {
     const count = AR_NUMBER_WORDS[arabicAge[1]] ?? Number(arabicAge[1]);
     const unit = arabicAge[2];
@@ -99,7 +104,8 @@ export function readsAge(input: string): number | undefined {
 
   // "my baby has cradle cap" states an age well enough for the only decision
   // that turns on it.
-  if ((VERY_YOUNG.test(text.replace(/\bbaby (?:hair|hairs|soft|smooth)\b/g, "")) || AR_CHILD.test(text))) return 0;
+  if (VERY_YOUNG.test(text.replace(/\bbaby (?:hair|hairs|soft|smooth)\b/g, "")) || /رضيع|مولود/u.test(text)) return 0;
+  if (AR_CHILD.test(text) || /[لب]?(?:بنتي|ابني|ولدي|طفلي).*?(?:الروضه|الحضانه)/u.test(text)) return 2;
   return undefined;
 }
 
@@ -116,7 +122,7 @@ const THIRD_PARTY = new RegExp(
 
 export function readsThirdParty(input: string): boolean {
   const text = normaliseArabicText(normaliseTranscript(input));
-  return !maternalAnswer(text) && !readsSelfCorrection(text) && (THIRD_PARTY.test(text) || AR_CHILD.test(text) ||
+  return !maternalAnswer(text) && !readsSelfCorrection(text) && !adultInjury(text) && (THIRD_PARTY.test(text) || AR_CHILD.test(text) ||
     new RegExp(`\\bmy\\s+(?:\\d+|${WORD_NUMBER})\\s+(?:month|week|year)s?\\s+old\\s+${RELATION}\\b`).test(text));
 }
 

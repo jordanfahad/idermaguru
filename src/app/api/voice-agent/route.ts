@@ -1,9 +1,9 @@
 import { readsSelfCorrection } from "@/services/audience";
 import { rateLimit, VOICE_CHAT } from "@/lib/rate-limit";
-import { startProductSafety, safetyReadLine, gateLevel, capShopperTurns, type ShopperTurn, type GateReferral } from "@/services/product-safety";
+import { startProductSafety, safetyReadLine, gateLevel, safetyRank, strongerReferral, capShopperTurns, type ShopperTurn, type GateReferral } from "@/services/product-safety";
 import { readInboundTurn, translationUnavailable } from "@/services/inbound-translation";
 import { withBudget } from "@/services/llm/budget";
-import { pregnancyRoutineNote, routineUsage } from "@/services/routine-copy";
+import { pregnancyRoutineNote, routineCardCopy, routineUsage } from "@/services/routine-copy";
 import { NextResponse } from "next/server";
 import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
@@ -68,6 +68,8 @@ const SlotsSchema = z.object({
   awaitingPhotoContext: z.boolean().optional(),
   photoDescription: z.string().max(2000).optional(),
   shownFocusId: z.string().max(200).optional(),
+  shownProductIds: z.array(z.string().max(200)).max(50).optional(),
+  pendingUsage: z.boolean().optional(),
   gateReferral: z.enum(["refer", "urgent", "crisis", "eatingDisorder", "child", "infant", "pregnancy"]).optional(),
   shopperTurns: z.array(z.object({ original: z.string(), english: z.string().optional() })).transform(capShopperTurns).optional(),
   referralLevel: z.enum(["REFER_CLINIC", "URGENT"]).optional(),
@@ -114,6 +116,7 @@ const AgentSchema = z.object({
   // Any BCP-47-ish code; the client echoes back whatever we last detected.
   language: z.string().max(12).optional(),
   seeded: z.boolean().optional(),
+  source: z.enum(["typed", "chip"]).optional(),
   slots: SlotsSchema.optional(),
   // What the shopper is looking at, when the advisor was opened from a product
   // page. A handle, a URL, an id or an SKU — resolved against this tenant's
@@ -185,13 +188,16 @@ export async function POST(request: Request) {
     const referralLine = (message?: string) => (message === ESCALATION_MESSAGE ? escalationMessage(lang) : message);
     const say = async (text: string) => normaliseAdvisorText(await localise(text, spoken, getLLMProvider()));
     const shopperTurns: ShopperTurn[] = capShopperTurns([...(before.shopperTurns ?? []), ...(original.trim() ? [{ original, ...(inbound && inbound.text !== original ? { english: inbound.text } : {}) }] : [])]);
-    if (!inbound) return NextResponse.json({
-      reply: translationUnavailable(input.language ?? "en"), phase: "asking", slots: { ...before, shopperTurns },
-      products: [], language: spoken, rtl: isRtl(spoken), retryable: true,
-    });
-    input.utterance = inbound.text;
+    input.utterance = inbound?.text ?? original;
+    const correctedAge = readsAge(input.utterance);
+    if (correctedAge !== undefined && !isChild(correctedAge) && (before.gateReferral === "child" || before.gateReferral === "infant" ||
+      (!before.gateReferral && before.referralLevel !== "URGENT" && isChild(before.ageYears)))) {
+      delete before.gateReferral;
+      delete before.referralLevel;
+      before.ageYears = correctedAge;
+    }
     const retry = before.retryProductTurn;
-    if (retry && (original === retry.utterance || /^(?:try again|retry|حاول مرة أخرى|حاول مره اخرى)[.!??]*$/i.test(original.trim()))) {
+    if (retry && (original === retry.utterance || /^(?:try again|retry|حاول مرة أخرى|حاول مره اخرى|أعد المحاولة|اعد المحاولة)[.!?؟]*$/i.test(original.trim()))) {
       input.utterance = retry.utterance;
       input.ask = retry.ask;
       input.product = retry.product ?? input.product;
@@ -203,26 +209,40 @@ export async function POST(request: Request) {
       delete before.referralLevel;
     }
     let unplaced = false;
+    const typedRead = !input.ask && input.source !== "chip" && (original.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)?.length ?? 0) >= 4;
+    if (typedRead) activeRead = startProductSafety(shopperTurns, slotsToProfile(before));
     const respond = async (payload: { slots?: AgentSlots; products?: unknown[]; focus?: unknown; [key: string]: unknown }) => {
       const next: typeof payload & { slots: AgentSlots } = { ...payload, slots: { ...(payload.slots ?? before), ...(shopperTurns.length ? { shopperTurns } : {}) } };
       const candidate = Boolean(payload.products?.length || payload.focus);
-      const needsReview = unplaced || (Boolean(input.utterance.trim()) && !input.ask && (
-        String(payload.reply).includes(copy.aside.offtopic) || String(payload.reply).includes(copy.repeat) ||
-        String(payload.reply).includes(copy.noProducts) || (payload.phase === "referral" && payload.safetyLevel === "LOW")
-      ));
+      const needsReview = typedRead || (unplaced && !input.ask && input.source !== "chip");
+      const deterministicKind: GateReferral | undefined = payload.safetyLevel === "URGENT" ? "urgent"
+        : payload.safetyLevel === "REFER_CLINIC" ? isChild(next.slots.ageYears) ? "child" : "refer" : undefined;
+      const retained = strongerReferral(strongerReferral(before.gateReferral, next.slots.gateReferral), deterministicKind);
       if (payload.phase === "referral" && (payload.safetyLevel === "URGENT" || payload.safetyLevel === "REFER_CLINIC")) {
         next.clearProducts = true;
         next.focus = null;
         next.products = [];
       }
-      if (!candidate && !needsReview && !activeRead) return NextResponse.json(next);
-      activeRead ??= startProductSafety(shopperTurns, slotsToProfile(next.slots, input.sessionId));
-      const result = await activeRead.result;
+      const finish = () => {
+        if (next.clearProducts) {
+          next.slots.shownProductIds = [];
+          delete next.slots.shownFocusId;
+        }
+        if (next.products?.length) next.slots.shownProductIds = next.products.map(product => (product as { id: string }).id);
+        if (next.focus) next.slots.shownFocusId = (next.focus as { id: string }).id;
+        return NextResponse.json(next);
+      };
+      const pregnancyAdded = next.slots.pregnantOrBreastfeeding && !before.pregnantOrBreastfeeding;
+      if (!candidate && !needsReview && !activeRead && !pregnancyAdded) return finish();
+      if (candidate || needsReview) activeRead ??= startProductSafety(shopperTurns, slotsToProfile(next.slots));
+      const result = activeRead ? await activeRead.result : { kind: "pass" as const, pregnancy: false };
       const failed = result.kind === "failed" || result.kind === "timeout" || result.kind === "cancelled";
       if (result.pregnancy || result.kind === "pregnancy") next.slots.pregnantOrBreastfeeding = true;
-      if (result.kind === "pass" || result.kind === "pregnancy") {
-        delete next.slots.retryProductTurn;
-        if (result.kind === "pregnancy") {
+      // Completed flags can only strengthen the response already selected.
+      if (retained && safetyRank(result.kind) <= safetyRank(retained)) return finish();
+      if (result.kind === "pass" || result.kind === "pregnancy" || (failed && !candidate)) {
+        if (candidate && !failed) delete next.slots.retryProductTurn;
+        if (next.slots.pregnantOrBreastfeeding && (result.kind === "pregnancy" || !before.pregnantOrBreastfeeding)) {
           const catalogue = await catalogueForMarket(input.tenantSlug, input.market);
           const tenant = await getTenantBySlug(input.tenantSlug);
           const profile = slotsToProfile(next.slots, input.sessionId);
@@ -242,22 +262,28 @@ export async function POST(request: Request) {
             next.suggestions = [];
             next.reply = await say(pregnancyRoutineNote[lang]);
           }
-          if (before.lastRoutine?.some(id => !allowed.has(id)) || (before.shownFocusId && !allowed.has(before.shownFocusId))) next.clearProducts = true;
+          if ([...(before.shownProductIds ?? []), ...(before.lastRoutine ?? []), ...(before.pinnedIds ?? [])].some(id => !allowed.has(id)) ||
+            (before.shownFocusId && !allowed.has(before.shownFocusId))) next.clearProducts = true;
         }
-        if (next.focus) next.slots.shownFocusId = (next.focus as { id: string }).id;
-        return NextResponse.json(next);
+        return finish();
       }
-      if (failed && !candidate) return NextResponse.json(next);
       const slots: AgentSlots = { ...next.slots, gaveRoutine: before.gaveRoutine, lastRoutine: before.lastRoutine };
       if (failed) slots.retryProductTurn = { utterance: input.utterance, ask: input.ask, product: input.product };
       else {
         slots.gateReferral = result.kind as GateReferral;
         slots.referralLevel = gateLevel(result.kind) === "URGENT" ? "URGENT" : "REFER_CLINIC";
         delete slots.retryProductTurn;
+        slots.shownProductIds = [];
+        delete slots.shownFocusId;
       }
       return NextResponse.json({ reply: await say(safetyReadLine(result.kind, lang)), phase: failed ? "asking" : "referral", slots,
         products: [], focus: null, ...(failed ? {} : { suggestions: [], clearProducts: true }), safetyLevel: gateLevel(result.kind), language: spoken, rtl: isRtl(spoken), retryable: failed });
     };
+
+    if (!inbound) return await respond({
+      reply: translationUnavailable(input.language ?? "en"), phase: "asking", slots: { ...before, shopperTurns },
+      products: [], language: spoken, rtl: isRtl(spoken), retryable: true,
+    });
 
     // Inspect the raw utterance before product buttons or any conversation
     // classifier can return. Stored slots cannot hide a new medical concern.
@@ -272,13 +298,13 @@ export async function POST(request: Request) {
     // ahead of both: the reply is the same referral either way, but it opens by
     // acknowledging what was actually said.
     const distress = classifyDistress(input.utterance);
-    if (before.gateReferral && rawSafety.level !== "URGENT" && distress !== "emergency" && distress !== "crisis") {
+    if (before.gateReferral && (safetyRank(before.gateReferral) >= 4 || (rawSafety.level !== "URGENT" && distress !== "emergency" && distress !== "crisis"))) {
       return await respond({ reply: await say(safetyReadLine(before.gateReferral, lang)), phase: "referral", slots: before,
         products: [], focus: null, clearProducts: true, safetyLevel: gateLevel(before.gateReferral), language: spoken, rtl: isRtl(spoken) });
     }
     // A new emergency can raise a retained referral, but no later shopping
     // request or product chip can clear it. A fresh routine sends empty slots.
-    if (before.referralLevel && (before.referralLevel === "URGENT" ||
+    if (before.referralLevel && distress !== "crisis" && (before.referralLevel === "URGENT" ||
       (rawSafety.level !== "URGENT" && (!distress || distress === "urgent-care")))) {
       return await respond({
         reply: await say(before.referralLevel === "URGENT" ? distressCopy("emergency", lang) : escalationMessage(lang)),
@@ -326,8 +352,8 @@ export async function POST(request: Request) {
       ...before, ageYears: observedAge,
       forSomeoneElse: before.forSomeoneElse || readsThirdParty(input.utterance),
     };
-    if (isChild(before.ageYears) || isChild(observedAge)) {
-      const retainedChild = isChild(before.ageYears) ? before : childSlots;
+    if (isChild(childSlots.ageYears)) {
+      const retainedChild = childSlots;
       return await respond({
         reply: await say(childCopy(retainedChild.ageYears!, lang, Boolean(retainedChild.forSomeoneElse))),
         phase: "referral",
@@ -376,7 +402,7 @@ export async function POST(request: Request) {
      * dialogue follows from there exactly as it always has.
      */
     if (input.ask && input.ask !== "suits") {
-      activeRead = startProductSafety(shopperTurns, slotsToProfile(before, input.sessionId));
+      activeRead ??= startProductSafety(shopperTurns, slotsToProfile(before));
       const focus = input.product ? await focusInMarket(input.market, input.product, input.tenantSlug) : null;
       if (focus) {
         const line =
@@ -552,8 +578,9 @@ export async function POST(request: Request) {
           rtl: isRtl(spoken),
         });
       }
-      const opening = classifyOpening(input.utterance);
+      const opening = readProductQuery(input.utterance) ? null : classifyOpening(input.utterance);
       if (opening) {
+        unplaced = opening === "offtopic";
         const leadIn = opening === "elsewhere" ? copy.aside.elsewhere : copy.aside.offtopic;
         return await respond({
           reply: await say(`${leadIn} ${copy.askConcern}`),
@@ -625,14 +652,17 @@ export async function POST(request: Request) {
     // about my hands" is an answer to the question, not a shopping query.
     // A usage question refers to the displayed IDs and must not rebuild the routine.
     const usageQuestion = routineSettled && !adjusting && !newConcern && /\b(?:how (?:do|should|can) I (?:use|apply)|how to (?:use|apply)|how (?:often|many times)|when (?:do|should|can) I (?:use|apply)|(?:can|may) I use|use (?:these|them) together|(?:should|does|can) (?:the )?(?:serum|cleanser|moisturi[sz]er|sunscreen) go (?:on )?(?:before|after)|kif asta[5k]dem|how do I use them)\b|(?:كيف|كم مرة|متى|هل أقدر|هل اقدر).*?(?:أستخدم|استخدم|أستعمل|استعمل)|(?:أستخدم|استخدم).*?(?:مرتين|باليوم|ليلة|ليله|عادي)/i.test(input.utterance);
-    if (usageQuestion) {
+    if (usageQuestion || (routineSettled && before.pendingUsage && !done)) {
       const catalogue = await catalogueForMarket(input.tenantSlug, input.market);
-      const current = catalogue.filter(product => before.lastRoutine?.includes(product.id)).map(product => ({ ...product, step: routineStep(product), slot: "" }));
+      const current = catalogue.filter(product => (before.shownProductIds ?? before.lastRoutine)?.includes(product.id)).map(product => {
+        const step = routineStep(product);
+        return { ...product, step, slot: routineCardCopy({ step, slot: slotLabelFor(step), reason: "" }, lang).slot };
+      });
       const item = matchRoutineItem(input.utterance, current) ?? (current.length === 1 ? current[0] : null);
       const together = /these|them|together|مع بعض|معاً|معا|الترتيب/i.test(input.utterance);
       const line = !item && together && current.length > 1 ? (lang === "ar" ? "يُرجى اتباع ترتيب الروتين وتعليمات كل عبوة، وإضافة منتج جديد واحد في كل مرة. تُتّبع أي ملاحظات على البطاقات عن فصل المنتجات أو استخدامها في ليالٍ مختلفة." : "Follow the routine order and each product label, adding one new product at a time. Follow any card notes about separating products or using them on different nights.") : item ? `${item.name}: ${routineUsage(item.step, lang)}${before.pregnantOrBreastfeeding ? ` ${pregnancyRoutineNote[lang]}` : ""}`
         : lang === "ar" ? "أي منتج تقصد؟ يُرجى ذكر اسمه أو خطوته في الروتين." : "Which product do you mean? Please name it or its step in the routine.";
-      return await respond({ reply: await say(line), phase: "asking", slots: before, products: [], language: spoken, rtl: isRtl(spoken) });
+      return await respond({ reply: await say(line), phase: "asking", slots: { ...before, pendingUsage: !item && !together }, products: [], language: spoken, rtl: isRtl(spoken) });
     }
     const productQuery =
       !done && !wantsMore && !newConcern && !adjusting && !awaitingAllergens && !awaitingArea
@@ -1809,8 +1839,8 @@ const FACE_CONCERN =
 const STEP_WORDS: Record<string, string[]> = {
   cleanser: ["cleanser", "cleansing", "wash", "الغسول", "غسول"],
   toner: ["toner", "تونر"],
-  treatment: ["serum", "treatment", "سيروم"],
-  eye: ["eye", "العين"],
+  treatment: ["serum", "treatment", "سيروم", "عناية مركزة", "العناية المركزة"],
+  eye: ["eye", "العين", "عناية بمحيط العين"],
   moisturizer: ["moisturiser", "moisturizer", "cream", "المرطب", "مرطب"],
   sunscreen: ["sunscreen", "spf", "sunblock", "واقي"],
   exfoliant: ["exfoliant", "scrub", "peel", "مقشر"],
@@ -1950,7 +1980,7 @@ function routineItemToProduct(item: {
     url: item.product.url,
     step: item.step,
     slot: item.slot,
-    reason: item.reason,
+    reason: normaliseAdvisorText(item.reason),
     expectedResults: item.expectedResults,
     cautions: item.cautions,
     sponsored: item.sponsored,

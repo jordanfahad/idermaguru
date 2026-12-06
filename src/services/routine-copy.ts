@@ -26,7 +26,7 @@ export function localCaution(text: string, lang: "en" | "ar"): string {
   if (text === "Sponsored placement does not change safety filtering.") return "";
   if (lang === "en") return normaliseAdvisorText(text);
   if (cautionCopy[text]) return cautionCopy[text];
-  const conflict = text.match(/^Use this on different nights from (.+?) [\u2014-] /);
+  const conflict = text.match(/^Use this on different nights from (.+?)(?: [\u2014-] |, )/);
   if (conflict) return `يُستخدم هذا المنتج في ليالٍ مختلفة عن ${conflict[1]}، لأن الجمع بين حمض مقشر وريتينويد في الجلسة نفسها قد يسبب لسعاً وتقشراً.`;
   const pair = text.match(/^Use this one in the (morning, after cleansing and before sunscreen|evening), and keep (.+?) for the other end of the day/);
   if (pair) return `يُستخدم هذا المنتج ${pair[1].startsWith("morning") ? "صباحاً بعد الغسول وقبل واقي الشمس" : "مساءً"}، ويُستخدم ${pair[2]} في الوقت الآخر من اليوم لتقليل احتمال اللسع.`;

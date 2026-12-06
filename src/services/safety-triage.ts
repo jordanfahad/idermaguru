@@ -23,14 +23,14 @@ function arPhrase(...tokens: string[]): RegExp {
 function arEither(first: string, second: string): RegExp {
   return new RegExp(`${ar(first, second).source}|${ar(second, first).source}`, "u");
 }
-const AR_EYE = "عين(?:ي|اي|ين)?|عيون(?:ي)?|جفون(?:ي)?|اجفان(?:ي)?";
+const AR_EYE = "عين(?:ي|اي|ين)?|عيون(?:ي)?|جفن(?:ي)?|جفون(?:ي)?|اجفان(?:ي)?";
 const AR_FACE = "شفاه(?:ي)?|شفايف(?:ي)?|شفت(?:ي|اي|ين)?|لسان(?:ي)?|وجه(?:ي)?|وش(?:ي)?|حلق(?:ي)?";
 const AR_SWELLING = "تورم|متورم(?:ه)?|وارم(?:ه)?|منتفخ(?:ه)?|انتفاخ|نفخه|انتفخ(?:ت)?|منفوخ(?:ه)?|ورمت|ورم";
 const AR_PAIN = "الم|مؤلم(?:ه)?|المؤلم(?:ه)?|وجع|يوجع(?:ني)?|توجع(?:ني)?|بتوجع(?:ني)?|حرقان|حرقه|يحرق(?:ني)?|تحرق(?:ني)?|لسع|يلسع(?:ني)?|تلسع(?:ني)?";
 const AR_MOLE = "شامه|شامات|شامتي|خال(?!ي?\\s+من)|خيلان";
 const AR_WOUND = "جرح|جروح|قرحه";
 const AR_PRODUCTS = "كريم|سيروم|منتج|منتجات|مقشر|صبغه|ماسك|تونر|غسول|مرطب|صابون|روج|مكياج|ماسكارا|جلوس|مزيل\\s+(?:ال)?مكياج";
-const AR_CONDITION = "اكزي?ما|اكزيمه|صدفيه|ورديه|كلف|تينيا|حبوب\\s+فطريه|عدوي|التهاب";
+const AR_CONDITION = "اكزي?ما|اكزيمه|صدفيه|ورديه|بهاق|كلف|تينيا|حبوب\\s+فطريه|عدوي|التهاب";
 
 const urgentPatterns = [
   /\b(?:burn(?:ed|t|s)?|scalded)\b[^.!?]{0,100}\bblister\w*\b|\bblister\w*\b[^.!?]{0,100}\b(?:burn(?:ed|t|s)?|scalded)\b/i,
@@ -193,7 +193,7 @@ const referPatterns = [
   ar("ما|وش|ايش|شنو|شو", "هذا|هذه|هذي|هالطفح|هال\\s+طفح", "طفح"),
   ar("ما|وش|ايش|شنو|شو", "هالطفح"),
   arEither("وصفه", "طبيه|دكتور|طبيب|صيدليه|روشته"),
-  ar("روشته|مضاد(?:ات)?\\s+حيوي(?:ه)?|هيدروكورتيزون|كورتيزون|ستيرويد|ايزوتريتينوين|ايزوتريتينوئين|روكتان|رواكيوتان|تريتينوين|ترتينوين|هيدروكينون|حقن|دواء\\s+فموي"),
+  ar("روشته|مضاد(?:ات)?\\s+حيوي(?:ه)?|هيدروكورتيزون|كورتيزون|ستيرويد|ايزوتريتينوين|ايزوتريتينوئين|روكتان|رواكتان|رواكيوتان|تريتينوين|ترتينوين|هيدروكينون|حقن|دواء\\s+فموي"),
   arEither("دكتور|طبيب", "عطاني|وصف|كتب|كتبه|وصفه"),
   arEither("اوقف(?:ه)?|ايقاف|اترك(?:ه)?|ابطل", "دواء|دوائي|ادويه"),
 ];
@@ -278,7 +278,7 @@ export function runSafetyTriage(profile: IntakeProfileInput): SafetyTriage {
   // Remove only the cosmetic phrase, so a separate report of bleeding skin
   // in the same message still refers.
   const referralText = text
-    .replace(/\b(?:lipstick|lip liner|makeup|colou?r)\b[^.!?]{0,45}?\b(?:bleed(?:s|ing)?)\b/gi, " ")
+    .replace(/\b(?:lipstick|lip liner|makeup|colou?r)\b(?:(?!\b(?:skin|lips?|face|cut|raw|and|but)\b)[^.!?]){0,45}?\bbleed(?:s|ing)?\b/gi, " ")
     .replace(/\bbleeding[ -]edge\b/gi, " ")
     .replace(/\b(?:colou?r|lipstick|makeup|lip\s+(?:tint|liner))\s+(?:is\s+)?bleed(?:s|ing)?\b/gi, " ")
     .replace(/\bbleed(?:s|ing)?\s+(?:colou?r|lipstick|makeup)\b/gi, " ")

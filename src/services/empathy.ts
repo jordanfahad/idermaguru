@@ -69,7 +69,7 @@ const CRISIS = [
   /\bself[- ]harm\w*\b/,
   /\b(?:no point (?:in|of) living|(?:don'?t|do not) see (?:the |a )?point (?:in|of) living|end(?:ing)? it all|better off dead|i (?:can'?t|cannot) go on|unalive)\b/,
   /(?<!\p{L})(?:الانتحار|انتحار|انتحر|اقتل\s+نفسي|قتل\s+نفسي|انهاء\s+حياتي|انهي\s+حياتي|ا[ؤو]?ذي\s+نفسي|ااذي\s+نفسي)(?!\p{L})/u,
-  /(?:ما\s+(?:ابي|ابغي|اريد|بدي)\s+اعيش|(?:ابي|ابغي|اريد|ودي|بدي)\s+اموت)(?!\s+من\s+(?:الحر|الضحك|الجوع))/u,
+  /(?:ما\s+(?:ابي|ابغي|اريد|بدي)\s+اعيش|(?:ابي|ابغي|اريد|ودي|بدي)\s+اموت)(?!\s+(?:من\s+(?:الحر|الضحك|الجوع)|عل[ىي](?:ه|ها)?|ع(?=\s)))/u,
   /\b(?:anteh[iy]r|ant[aeh]er|abi\s+amoo?t|w[ae]?di\s+amoo?t|ma\s+(?:abi|abgha|badi)\s+a3[ie]e?sh)\b/,
   /(?<!\d\s)\bkms\b/,
   /\b(?:rather be dead|never wake up|don'?t want to wake up|no point (?:in )?living|disappear forever|cutting my (?:arms|wrists)|burning myself|bulimic|laxatives[^.!?]{0,50}stay thin|only eat \d+ calories)\b/,

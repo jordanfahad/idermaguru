@@ -22,6 +22,8 @@ export type AgentSlots = {
   awaitingPhotoContext?: boolean;
   photoDescription?: string;
   shownFocusId?: string;
+  shownProductIds?: string[];
+  pendingUsage?: boolean;
   gateReferral?: import("./product-safety").GateReferral;
   shopperTurns?: import("./product-safety").ShopperTurn[];
   mainConcern?: string;
@@ -224,7 +226,8 @@ const QUERY_STOPWORDS = new Set([
 const QUERY_DOMAIN_WORDS = new Set(["face", "skin", "hair", "scalp", "body"]);
 
 export function readProductQuery(input: string): string[] | null {
-  if (!PRODUCT_QUERY_SHAPE.test(input)) return null;
+  const sizeFragment = /^[\p{L}][\p{L}\s.'-]{1,60}[,\s]+\d+(?:\.\d+)?\s*(?:ml|mg|g|oz)[.!? ]*$/iu.test(input.trim());
+  if (!PRODUCT_QUERY_SHAPE.test(input) && !sizeFragment) return null;
   const tokens = normaliseTranscript(input)
     .split(/[^a-z0-9؀-ۿ]+/)
     .filter((token) => token.length >= 3 && !QUERY_STOPWORDS.has(token));
@@ -462,6 +465,8 @@ export function readsPregnant(input: string): boolean | undefined {
 
 export function extractSkinType(input: string): string | undefined {
   const text = normaliseTranscript(input);
+  const explicit = text.match(/\b(combination|oily|dry|sensitive|normal)\s+skin\b/);
+  if (explicit) return explicit[1];
   for (const type of SKIN_TYPES) {
     if (type.en.test(text) || type.ar.test(input)) return type.key;
   }
@@ -520,7 +525,7 @@ const BARE_SKIN_TYPE =
   /^(?:i(?:'m| am| have)?\s+)?(?:got\s+)?(?:a\s+)?(?:very |really |quite |super |bit |kind of )?(oily|dry|combination|combo|sensitive|normal|dehydrated)(?:\s+skin)?$/;
 
 const NO_ALLERGIES =
-  /\b(no|not any|none|without|zero)\b[^.]{0,20}\ballerg/i;
+  /\b(no|not any|none|without|zero)\b[^.]{0,20}\ballerg|\b(?:do|does)(?:n't| not)\s+have[^.]{0,20}\ballerg/i;
 const NO_ALLERGIES_AR = /(لا|ما)\s*(يوجد|عندي)?\s*حساسية/;
 const ALLERGIC_TO = /\ballergic to\s+([^.,;!?]{2,60})/i;
 const ALLERGIC_TO_AR = /حساسية\s+(?:من|تجاه)\s+([^.،؛!؟]{2,60})/;
@@ -595,7 +600,7 @@ const SKIN_LOOK =
 // must never read as a tangent.
 const INGREDIENT_TERMS =
   /\b(acid|salicylic|glycolic|lactic|mandelic|azelaic|hyaluronic|retino|tretinoin|adapalene|benzoyl|niacinamide|vitamin|ascorbic|ceramide|panthenol|centella|cica|peptide|zinc|titanium|fragrance|perfume|parfum|paraben|sulfate|alcohol|essential oil|lanolin|latex|nut|shea|coconut|aloe|tea tree|penicillin|sulfa|nickel)/i;
-const SKIN_TERMS_AR = /هالات|تصبغات|رؤوس سوداء|كلف|نمش|اسمرار|ندبات|عيون|خدي|ذراعي|رقبتي|إكزيما|أكزيما|اكزيما|صدفية|طفح|جلد|ارضع|أرضع|رضاعة|نفاس|حبلى|بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
+const SKIN_TERMS_AR = /هالات|تصبغات|رؤوس سوداء|كلف|نمش|اسمرار|ندبات|عيون|جفن|خدي|خدود|ناشف[ةه]?|ذراعي|رقبتي|إكزيما|أكزيما|اكزيما|صدفية|طفح|جلد|ارضع|أرضع|رضاعة|نفاس|حبلى|بشر[ةهت]|وجه|شعر|فرو[ةهت]|حبوب|بقع|جاف|جفاف|تنشف|دهني|مسام|تجاعيد|قشر[ةه]|كريم|سيروم|غسول|واقي|روتين|حساس[ةهي]|حامل|مرطب|لوشن|بلسم|شامبو|مكياج|ريتينول|ريتينال|احمرار|حلاق[ةه]|منتج|شفايف|شفاه|روج|ماسك|ترطيب|حرق|حروق|[أا]لوفيرا/;
 
 /** "I'm a man" — enough to skip the pregnancy question entirely. */
 const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|husband)\b|\bmale\b/i;
@@ -815,6 +820,7 @@ const KNOWN_ALLERGENS = [
  */
 export function extractAllergies(input: string): string[] | undefined {
   const text = normaliseTranscript(input);
+  if (NO_ALLERGIES.test(text) && !ALLERGIC_TO.test(text) && !/\b(?:but|except)\b|بس|لكن/.test(text)) return [];
   if (/^(?:no|not)\s+(?:allergies|allergy|allergic to .+)[.! ]*$/i.test(text)) return [];
 
   // Explicitly named: believe them, whatever the ingredient is.
