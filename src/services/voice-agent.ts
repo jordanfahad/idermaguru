@@ -18,6 +18,8 @@ export { normaliseTranscript };
 export type AgentSlots = {
   /** A medical referral stays in force until the client starts a fresh routine. */
   referralLevel?: "REFER_CLINIC" | "URGENT";
+  gateReferral?: import("./product-safety").GateReferral;
+  shopperTurns?: import("./product-safety").ShopperTurn[];
   mainConcern?: string;
   skinType?: string;
   pregnantOrBreastfeeding?: boolean;

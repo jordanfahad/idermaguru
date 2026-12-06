@@ -1,3 +1,6 @@
+import { startProductSafety, safetyReadLine, gateLevel } from "@/services/product-safety";
+import { translateInbound, TRANSLATION_UNAVAILABLE } from "@/services/inbound-translation";
+import { conversationLanguage, localise } from "@/services/language";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { seedTenant } from "@/data/seed-catalog";
@@ -14,6 +17,8 @@ import { asPrismaJson } from "@/server/json";
 import { jsonError, parseJson, RequestValidationError } from "../_shared";
 
 const RecommendationSchema = z.object({
+  language: z.string().optional(),
+  messages: z.array(z.object({ role: z.string(), content: z.string() })).optional(),
   tenantSlug: z.string().default(seedTenant.slug),
   sessionId: z.string().optional(),
   intake: z
@@ -48,6 +53,7 @@ const RecommendationSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  let activeRead: ReturnType<typeof startProductSafety> | undefined;
   try {
     const input = await parseJson(request, RecommendationSchema);
     const tenant = await getTenantBySlug(input.tenantSlug);
@@ -68,6 +74,18 @@ export async function POST(request: Request) {
       routinePreference: "simple",
     };
     profile.sessionId = input.sessionId;
+    const ownMessages = input.messages?.filter(message => message.role === "user").map(message => message.content) ?? [];
+    const original = [...Object.entries(profile).filter(([key]) => key !== "sessionId").flatMap(([, value]) =>
+      typeof value === "string" ? [value] : Array.isArray(value) ? value.filter(item => typeof item === "string") : []), ...ownMessages].join("\n");
+    const spoken = conversationLanguage(original, input.language);
+    const translated = await translateInbound(original, spoken);
+    if (translated === undefined) return NextResponse.json({ products: [], items: [], explanation: TRANSLATION_UNAVAILABLE, clearProducts: true,
+      recommendation: { summary: TRANSLATION_UNAVAILABLE, items: [], safety: { level: "CAUTION", reasons: [], recommendationAllowed: false }, disclosureText: tenant.disclosureText } });
+    if (spoken !== "en" && spoken !== "ar") {
+      profile.mainConcern = translated;
+      profile.freeText = translated;
+    }
+    activeRead = startProductSafety([{ original, ...(translated !== original ? { english: translated } : {}) }], input.intake ?? profile);
 
     const products = await listTenantProducts(input.tenantSlug);
     const safety = runSafetyTriage(profile);
@@ -80,14 +98,31 @@ export async function POST(request: Request) {
     });
 
     const provider = getLLMProvider();
-    const explanation = await provider.explainRecommendations(profile, recommendation, safety);
+    let explanation = await provider.explainRecommendations(profile, recommendation, safety);
     const postSafety = validateAssistantTextForSafety(explanation, safety);
     if (!postSafety.recommendationAllowed) {
-      recommendation.summary = postSafety.referralMessage ?? recommendation.summary;
+      explanation = postSafety.referralMessage ?? recommendation.summary;
+      recommendation.summary = explanation;
       recommendation.items = [];
       recommendation.safety = postSafety;
     }
 
+    if (recommendation.items.length) {
+      const read = await activeRead.result;
+      if (read.kind !== "pass") {
+        explanation = safetyReadLine(read.kind, spoken === "ar" ? "ar" : "en");
+        recommendation.items = [];
+        recommendation.summary = explanation;
+        recommendation.safety = { ...recommendation.safety, level: gateLevel(read.kind), recommendationAllowed: false, referralMessage: explanation };
+      }
+    }
+    explanation = await localise(explanation, spoken, provider);
+    if (!recommendation.safety.recommendationAllowed) {
+      recommendation.summary = explanation;
+      recommendation.safety.referralMessage = explanation;
+    } else {
+      recommendation.summary = await localise(recommendation.summary, spoken, provider);
+    }
     const saved = await saveRecommendation({
       tenantId: tenant.id,
       sessionId: input.sessionId,
@@ -106,6 +141,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       recommendation,
       explanation,
+      clearProducts: !recommendation.safety.recommendationAllowed,
       id: saved?.id,
       items: saved?.items ?? recommendation.items,
       products: recommendation.items.map((item) => item.product),
@@ -117,6 +153,8 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof RequestValidationError) return jsonError(error.message);
     throw error;
+  } finally {
+    activeRead?.cancel();
   }
 }
 

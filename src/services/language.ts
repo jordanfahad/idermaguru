@@ -14,7 +14,7 @@ export type LanguageCode = string;
 
 const SCRIPTS: { code: LanguageCode; name: string; match: RegExp }[] = [
   { code: "ur", name: "Urdu", match: /ہے|ہیں|کیا|میر[ےی]|مجھے|چہر[ےہ]|چاہیے|کے لیے|نکل|[ٹڈڑںھہۓے]/ },
-  { code: "fa", name: "Persian", match: /(?<!\p{L})(?:پوست(?:م)?|خیلی|است|برای|جوش|صورت|کرمی)(?!\p{L})|[گژ]/u },
+  { code: "fa", name: "Persian", match: /(?<!\p{L})(?:پوست(?:م)?|خیلی|است|برای|جوش|صورت|صورتم|کرمی|خونریزی|دارم|دارد|دارند|می[‌ ]?(?:کند|کنم|کنند))(?!\p{L})|[گژ]/u },
   { code: "ar", name: "Arabic", match: /[؀-ۿ]/ },
   { code: "hi", name: "Hindi", match: /[ऀ-ॿ]/ },
   { code: "bn", name: "Bengali", match: /[ঀ-৿]/ },

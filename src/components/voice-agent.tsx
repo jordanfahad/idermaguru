@@ -1223,6 +1223,7 @@ export function VoiceAgent({
         reply?: string;
         phase?: string;
         safetyLevel?: string;
+        clearProducts?: boolean;
         speech?: string[];
       },
       // The opening turn on a product page arrives before anybody has tapped
@@ -1236,6 +1237,10 @@ export function VoiceAgent({
         spokenLangRef.current = payload.language;
         // Only the two authored locales drive the interface copy.
         if (payload.language === "ar" || payload.language === "en") setLang(payload.language);
+      }
+      if (payload.clearProducts) {
+        setProducts([]); setFocus(null); setSuggestions([]); setDisclosure(null);
+        routinePosRef.current = null;
       }
       const referral = slotsRef.current.referralLevel === "URGENT" ||
         slotsRef.current.referralLevel === "REFER_CLINIC" ||

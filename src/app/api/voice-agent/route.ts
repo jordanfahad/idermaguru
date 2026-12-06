@@ -1,3 +1,5 @@
+import { startProductSafety, safetyReadLine, gateLevel, type ShopperTurn, type GateReferral } from "@/services/product-safety";
+import { translateInbound, TRANSLATION_UNAVAILABLE } from "@/services/inbound-translation";
 import { withBudget } from "@/services/llm/budget";
 import { pregnancyRoutineNote, routineUsage } from "@/services/routine-copy";
 import { NextResponse } from "next/server";
@@ -60,6 +62,8 @@ import { jsonError, parseJson, RequestValidationError } from "../_shared";
 export const runtime = "nodejs";
 
 const SlotsSchema = z.object({
+  gateReferral: z.enum(["refer", "urgent", "crisis", "eatingDisorder", "child", "infant", "pregnancy"]).optional(),
+  shopperTurns: z.array(z.object({ original: z.string(), english: z.string().optional() })).optional(),
   referralLevel: z.enum(["REFER_CLINIC", "URGENT"]).optional(),
   mainConcern: z.string().optional(),
   skinType: z.string().optional(),
@@ -146,6 +150,7 @@ function referredSlots(slots: AgentSlots, level: SafetyTriage["level"]): AgentSl
 }
 
 export async function POST(request: Request) {
+  let activeRead: ReturnType<typeof startProductSafety> | undefined;
   try {
     const parsed = await parseJson(request, AgentSchema);
     // Whose catalogue this turn recommends from.
@@ -173,6 +178,37 @@ export async function POST(request: Request) {
     const say = async (text: string) => normaliseAdvisorText(await localise(text, spoken, getLLMProvider()));
 
     const before = (input.slots ?? {}) as AgentSlots;
+    const original = input.utterance;
+    const translated = await translateInbound(original, spoken);
+    const shopperTurns: ShopperTurn[] = [...(before.shopperTurns ?? []), ...(original.trim() ? [{ original, ...(translated !== undefined && translated !== original ? { english: translated } : {}) }] : [])];
+    if (translated === undefined) return NextResponse.json({
+      reply: TRANSLATION_UNAVAILABLE, phase: "asking", slots: { ...before, shopperTurns },
+      products: [], focus: null, clearProducts: true, language: spoken, rtl: isRtl(spoken),
+    });
+    input.utterance = translated;
+    // Start alongside deterministic triage/catalog work; only product responses await it.
+    const safetyRead = startProductSafety(shopperTurns, slotsToProfile(before, input.sessionId));
+    activeRead = safetyRead;
+    const respond = async (payload: { slots?: AgentSlots; products?: unknown[]; focus?: unknown; [key: string]: unknown }) => {
+      const next = { ...payload, slots: { ...(payload.slots ?? before), ...(shopperTurns.length ? { shopperTurns } : {}) } };
+      const retainedProducts = payload.phase !== "referral" && !payload.clearProducts &&
+        (Boolean(before.gaveRoutine && before.lastRoutine?.length) || Boolean(input.product && !before.referralLevel));
+      if (!payload.products?.length && !payload.focus && !retainedProducts) {
+        safetyRead.cancel();
+        return NextResponse.json(next);
+      }
+      const result = await safetyRead.result;
+      if (result.kind === "pass") return NextResponse.json(next);
+      const failed = result.kind === "failed" || result.kind === "timeout";
+      const slots: AgentSlots = { ...before, ...next.slots, gaveRoutine: before.gaveRoutine, lastRoutine: before.lastRoutine };
+      if (!failed) {
+        slots.gateReferral = result.kind as GateReferral;
+        slots.referralLevel = gateLevel(result.kind) === "URGENT" ? "URGENT" : "REFER_CLINIC";
+        if (result.kind === "pregnancy") slots.pregnantOrBreastfeeding = true;
+      }
+      return NextResponse.json({ reply: await say(safetyReadLine(result.kind, lang)), phase: failed ? "asking" : "referral", slots,
+        products: [], focus: null, suggestions: [], clearProducts: true, safetyLevel: gateLevel(result.kind), language: spoken, rtl: isRtl(spoken) });
+    };
 
     // Inspect the raw utterance before product buttons or any conversation
     // classifier can return. Stored slots cannot hide a new medical concern.
@@ -187,11 +223,15 @@ export async function POST(request: Request) {
     // ahead of both: the reply is the same referral either way, but it opens by
     // acknowledging what was actually said.
     const distress = classifyDistress(input.utterance);
+    if (before.gateReferral && rawSafety.level !== "URGENT" && distress !== "emergency") {
+      return await respond({ reply: await say(safetyReadLine(before.gateReferral, lang)), phase: "referral", slots: before,
+        products: [], focus: null, clearProducts: true, safetyLevel: gateLevel(before.gateReferral), language: spoken, rtl: isRtl(spoken) });
+    }
     // A new emergency can raise a retained referral, but no later shopping
     // request or product chip can clear it. A fresh routine sends empty slots.
     if (before.referralLevel && (before.referralLevel === "URGENT" ||
       (rawSafety.level !== "URGENT" && (!distress || distress === "urgent-care")))) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(before.referralLevel === "URGENT" ? distressCopy("emergency", lang) : escalationMessage(lang)),
         phase: "referral",
         slots: before,
@@ -202,7 +242,7 @@ export async function POST(request: Request) {
       });
     }
     if (distress && (rawSafety.level !== "URGENT" || distress !== "urgent-care")) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(distressCopy(distress, lang)),
         phase: "referral",
         slots: referredSlots(before, distress === "urgent-care" ? "REFER_CLINIC" : "URGENT"),
@@ -217,7 +257,7 @@ export async function POST(request: Request) {
       const line = rawSafety.level === "URGENT"
         ? distressCopy("emergency", lang)
         : referralLine(rawSafety.referralMessage) ?? copy.noProducts;
-      return NextResponse.json({
+      return await respond({
         reply: await say(line),
         phase: "referral",
         slots: referredSlots(before, rawSafety.level),
@@ -239,7 +279,7 @@ export async function POST(request: Request) {
     };
     if (isChild(before.ageYears) || isChild(observedAge)) {
       const retainedChild = isChild(before.ageYears) ? before : childSlots;
-      return NextResponse.json({
+      return await respond({
         reply: await say(childCopy(retainedChild.ageYears!, lang, Boolean(retainedChild.forSomeoneElse))),
         phase: "referral",
         slots: retainedChild,
@@ -263,7 +303,7 @@ export async function POST(request: Request) {
       mainConcern: [before.mainConcern, input.utterance].filter(Boolean).join(". "),
     });
     if (!turnSafety.recommendationAllowed) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(turnSafety.level === "URGENT" ? distressCopy("emergency", lang) : referralLine(turnSafety.referralMessage) ?? copy.noProducts),
         phase: "referral",
         slots: referredSlots(before, turnSafety.level),
@@ -293,7 +333,7 @@ export async function POST(request: Request) {
           input.ask === "about"
             ? aboutLine(focus, copy, lang)
             : copy.productActives(focus.name, readableList(focus.activeIngredientsJson, lang));
-        return NextResponse.json({
+        return await respond({
           reply: await say(line),
           speech: speakable(spoken, "", line),
           phase: "asking",
@@ -322,7 +362,7 @@ export async function POST(request: Request) {
     // that sent every tap of this chip into the tangent classifier to be told
     // that skin and hair are all we cover. The intent is what decides.
     if (input.ask === "suits") {
-      return NextResponse.json({
+      return await respond({
         reply: await say(copy.askConcern),
         speech: speakable(spoken, "", copy.askConcern),
         phase: "asking",
@@ -346,7 +386,7 @@ export async function POST(request: Request) {
       // product name.
       const focus = input.product ? await focusInMarket(input.market, input.product, input.tenantSlug) : null;
       const opening = focus ? copy.greetingAboutProduct(focus.name) : copy.greeting;
-      return NextResponse.json({
+      return await respond({
         reply: await say(opening),
         speech: speakable(spoken, "", opening),
         phase: "asking",
@@ -378,7 +418,7 @@ export async function POST(request: Request) {
       const pendingSorrow = nextQuestion(before, lang);
       const leadIn = sorrowCopy(sorrow, lang);
       const question = pendingSorrow?.question;
-      return NextResponse.json({
+      return await respond({
         reply: await say(question ? `${leadIn} ${question}` : leadIn),
         speech: speakable(spoken, leadIn, question),
         phase: "asking",
@@ -427,7 +467,7 @@ export async function POST(request: Request) {
       const focus = await focusInMarket(input.market, input.product!, input.tenantSlug);
       if (focus) {
         const line = aboutLine(focus, copy, lang);
-        return NextResponse.json({
+        return await respond({
           reply: await say(line),
           speech: speakable(spoken, "", line),
           phase: "asking",
@@ -452,7 +492,7 @@ export async function POST(request: Request) {
       // it got the off-topic brush-off, which reads as a machine failing a
       // human test. Confirm warmly, then ask.
       if (readsMicCheck(input.utterance)) {
-        return NextResponse.json({
+        return await respond({
           reply: await say(`${copy.aside.hearing} ${copy.askConcern}`),
           speech: speakable(spoken, copy.aside.hearing, copy.askConcern),
           phase: "asking",
@@ -465,7 +505,7 @@ export async function POST(request: Request) {
       const opening = classifyOpening(input.utterance);
       if (opening) {
         const leadIn = opening === "elsewhere" ? copy.aside.elsewhere : copy.aside.offtopic;
-        return NextResponse.json({
+        return await respond({
           reply: await say(`${leadIn} ${copy.askConcern}`),
           speech: speakable(spoken, leadIn, copy.askConcern),
           phase: "asking",
@@ -541,7 +581,7 @@ export async function POST(request: Request) {
       const item = matchRoutineItem(input.utterance, current) ?? (current.length === 1 ? current[0] : null);
       const line = item ? `${item.name}: ${routineUsage(item.step, lang)}${before.pregnantOrBreastfeeding ? ` ${pregnancyRoutineNote[lang]}` : ""}`
         : lang === "ar" ? "أي منتج تقصد؟ يُرجى ذكر اسمه أو خطوته في الروتين." : "Which product do you mean? Please name it or its step in the routine.";
-      return NextResponse.json({ reply: await say(line), phase: "asking", slots: before, products: [], language: spoken, rtl: isRtl(spoken) });
+      return await respond({ reply: await say(line), phase: "asking", slots: before, products: [], language: spoken, rtl: isRtl(spoken) });
     }
     const productQuery =
       !done && !wantsMore && !newConcern && !adjusting && !awaitingAllergens && !awaitingArea
@@ -572,7 +612,7 @@ export async function POST(request: Request) {
     // "No, that's everything" closes the visit warmly instead of bouncing off
     // the tangent classifier; a bare "yes" opens the floor for the next thing.
     if (done) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(copy.wrapUp),
         speech: speakable(spoken, "", copy.wrapUp),
         phase: "farewell",
@@ -583,7 +623,7 @@ export async function POST(request: Request) {
       });
     }
     if (wantsMore) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(copy.whatElse),
         speech: speakable(spoken, "", copy.whatElse),
         phase: "asking",
@@ -610,7 +650,7 @@ export async function POST(request: Request) {
       }
       const line = question ? `${leadIn} ${question}` : leadIn;
 
-      return NextResponse.json({
+      return await respond({
         reply: await say(line),
         speech: speakable(spoken, leadIn, question),
         phase: "asking",
@@ -686,7 +726,7 @@ export async function POST(request: Request) {
             const pendingEarly = nextQuestion(before, lang);
             const question = pendingEarly?.question ?? copy.askConcern;
             if (soldOutEarly.has(match.id)) {
-              return NextResponse.json({
+              return await respond({
                 reply: await say(`${copy.productSoldOut(match.name)} ${question}`),
                 speech: speakable(spoken, copy.productSoldOut(match.name), question),
                 phase: "asking",
@@ -697,7 +737,7 @@ export async function POST(request: Request) {
               });
             }
             if (!passesHardFilters(match, profileF, tenantF.id, safetyF)) {
-              return NextResponse.json({
+              return await respond({
                 reply: await say(`${copy.productBlocked(match.name)} ${question}`),
                 speech: speakable(spoken, copy.productBlocked(match.name), question),
                 phase: "asking",
@@ -708,7 +748,7 @@ export async function POST(request: Request) {
               });
             }
             const pinnedEarly = [...(before.pinnedIds ?? []).filter((id) => id !== match.id), match.id];
-            return NextResponse.json({
+            return await respond({
               reply: await say(`${copy.productHere(match.name)} ${question}`),
               speech: speakable(spoken, copy.productHere(match.name), question),
               phase: "asking",
@@ -723,7 +763,7 @@ export async function POST(request: Request) {
             const already = current.find((item) => item.id === match.id);
             if (already) {
               // It's on their screen. Defend it rather than re-adding it.
-              return NextResponse.json({
+              return await respond({
                 reply: await say(copy.whyThis(already.name, already.reason, already.expectedResults)),
                 phase: "result",
                 slots: before,
@@ -734,7 +774,7 @@ export async function POST(request: Request) {
             }
             const soldOut = await soldOutProductIds([{ id: match.id, url: match.url }], STOCK_BUDGET_MS);
             if (soldOut.has(match.id)) {
-              return NextResponse.json({
+              return await respond({
                 reply: await say(copy.productSoldOut(match.name)),
                 phase: "result",
                 slots: before,
@@ -744,7 +784,7 @@ export async function POST(request: Request) {
               });
             }
             if (!passesHardFilters(match, profileF, tenantF.id, safetyF)) {
-              return NextResponse.json({
+              return await respond({
                 reply: await say(copy.productBlocked(match.name)),
                 phase: "result",
                 slots: before,
@@ -758,7 +798,7 @@ export async function POST(request: Request) {
               (item) => item.step === routineStep(match) && item.id !== match.id,
             );
             const rebuilt = await inStockOnly(build(disliked, pinned));
-            return NextResponse.json({
+            return await respond({
               reply: await say(
                 replaced
                   ? copy.productSwappedIn(match.name, replaced.name)
@@ -775,7 +815,7 @@ export async function POST(request: Request) {
             // Before a routine exists the interview still has somewhere to go:
             // answer honestly, then carry on with the open question.
             const pendingMiss = before.gaveRoutine ? null : nextQuestion(before, lang);
-            return NextResponse.json({
+            return await respond({
               reply: await say(
                 pendingMiss ? `${copy.productNotStocked} ${pendingMiss.question}` : copy.productNotStocked,
               ),
@@ -824,7 +864,7 @@ export async function POST(request: Request) {
                   (item) => item.step === routineStep(named) && item.id !== named.id,
                 );
                 const rebuiltNow = await inStockOnly(build(disliked, pinnedNow));
-                return NextResponse.json({
+                return await respond({
                   reply: await say(
                     replacedNow
                       ? copy.productSwappedIn(named.name, replacedNow.name)
@@ -849,7 +889,7 @@ export async function POST(request: Request) {
           const unchanged =
             before.lastRoutine?.length === ids.length && before.lastRoutine.every((id, index) => id === ids[index]);
           const line = unchanged ? copy.checkedClean : copy.youAreRight;
-          return NextResponse.json({
+          return await respond({
             reply: await say(line),
             speech: speakable(spoken, "", line),
             phase: "result",
@@ -869,7 +909,7 @@ export async function POST(request: Request) {
         // knows each product's origin; from here every rebuild honours it.
         if (originPref && !followup) {
           const rebuilt = await inStockOnly(build(disliked, before.pinnedIds, before.dislikedBrands, originPref));
-          return NextResponse.json({
+          return await respond({
             reply: await say(rebuilt.length ? copy.originOnly(originPref) : copy.noProducts),
             speech: rebuilt.length ? speakable(spoken, "", copy.originOnly(originPref)) : undefined,
             phase: "result",
@@ -898,7 +938,7 @@ export async function POST(request: Request) {
               const rebuilt = await inStockOnly(
                 build(disliked, before.pinnedIds, brands, originPref ?? before.preferredOrigin),
               );
-              return NextResponse.json({
+              return await respond({
                 reply: await say(copy.brandDropped),
                 speech: speakable(spoken, "", copy.brandDropped),
                 phase: "result",
@@ -921,7 +961,7 @@ export async function POST(request: Request) {
             const reply = target
               ? copy.whyThis(target.name, target.reason, target.expectedResults)
               : copy.whyAll(current.slice(0, 3).map((item) => `${item.slot}: ${item.reason}`).join(" "));
-            return NextResponse.json({
+            return await respond({
               reply: await say(reply),
               phase: "result",
               slots: before,
@@ -933,7 +973,7 @@ export async function POST(request: Request) {
 
           if (!target) {
             const whichLine = copy.whichSwap(current.map((item) => item.slot));
-            return NextResponse.json({
+            return await respond({
               reply: await say(whichLine),
               speech: speakable(spoken, "", whichLine),
               phase: "result",
@@ -959,7 +999,7 @@ export async function POST(request: Request) {
             const hadAlternative = rebuiltAll.some(
               (item) => item.step === target.step && item.id !== target.id,
             );
-            return NextResponse.json({
+            return await respond({
               reply: await say(hadAlternative ? copy.swapSoldOut : copy.swapNone),
               phase: "result",
               slots: before,
@@ -968,7 +1008,7 @@ export async function POST(request: Request) {
               rtl: isRtl(spoken),
             });
           }
-          return NextResponse.json({
+          return await respond({
             reply: await say(copy.swapped(target.name, replacement.name)),
             phase: "result",
             slots: {
@@ -1051,7 +1091,7 @@ export async function POST(request: Request) {
       // Escalation only ever tightens: the model can raise a concern the
       // patterns missed, never wave one through.
       if (reading.needsClinician) {
-        return NextResponse.json({
+        return await respond({
           reply: await say(escalationMessage(lang)),
           phase: "referral",
           slots: referredSlots(before, "REFER_CLINIC"),
@@ -1069,7 +1109,7 @@ export async function POST(request: Request) {
       } else if (!reading.makesSense || !reading.onTopic) {
         const leadIn = reading.onTopic ? copy.didNotFollow : copy.aside.offtopic;
         const question = nextQuestion(slots, lang);
-        return NextResponse.json({
+        return await respond({
           reply: await say(question ? `${leadIn} ${question.question}` : leadIn),
           speech: speakable(spoken, leadIn, question?.question),
           phase: "asking",
@@ -1088,7 +1128,7 @@ export async function POST(request: Request) {
     // triage has always had an under-18 rule, and nothing ever gave it an age,
     // so it could not fire. This is that rule, reachable.
     if (isChild(slots.ageYears)) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(childCopy(slots.ageYears!, lang, Boolean(slots.forSomeoneElse))),
         phase: "referral",
         slots,
@@ -1103,7 +1143,7 @@ export async function POST(request: Request) {
     // answered badly everywhere, so the reply says so plainly, without
     // embarrassment, and sends them to someone who can actually look.
     if (slots.bodyArea === "intimate") {
-      return NextResponse.json({
+      return await respond({
         reply: await say(copy.intimateArea),
         phase: "referral",
         slots: referredSlots(slots, "REFER_CLINIC"),
@@ -1161,7 +1201,7 @@ export async function POST(request: Request) {
       const prefix = leadIn ? `${leadIn} ` : "";
       // Never repeat the transcript back: speech-to-text mistakes ("I'm a man"
       // -> "I am a mad") turn a friendly echo into an insult.
-      return NextResponse.json({
+      return await respond({
         reply: await say(`${prefix}${pending.question}`),
         speech: speakable(spoken, prefix, pending.question),
         phase: "asking",
@@ -1180,7 +1220,7 @@ export async function POST(request: Request) {
     const safety = runSafetyTriage(profile);
 
     if (!safety.recommendationAllowed) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(referralLine(safety.referralMessage) ?? copy.noProducts),
         phase: "referral",
         slots: referredSlots(slots, safety.level),
@@ -1247,7 +1287,7 @@ export async function POST(request: Request) {
         before.lastRoutine?.length === hairIds.length &&
         before.lastRoutine.every((id, index) => id === hairIds[index]);
       const hairLine = `${switchLead}${heard}${copy.hairResult(hairMatches.length)}`;
-      return NextResponse.json({
+      return await respond({
         reply: await say(
           !hairMatches.length
             ? copy.noHairProducts
@@ -1289,7 +1329,7 @@ export async function POST(request: Request) {
         before.lastRoutine?.length === bodyIds.length &&
         before.lastRoutine.every((id, index) => id === bodyIds[index]);
       const bodyLine = `${switchLead}${heard}${copy.bodyResult(bodyMatches.length, area)}`;
-      return NextResponse.json({
+      return await respond({
         reply: await say(
           !bodyMatches.length
             ? copy.noBodyProducts(area)
@@ -1340,7 +1380,7 @@ export async function POST(request: Request) {
     ]);
 
     if (!recommendation.items.length) {
-      return NextResponse.json({
+      return await respond({
         reply: await say(copy.noProducts),
         phase: "result",
         slots,
@@ -1453,7 +1493,7 @@ export async function POST(request: Request) {
     // A fresh routine ends with the door held open. The same-again and
     // adjusted lines already close with their own invitations.
     const freshRoutine = !sameAsBefore && !adjusted;
-    return NextResponse.json({
+    return await respond({
       reply: await say(freshRoutine ? `${spokenReply} ${copy.anythingElse}` : spokenReply),
       speech: freshRoutine ? resultParts : undefined,
       phase: "result",
@@ -1467,6 +1507,8 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof RequestValidationError) return jsonError(error.message);
     throw error;
+  } finally {
+    activeRead?.cancel();
   }
 }
 

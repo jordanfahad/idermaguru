@@ -584,6 +584,7 @@
       this.sendTyping(true);
       this.state.sending = true;
 
+      this.body.querySelectorAll(".cards").forEach((card) => card.remove());
       this.api("/api/chat/message", {
         tenantSlug: this.cfg.tenant,
         sessionId: this.state.sessionId,
@@ -615,7 +616,8 @@
       }
       this.sendTyping(true);
       this.state.sending = true;
-      this.api("/api/recommendations", { tenantSlug: this.cfg.tenant, sessionId: this.state.sessionId, concern: c })
+      this.body.querySelectorAll(".cards").forEach((card) => card.remove());
+      this.api("/api/recommendations", { tenantSlug: this.cfg.tenant, sessionId: this.state.sessionId, concern: c, messages: this.state.history })
         .then((data) => {
           this.sendTyping(false);
           this.state.sending = false;
