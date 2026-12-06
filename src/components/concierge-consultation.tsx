@@ -68,9 +68,6 @@ export function ConciergeConsultation({
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    const url = new URL(window.location.href);
-    url.searchParams.set("lang", lang);
-    window.history.replaceState(window.history.state, "", url);
   }, [lang]);
   useEffect(() => () => {
     document.documentElement.lang = "en";
@@ -133,7 +130,13 @@ export function ConciergeConsultation({
           </Link>
         )}
         <div className="cc-bar-right">
-          <button type="button" className="cc-lang" onClick={() => setLang(isAr ? "en" : "ar")}>
+          <button type="button" className="cc-lang" onClick={() => {
+            const next = isAr ? "en" : "ar";
+            setLang(next);
+            const url = new URL(window.location.href);
+            url.searchParams.set("lang", next);
+            window.history.replaceState(window.history.state, "", url);
+          }}>
             {isAr ? "EN" : "عربي"}
           </button>
           {/* Selling our product to a merchant's own customers, on the shop
@@ -171,7 +174,7 @@ export function ConciergeConsultation({
         </p>
 
         {aiConsent ? (
-          <VoiceAgent initialLang={lang} onLanguageChange={setLang} market={market} initialQuestion={initialQuestion} />
+          <VoiceAgent initialLang={lang} market={market} initialQuestion={initialQuestion} />
         ) : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
@@ -213,7 +216,7 @@ export function ConciergeConsultation({
 
       {aiConsent && !inApp && market === "AE" && showForm ? (
         <div className="cc-form-host">
-          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} snapshotsEnabled={snapshotsEnabled} initialLang={lang} onLanguageChange={setLang} />
+          <LiveConsultationSearch curatedProducts={curatedProducts} vendorShares={vendorShares} snapshotsEnabled={snapshotsEnabled} initialLang={lang} />
         </div>
       ) : null}
     </div>

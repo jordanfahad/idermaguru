@@ -62,6 +62,20 @@ export function detectLanguage(text: string): LanguageCode {
   return latin ? latin.code : "en";
 }
 
+/** A brand, quantity or brief answer is not a request to change language. */
+export function conversationLanguage(text: string, previous?: LanguageCode): LanguageCode {
+  if (!previous) return detectLanguage(text);
+  const words = text.match(/\p{L}[\p{L}'’]*/gu) ?? [];
+  if (words.length < 3) return previous;
+  const detected = detectLanguage(text);
+  if (detected === previous) return previous;
+  // Require sentence evidence as well as script. Long product names alone
+  // should not change an established conversation's language.
+  if (detected === "en" && !/\b(i|i'm|i've|my|me|we|our|you|your|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help)\b/i.test(text)) return previous;
+  if (detected === "ar" && !/(?:^|\s)(?:أنا|انا|عندي|بشرتي|هل|كيف|ما|ماذا|أريد|اريد|أحتاج|احتاج|أستخدم|استخدم|ابي|أبي|ابغى|أبغى|أعاني|اعاني|ينفع|ممكن|وش|ليش|لدي|بدي|محتاج|أقدر|اقدر)(?:\s|$)/u.test(text)) return previous;
+  return detected;
+}
+
 const translations = new Map<string, string>();
 
 /**

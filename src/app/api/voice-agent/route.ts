@@ -52,7 +52,7 @@ import {
   type AgentSlots,
 } from "@/services/voice-agent";
 import { derivedConcerns, productFamily, productKind, routineStep, type RoutineStep } from "@/services/product-taxonomy";
-import { detectLanguage, isRtl, localise, type LanguageCode } from "@/services/language";
+import { conversationLanguage, isRtl, localise, type LanguageCode } from "@/services/language";
 import { jsonError, parseJson, RequestValidationError } from "../_shared";
 
 export const runtime = "nodejs";
@@ -158,7 +158,7 @@ export async function POST(request: Request) {
     const input = pinned ? { ...parsed, tenantSlug: pinned } : parsed;
     // Detect from what was actually said; the shopper may switch mid-session.
     const spoken: LanguageCode = input.utterance.trim()
-      ? detectLanguage(input.utterance)
+      ? conversationLanguage(input.utterance, input.language)
       : (input.language ?? "en");
     // English and Arabic have authored copy; everything else is translated from
     // the English line, so the dialogue and its safety rules stay single-source.
