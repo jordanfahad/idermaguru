@@ -5,6 +5,7 @@ import { normaliseAdvisorText } from "@/services/advisor-wording";
 import { Camera, Clock, ExternalLink, Heart, Loader2, Mic, RotateCcw, Send, ShoppingCart, Sparkles, Square, X } from "lucide-react";
 import { createOrbAudio, type OrbAudio } from "./voice-orb-audio";
 import { speechLocale } from "@/services/language";
+import { stripQuestionFromUrl } from "@/lib/question-url";
 import { acknowledgements, describePhoto, fixedLines, scriptedLines, speechChunks } from "@/services/voice-agent";
 import "./voice-agent.css";
 import { blockedInMarket, fetchMarketPrices, formatMarketPrice, isAbroad, localProductUrl, type CicabelleMarket, type MarketPrice } from "@/lib/cicabelle-market";
@@ -440,6 +441,7 @@ export function VoiceAgent({
   market?: CicabelleMarket;
 }) {
   const [lang, setLang] = useState<Lang>(initialLang);
+  useEffect(() => { if (initialQuestion) stripQuestionFromUrl(); }, [initialQuestion]);
   useEffect(() => {
     onLanguageChange?.(lang);
   }, [lang, onLanguageChange]);

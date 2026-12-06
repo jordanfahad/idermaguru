@@ -3,6 +3,7 @@ import { seedTenant } from "@/data/seed-catalog";
 import { trackEvent } from "@/services/analytics";
 import { getProductByIdForTenant, getTenantBySlug } from "@/services/catalog";
 import { getPrisma } from "@/server/db";
+import { withoutQuestion } from "@/lib/question-url";
 
 export async function GET(
   request: Request,
@@ -46,7 +47,7 @@ export async function GET(
     productId,
     recommendationId,
     recommendationItemId,
-    metadata: { referrer: request.headers.get("referer") },
+    metadata: { referrer: withoutQuestion(request.headers.get("referer")) },
   });
 
   const destination = new URL(productUrl);

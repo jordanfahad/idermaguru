@@ -1,3 +1,5 @@
+import { stripQuestionFromUrl } from "./question-url";
+
 export type ConsultationVisit = { id: string; question?: string; sent: boolean };
 type ReturnVisit = { href: string; visit: ConsultationVisit };
 const PREFIX = "dg_consultation_visit_v1:";
@@ -34,6 +36,7 @@ export function readConsultationVisit(question?: string): ConsultationVisit {
   try { window.sessionStorage.removeItem(PENDING_KEY); } catch { /* optional storage */ }
   visit = visit ? currentVersion(visit) : { id: crypto.randomUUID(), question, sent: false };
   saveConsultationVisit(visit);
+  stripQuestionFromUrl();
   return visit;
 }
 

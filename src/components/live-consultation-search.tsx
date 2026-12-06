@@ -3,6 +3,7 @@
 import { ExternalLink, Heart, Loader2, Mic, Search, Send, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { withoutQuestion } from "@/lib/question-url";
 import type { RoutineRecommendation } from "@/domain/skincare";
 import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/live-consultations";
 import { expandSearchText } from "@/data/search-keywords";
@@ -321,8 +322,8 @@ export function LiveConsultationSearch({
           tenantSlug: "ai-derma-guru",
           anonymousUserId: anonymousSessionId,
           locale: activeLanguage === "ar" ? "ar-AE" : navigator.language,
-          sourceUrl: window.location.href,
-          referrer: document.referrer,
+          sourceUrl: withoutQuestion(window.location.href),
+          referrer: withoutQuestion(document.referrer),
         }),
       });
       const sessionPayload = await sessionResponse.json();

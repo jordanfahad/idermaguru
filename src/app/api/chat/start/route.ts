@@ -6,6 +6,7 @@ import { getTenantBySlug } from "@/services/catalog";
 import { trackEvent } from "@/services/analytics";
 import { createSessionToken } from "@/lib/session-token";
 import { withTenant } from "@/lib/tenant-context";
+import { withoutQuestion } from "@/lib/question-url";
 import { jsonError, parseJson, RequestValidationError } from "../../_shared";
 
 const StartSchema = z.object({
@@ -35,11 +36,11 @@ export async function POST(request: Request) {
             anonymousUserId,
             locale: input.locale,
             country: input.country,
-            sourceUrl: input.sourceUrl,
+            sourceUrl: withoutQuestion(input.sourceUrl),
             utmSource: input.utmSource,
             utmMedium: input.utmMedium,
             utmCampaign: input.utmCampaign,
-            referrer: input.referrer,
+            referrer: withoutQuestion(input.referrer),
           },
         }),
       )) ?? { id: crypto.randomUUID(), anonymousUserId };

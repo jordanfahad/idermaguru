@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const base = process.env.DG_QA_BASE || "http://127.0.0.1:3316";
+const base = process.env.DG_QA_BASE || "http://localhost:3317";
 const work = resolve(".agent-bus/work/dg-qa-fixes-20261206");
 const guard = () => { if (existsSync(".agent-bus/state/STOP")) throw new Error("HALT_FLAG_PRESENT"); };
 guard(); mkdirSync(`${work}/browser-tmp`, { recursive: true });
@@ -95,6 +95,7 @@ try {
       const question = lang === "ar" ? "هل هذا الغسول مناسب لبشرتي؟" : "Can I use this cleanser every day?";
       try {
         await s.page.goto(entry(country, lang, question));
+        await s.page.waitForFunction(() => !new URL(location.href).searchParams.has("q"));
         await s.page.locator(".cc-consent-more").click();
         await s.page.waitForURL("**/privacy-policy?**");
         await documentLanguage(s.page, lang);
@@ -104,6 +105,7 @@ try {
         await s.page.locator(".cc-consent-yes").waitFor();
         await documentLanguage(s.page, lang);
         const url = new URL(s.page.url());
+        assert.equal(url.searchParams.has("q"), false);
         for (const [key, value] of Object.entries({ src: "cicabelle-app", country, lang })) assert.equal(url.searchParams.get(key), value);
         await Promise.all([s.page.waitForResponse(r => new URL(r.url()).pathname === "/api/voice-agent"), agree(s.page)]);
         assert.equal(s.posts.filter(p => p.utterance === question).length, 1);
@@ -129,7 +131,7 @@ try {
         assert.equal(await s.page.locator("h1").innerText(), "Page not found");
         assert(await s.page.locator('link[rel="stylesheet"]').count() > 0);
         assert.match(await s.page.locator("html").getAttribute("class"), /variable/);
-        assert.match(await s.page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+        assert.match(await s.page.locator('meta[name="robots"]').first().getAttribute("content"), /noindex/);
         return { status: 404, styled: true, document: "en/ltr", indexable: false };
       } finally { await s.context.close(); }
     });

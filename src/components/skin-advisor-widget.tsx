@@ -2,6 +2,7 @@
 
 import { Activity, AlertTriangle, Check, ExternalLink, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { withoutQuestion } from "@/lib/question-url";
 import { CUSTOMER_DISCLAIMER, type ProductCatalogItem, type RoutineRecommendation } from "@/domain/skincare";
 
 type WidgetProps = {
@@ -55,8 +56,8 @@ export function SkinAdvisorWidget({ tenantSlug = "ai-derma-guru", mode = "embedd
       body: JSON.stringify({
         tenantSlug,
         locale: navigator.language,
-        sourceUrl: window.location.href,
-        referrer: document.referrer,
+        sourceUrl: withoutQuestion(window.location.href),
+        referrer: withoutQuestion(document.referrer),
       }),
     });
     const payload = await response.json();
