@@ -13,9 +13,6 @@ import type { LLMProvider } from "@/services/llm/provider";
 export type LanguageCode = string;
 
 const SCRIPTS: { code: LanguageCode; name: string; match: RegExp }[] = [
-  { code: "ur", name: "Urdu", match: /ہے|ہیں|کیا|میر[ےی]|مجھے|چہر[ےہ]|چاہیے|کے لیے|نکل|[ٹڈڑںھہۓے]/ },
-  { code: "fa", name: "Persian", match: /(?<!\p{L})(?:پوست(?:م)?|خیلی|است|برای|جوش|صورت|صورتم|کرمی|خونریزی|دارم|دارد|دارند|می[‌ ]?(?:کند|کنم|کنند))(?!\p{L})|[گژ]/u },
-  { code: "ar", name: "Arabic", match: /[؀-ۿ]/ },
   { code: "hi", name: "Hindi", match: /[ऀ-ॿ]/ },
   { code: "bn", name: "Bengali", match: /[ঀ-৿]/ },
   { code: "ml", name: "Malayalam", match: /[\u0d00-\u0d7f]/ },
@@ -28,18 +25,20 @@ const SCRIPTS: { code: LanguageCode; name: string; match: RegExp }[] = [
   { code: "zh", name: "Chinese", match: /[一-鿿]/ },
 ];
 
-/** Distinctive vocabulary avoids English collisions such as per, com and con. */
-const LATIN_HINTS: { code: LanguageCode; name: string; match: RegExp }[] = [
-  { code: "fr", name: "French", match: /(?<!\p{L})(?:je|j'ai|peau|bonjour|crème|sèche|quelle)(?!\p{L})/giu },
-  { code: "es", name: "Spanish", match: /(?<!\p{L})(?:tengo|piel|quiero|manchas|necesito)(?!\p{L})/giu },
-  { code: "pt", name: "Portuguese", match: /(?<!\p{L})(?:tenho|minha|pele|olá|melhor|oleosa)(?!\p{L})/giu },
-  { code: "de", name: "German", match: /(?<!\p{L})(?:ich|meine|haut|hallo|habe|trockene)(?!\p{L})/giu },
-  { code: "it", name: "Italian", match: /(?<!\p{L})(?:pelle|ciao|grassa|brufoli|secca)(?!\p{L})/giu },
-  { code: "id", name: "Indonesian", match: /(?<!\p{L})(?:saya|kulit|untuk|dengan|berminyak)(?!\p{L})/giu },
-  { code: "ms", name: "Malay", match: /(?<!\p{L})(?:muka|aku|berjerawat)(?!\p{L})/giu },
-  { code: "tl", name: "Tagalog", match: /(?<!\p{L})(?:ako|balat|kumusta|para sa|meron|maganda|ano)(?!\p{L})/giu },
-  { code: "tr", name: "Turkish", match: /(?<!\p{L})(?:benim|cildim|merhaba|için)(?!\p{L})/giu },
-];
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English", ar: "Arabic", fa: "Persian", ur: "Urdu", fr: "French",
+  es: "Spanish", pt: "Portuguese", de: "German", it: "Italian", id: "Indonesian",
+  ms: "Malay", tl: "Tagalog", tr: "Turkish",
+};
+const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
+const PERSIAN_STRUCTURE = /(?<!\p{L})(?:پوست(?:م)?|خیلی|شده|است|که|نیست|نیستم|هستم|برای|روی|دارم|ندارم|دارد|می[‌ ]?(?:کنم|کند|شود|خواهم))(?!\p{L})/gu;
+const PERSIAN_ANSWER = /^(?:نه|بله|چرب|خشک|هیچی|ندارم|نه[،, ]+باردار نیستم)[.!؟?]*$/u;
+const URDU_EVIDENCE = /(?:مجھے|میر[ےی]|چاہیے|ہے|ہیں|نہیں|کیسے)/u;
+const SHORT_ANSWER = /^(?:yes|no|nope|none|neither|nothing|oily|dry|combination|normal|sensitive|thanks|thank you|ok|okay|hello|hi|la|la2|mafi|la shukran|no allergies|not pregnant|try again|on my (?:face|hands|arms|neck))[,!.? ]*$/i;
+const ENGLISH_MARKERS = /\b(i'm|i've|i|my|me|we|our|you|your|it|this|that|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help|feels|looks|makes|causes|hurts|irritates|apply|many|email|said|bought|ordered|the|for|with|make|replace|swap|no|not|yes)\b/gi;
+function confidentlyEnglish(text: string): boolean {
+  return new Set(text.toLowerCase().match(ENGLISH_MARKERS) ?? []).size >= 2;
+}
 
 export const RTL_LANGUAGES = new Set(["ar", "ur", "he", "fa"]);
 
@@ -48,19 +47,19 @@ export function isRtl(code: LanguageCode): boolean {
 }
 
 export function languageName(code: LanguageCode): string {
-  const known = [...SCRIPTS, ...LATIN_HINTS].find((entry) => entry.code === code);
-  if (known) return known.name;
-  return code === "en" ? "English" : code;
+  return LANGUAGE_NAMES[code] ?? SCRIPTS.find(entry => entry.code === code)?.name ?? code;
 }
 
 /** Best-effort detection with no model call. Returns "en" when unsure. */
 export function detectLanguage(text: string): LanguageCode {
   const clean = languageText(text);
   if (!clean) return "en";
-  const script = SCRIPTS.find((entry) => entry.match.test(clean));
-  if (script) return script.code;
-  const latin = latinEvidence(clean);
-  return latin?.code ?? "en";
+  if (ARABIC_SCRIPT.test(clean)) {
+    if (new Set(clean.match(PERSIAN_STRUCTURE) ?? []).size >= 2) return "fa";
+    if (URDU_EVIDENCE.test(clean)) return "ur";
+    return "ar";
+  }
+  return SCRIPTS.find(entry => entry.match.test(clean))?.code ?? "en";
 }
 
 function languageText(text: string): string {
@@ -70,31 +69,37 @@ function languageText(text: string): string {
     .replace(/[‘’ʼ]/g, "'").trim();
 }
 
-function latinEvidence(text: string) {
-  return LATIN_HINTS.map(entry => ({ code: entry.code, score: new Set(text.toLowerCase().match(entry.match) ?? []).size }))
-    .filter(entry => entry.score > 0).sort((a, b) => b.score - a.score)[0];
+/** Clear script/sentence evidence can switch a session; names and slot answers cannot. */
+export function conversationLanguage(text: string, previous?: LanguageCode): LanguageCode {
+  const clean = languageText(text);
+  if (!clean) return previous ?? "en";
+  if (previous === "fa" && (PERSIAN_ANSWER.test(clean) || /پوست|صورتم|باردار|خونریزی|کرده|کشیدن/.test(clean))) return "fa";
+  if (previous === "ur" && /چکنی|جی|میرا|نہیں|میرے|مجھے/.test(clean)) return "ur";
+  const detected = detectLanguage(clean);
+  if (detected !== "en") return detected;
+  if (confidentlyEnglish(clean)) return "en";
+  return previous ?? "en";
 }
 
-/** A brand, quantity or brief answer is not a request to change language. */
-export function conversationLanguage(text: string, previous?: LanguageCode): LanguageCode {
-  if (!previous) return detectLanguage(text);
+/** A brand, number or brief Latin answer does not select a new conversation language. */
+export function keepsSessionLanguage(text: string): boolean {
   const clean = languageText(text);
-  const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}']*/gu) ?? [];
-  if (words.length < 3) return previous;
-  const detected = detectLanguage(clean);
-  if (detected === previous) return previous;
-  // Require sentence evidence as well as script. Long product names alone
-  // should not change an established conversation's language.
-  if (detected === "en") {
-    const markers = clean.toLowerCase().match(/\b(i'm|i've|i|my|me|we|our|you|your|it|this|that|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help|feels|looks|makes|causes|hurts|irritates|apply|many|email|said|bought|ordered)\b/g) ?? [];
-    // One marker can be part of a brand: My Clarins, I'm From, IS Clinical.
-    if (new Set(markers).size < 2) return previous;
-  }
-  // Script is stronger evidence than a short marker list. Latin languages
-  // need multiple distinctive hints before replacing an established EN/AR turn.
-  if ((previous === "en" || previous === "ar") && detected !== "en" &&
-    LATIN_HINTS.some(entry => entry.code === detected) && (latinEvidence(clean)?.score ?? 0) < 2) return previous;
-  return detected;
+  if (!/^[\p{Script=Latin}\p{M}\p{N}\s'’",.!?%()+-]*$/u.test(clean)) return false;
+  const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
+  return SHORT_ANSWER.test(clean) || words.length <= 1 || (words.length <= 8 && words.every(word => /^[A-Z0-9]/.test(word) || /^(?:de|du|la|le|the|of|and)$/i.test(word)));
+}
+
+/** Uncertain Latin prose goes to the translator, which supplies the language too. */
+export function needsLanguageRead(text: string, language: LanguageCode): boolean {
+  const clean = languageText(text);
+  if (!clean || /^[\d\s.,%+-]+$/.test(clean)) return false;
+  if (SHORT_ANSWER.test(clean)) return false;
+  if (language !== "en" && language !== "ar") return true;
+  if (ARABIC_SCRIPT.test(clean) || confidentlyEnglish(clean) || SHORT_ANSWER.test(clean) || /^(?:dry|oily|sensitive|normal|combination) skin[.! ]*$/i.test(clean)) return false;
+  // Product names and single ingredient/slot answers keep the session language.
+  const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
+  if (words.length <= 1 || (words.length <= 8 && words.every(word => /^[A-Z0-9]/.test(word)))) return false;
+  return true;
 }
 
 const translations = new Map<string, string>();
@@ -126,7 +131,7 @@ export async function localise(
           content:
             `Translate the user's message into ${languageName(code)}. It is spoken aloud by a skincare ` +
             `shopping assistant. Keep it natural, warm and the same length. Preserve any product names ` +
-            `and numbers exactly. Reply with the translation only - no quotes, no notes.`,
+            `and numbers exactly. Use a consistent female advisor voice where grammar requires it; address the shopper neutrally without assuming gender. Reply with the translation only - no quotes, no notes.`,
         },
         { role: "user", content: text },
       ],

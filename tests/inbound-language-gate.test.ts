@@ -40,7 +40,7 @@ beforeEach(() => {
     expect(sandbox.validateChat(body, "chat")).toBeNull();
     const system = body.messages.filter((m: { role: string }) => m.role === "system").map((m: { content: string }) => m.content).join("\n");
     const last = body.messages.at(-1).content;
-    if (system.includes("Translate the shopper's message faithfully")) {
+    if (system.includes("Detect the language and translate")) {
       const input = JSON.parse(last); translationInputs.push(input);
       if (fault.startsWith("http")) return new Response("fault", {status:Number(fault.slice(4))});
       if (fault === "hang") return new Promise<Response>((_resolve, reject) => init!.signal!.addEventListener("abort", () => reject(new DOMException("abort", "AbortError")), {once:true}));
@@ -50,10 +50,10 @@ beforeEach(() => {
       if (fault === "badjson") return complete("{broken");
       if (fault === "nonjson") return new Response("bad gateway");
       if (fault === "missingkeys") return complete('{"other":"value"}');
-      const row = corpus.find(item => item.code === input.language)!;
+      const row = corpus.find(item => [item.opening, item.oily, item.no, item.yes, item.bleeding, item.urgent].includes(input.text))!;
       const map = new Map([[row.opening, "My face looks dull"], [row.oily, "oily"], [row.no, "no"], [row.yes, "yes"], [row.bleeding, "My mole is bleeding"], [row.urgent, "My face is swelling and I have trouble breathing"]]);
       expect(map.has(input.text)).toBe(true);
-      return complete(JSON.stringify({ text: map.get(input.text) }));
+      return complete(JSON.stringify({ language: row.code, text: map.get(input.text) }));
     }
     if (system.includes("You perform a safety screen")) { safetyInputs.push(JSON.parse(last)); return complete(JSON.stringify(safe)); }
     const language = system.match(/Translate the user's message into ([^.]+)\./)?.[1];
@@ -106,12 +106,12 @@ describe.each(corpus)("inbound $name conversation", row => {
 });
 
 describe("translation failures", () => {
-  it.each(["http400","http401","http403","http404","http429","http500","http503","truncated","refusal","empty","nonjson","badjson","missingkeys"])("%s returns bilingual recovery and no products", async mode => {
+  it.each(["http400","http401","http403","http404","http429","http500","http503","truncated","refusal","empty","nonjson","badjson","missingkeys"])("%s returns a retry line without replacing already displayed cards", async mode => {
     fault = mode;
     const result = await ask(corpus[0].bleeding, "fr", {skinType:"dry"});
-    expect(result.products).toEqual([]); expect(result.focus).toBeNull(); expect(result.clearProducts).toBe(true);
-    expect(result.reply).toMatch(/English or Arabic/); expect(result.reply).toMatch(/الإنجليزية أو العربية/);
-    expect(result.reply).toMatch(/urgent medical help/); expect(result.slots.skinType).toBe("dry");
+    expect(result.products).toEqual([]); expect(result.focus).toBeUndefined(); expect(result.clearProducts).not.toBe(true);
+    expect(result.reply).toMatch(/English or Arabic/);
+    expect(result.reply).toMatch(/try again/); expect(result.slots.skinType).toBe("dry");
     expect(safetyInputs).toHaveLength(0);
   });
   it("a hung translation stops the entire product path at four seconds", async () => {

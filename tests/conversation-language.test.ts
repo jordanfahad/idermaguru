@@ -26,8 +26,8 @@ describe("conversation language continuity", () => {
     expect(await replyLanguage("هل هذا الغسول مناسب لبشرتي؟", "en")).toBe("ar");
   });
   it.each(["نعم", "بشرة جافة"])(
-    "keeps English after a short answer or product name: %s", async (text) => {
-      expect(await replyLanguage(text, "en")).toBe("en");
+    "uses Arabic for even a short Arabic answer: %s", async (text) => {
+      expect(await replyLanguage(text, "en")).toBe("ar");
     },
   );
 });

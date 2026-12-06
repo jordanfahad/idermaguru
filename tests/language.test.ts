@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectLanguage, isRtl, speechLocale } from "../src/services/language";
+import { detectLanguage, needsLanguageRead, isRtl, speechLocale } from "../src/services/language";
 
 describe("language detection", () => {
   it("detects the scripts the GCC actually speaks", () => {
@@ -9,10 +9,10 @@ describe("language detection", () => {
     expect(detectLanguage("我的皮肤有黑斑")).toBe("zh");
   });
 
-  it("detects common Latin-script languages", () => {
-    expect(detectLanguage("j'ai des taches sur ma peau")).toBe("fr");
-    expect(detectLanguage("tengo manchas en mi piel")).toBe("es");
-    expect(detectLanguage("saya punya kulit berminyak")).toBe("id");
+  it("sends uncertain Latin prose to model detection", () => {
+    expect(needsLanguageRead("j'ai des taches sur ma peau", "en")).toBe(true);
+    expect(needsLanguageRead("tengo manchas en mi piel", "en")).toBe(true);
+    expect(needsLanguageRead("saya punya kulit berminyak", "en")).toBe(true);
   });
 
   it("falls back to English rather than guessing wildly", () => {
