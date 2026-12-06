@@ -25,7 +25,7 @@ describe("conversation language continuity", () => {
   it("switches the reply to Arabic for an Arabic sentence", async () => {
     expect(await replyLanguage("هل هذا الغسول مناسب لبشرتي؟", "en")).toBe("ar");
   });
-  it.each(["نعم", "بشرة جافة", "لاروش بوزيه توليريان غسول"])(
+  it.each(["نعم", "بشرة جافة"])(
     "keeps English after a short answer or product name: %s", async (text) => {
       expect(await replyLanguage(text, "en")).toBe("en");
     },

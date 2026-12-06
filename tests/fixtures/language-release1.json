@@ -1,0 +1,566 @@
+[
+  {
+    "group": "AR short Latin or brands",
+    "text": "once per week",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "twice per day",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "1 pump per use",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "100 ml per bottle",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "as per the label",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "La Roche Posay Toleriane Hydrating Cleanser",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "I'm From Rice Toner",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "My Clarins Re-Boost Moisturizer",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "AR short Latin or brands",
+    "text": "IS Clinical Cleansing Complex",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "I use it twice per day",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "I use it twice per day",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "Apply it once per week at night",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "Apply it once per week at night",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "How many ml per application?",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "How many ml per application?",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "My dermatologist said 2 drops per night",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "My dermatologist said 2 drops per night",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "email me at sara@example.com",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "email me at sara@example.com",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "I bought it on amazon.com last month",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "I bought it on amazon.com last month",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "Is this cheaper on noon.com?",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "Is this cheaper on noon.com?",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "I ordered from cicabelle.com",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "I ordered from cicabelle.com",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "Hola, I need a moisturizer for dry skin",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "Hola, I need a moisturizer for dry skin",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "My email is sara@gmail.com",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "My email is sara@gmail.com",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "Can I order on noon.com.sa",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "Can I order on noon.com.sa",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "Can I use the serum twice per day?",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "Can I use the serum twice per day?",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "I wash my face twice per day and it still gets oily by noon",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "I wash my face twice per day and it still gets oily by noon",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "I need advice from https://example.com/para/con/una",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "I need advice from https://example.com/para/con/una",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from en",
+    "text": "How can I order on boutique.com?",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "English sentences from ar",
+    "text": "How can I order on boutique.com?",
+    "previous": "ar",
+    "expected": "en"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "حبوب في الوجه",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "بشرة دهنية ومسامات واسعة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "السلام عليكم ورحمة الله",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "وجهي فيه حبوب وايد",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "شنو أحسن كريم للتصبغات",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "شو بتنصحني للبشرة الجافة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "ايش أفضل واقي شمس",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "كم سعره بالريال السعودي",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "يوجد نزيف من شامة في ظهري",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "بشرتي، دهنية جدا",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "بشرتي؟ دهنية جدا",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "عندي, حبوب كثيرة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "وبشرتي فيها حبوب",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "لبشرتي احتاج كريم",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "عمري ٢٥ سنة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "حبوب في الوجه والجبهة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "لاروش بوزيه توليريان غسول",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "الجبهة عندي صارت لامعة",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Arabic sentences",
+    "text": "أستخدم CeraVe وبشرتي تتحسس منه",
+    "previous": "en",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "نعم",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "نعم",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "بشرة دهنية",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "بشرة دهنية",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "لا شكرا",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "لا شكرا",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "dry skin",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "dry skin",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "about 25",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "about 25",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "50 ml",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "50 ml",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "ok",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "ok",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Short answers",
+    "text": "no",
+    "previous": "en",
+    "expected": "en"
+  },
+  {
+    "group": "Short answers",
+    "text": "no",
+    "previous": "ar",
+    "expected": "ar"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "پوست من خیلی خشک است",
+    "previous": null,
+    "expected": "fa"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "برای جوش صورت چه کرمی خوب است؟",
+    "previous": null,
+    "expected": "fa"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "میرے چہرے پر دانے نکل آئے",
+    "previous": null,
+    "expected": "ur"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "مجھے خشک جلد کے لیے کریم چاہیے",
+    "previous": null,
+    "expected": "ur"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "എന്റെ ചർമ്മം വളരെ വരണ്ടതാണ്",
+    "previous": null,
+    "expected": "ml"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "پوستم حساس شده است",
+    "previous": null,
+    "expected": "fa"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "میری جلد پر دانے نکلے",
+    "previous": null,
+    "expected": "ur"
+  },
+  {
+    "group": "Third-language scripts",
+    "text": "മുഖത്ത് കുരുക്കൾ ഉണ്ട്",
+    "previous": null,
+    "expected": "ml"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Ano ang maganda para sa oily skin ko?",
+    "previous": null,
+    "expected": "tl"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Qual o melhor creme para pele seca?",
+    "previous": null,
+    "expected": "pt"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Ho la pelle grassa con brufoli",
+    "previous": null,
+    "expected": "it"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Quelle crème pour peau grasse ?",
+    "previous": null,
+    "expected": "fr"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "J’ai la peau sèche",
+    "previous": null,
+    "expected": "fr"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Olá, pele oleosa",
+    "previous": null,
+    "expected": "pt"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Muka aku berjerawat",
+    "previous": null,
+    "expected": "ms"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Tengo manchas en mi piel",
+    "previous": null,
+    "expected": "es"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Ich habe trockene Haut",
+    "previous": null,
+    "expected": "de"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Saya punya kulit berminyak",
+    "previous": null,
+    "expected": "id"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "Minha pele está seca",
+    "previous": null,
+    "expected": "pt"
+  },
+  {
+    "group": "Distinct Latin languages",
+    "text": "La mia pelle è secca",
+    "previous": null,
+    "expected": "it"
+  }
+]

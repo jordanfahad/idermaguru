@@ -13,10 +13,12 @@ import type { LLMProvider } from "@/services/llm/provider";
 export type LanguageCode = string;
 
 const SCRIPTS: { code: LanguageCode; name: string; match: RegExp }[] = [
+  { code: "ur", name: "Urdu", match: /ہے|ہیں|کیا|میر[ےی]|مجھے|چہر[ےہ]|چاہیے|کے لیے|نکل|[ٹڈڑںھہۓے]/ },
+  { code: "fa", name: "Persian", match: /(?<!\p{L})(?:پوست(?:م)?|خیلی|است|برای|جوش|صورت|کرمی)(?!\p{L})|[گژ]/u },
   { code: "ar", name: "Arabic", match: /[؀-ۿ]/ },
-  { code: "ur", name: "Urdu", match: /[؀-ۿ]\s*(?:ہے|ہیں|کیا)/ },
   { code: "hi", name: "Hindi", match: /[ऀ-ॿ]/ },
   { code: "bn", name: "Bengali", match: /[ঀ-৿]/ },
+  { code: "ml", name: "Malayalam", match: /[\u0d00-\u0d7f]/ },
   { code: "ru", name: "Russian", match: /[Ѐ-ӿ]/ },
   { code: "el", name: "Greek", match: /[Ͱ-Ͽ]/ },
   { code: "he", name: "Hebrew", match: /[֐-׿]/ },
@@ -26,16 +28,17 @@ const SCRIPTS: { code: LanguageCode; name: string; match: RegExp }[] = [
   { code: "zh", name: "Chinese", match: /[一-鿿]/ },
 ];
 
-/** Latin-script languages are guessed from common function words. */
+/** Distinctive vocabulary avoids English collisions such as per, com and con. */
 const LATIN_HINTS: { code: LanguageCode; name: string; match: RegExp }[] = [
-  { code: "fr", name: "French", match: /\b(je|j'ai|ma peau|bonjour|des|une|avec|pour le)\b/i },
-  { code: "es", name: "Spanish", match: /\b(tengo|mi piel|hola|para|una|con|quiero)\b/i },
-  { code: "pt", name: "Portuguese", match: /\b(tenho|minha pele|olá|para|uma|com)\b/i },
-  { code: "de", name: "German", match: /\b(ich|meine haut|hallo|habe|und|für)\b/i },
-  { code: "it", name: "Italian", match: /\b(ho|la mia pelle|ciao|per|una|con)\b/i },
-  { code: "id", name: "Indonesian", match: /\b(saya|kulit saya|halo|untuk|dengan)\b/i },
-  { code: "tl", name: "Tagalog", match: /\b(ako|balat ko|kumusta|para sa|meron)\b/i },
-  { code: "tr", name: "Turkish", match: /\b(benim|cildim|merhaba|için|var)\b/i },
+  { code: "fr", name: "French", match: /(?<!\p{L})(?:je|j'ai|peau|bonjour|crème|sèche|quelle)(?!\p{L})/giu },
+  { code: "es", name: "Spanish", match: /(?<!\p{L})(?:tengo|piel|quiero|manchas|necesito)(?!\p{L})/giu },
+  { code: "pt", name: "Portuguese", match: /(?<!\p{L})(?:tenho|minha|pele|olá|melhor|oleosa)(?!\p{L})/giu },
+  { code: "de", name: "German", match: /(?<!\p{L})(?:ich|meine|haut|hallo|habe|trockene)(?!\p{L})/giu },
+  { code: "it", name: "Italian", match: /(?<!\p{L})(?:pelle|ciao|grassa|brufoli|secca)(?!\p{L})/giu },
+  { code: "id", name: "Indonesian", match: /(?<!\p{L})(?:saya|kulit|untuk|dengan|berminyak)(?!\p{L})/giu },
+  { code: "ms", name: "Malay", match: /(?<!\p{L})(?:muka|aku|berjerawat)(?!\p{L})/giu },
+  { code: "tl", name: "Tagalog", match: /(?<!\p{L})(?:ako|balat|kumusta|para sa|meron|maganda|ano)(?!\p{L})/giu },
+  { code: "tr", name: "Turkish", match: /(?<!\p{L})(?:benim|cildim|merhaba|için)(?!\p{L})/giu },
 ];
 
 export const RTL_LANGUAGES = new Set(["ar", "ur", "he", "fa"]);
@@ -52,32 +55,45 @@ export function languageName(code: LanguageCode): string {
 
 /** Best-effort detection with no model call. Returns "en" when unsure. */
 export function detectLanguage(text: string): LanguageCode {
-  const clean = text.trim();
+  const clean = languageText(text);
   if (!clean) return "en";
-  // Urdu shares the Arabic block, so test it before plain Arabic.
-  const urdu = SCRIPTS.find((entry) => entry.code === "ur");
-  if (urdu?.match.test(clean)) return "ur";
   const script = SCRIPTS.find((entry) => entry.match.test(clean));
   if (script) return script.code;
-  const latin = LATIN_HINTS.find((entry) => entry.match.test(clean));
-  return latin ? latin.code : "en";
+  const latin = latinEvidence(clean);
+  return latin?.code ?? "en";
+}
+
+function languageText(text: string): string {
+  return text.replace(/https?:\/\/\S+|www\.\S+/giu, " ")
+    .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, " ")
+    .replace(/(?<![\p{L}\p{N}])(?:[\p{L}\p{N}-]+\.)+[\p{L}]{2,}(?:\/\S*)?/gu, " ")
+    .replace(/[‘’ʼ]/g, "'").trim();
+}
+
+function latinEvidence(text: string) {
+  return LATIN_HINTS.map(entry => ({ code: entry.code, score: new Set(text.toLowerCase().match(entry.match) ?? []).size }))
+    .filter(entry => entry.score > 0).sort((a, b) => b.score - a.score)[0];
 }
 
 /** A brand, quantity or brief answer is not a request to change language. */
 export function conversationLanguage(text: string, previous?: LanguageCode): LanguageCode {
   if (!previous) return detectLanguage(text);
-  const words = text.match(/\p{L}[\p{L}'’]*/gu) ?? [];
+  const clean = languageText(text);
+  const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}']*/gu) ?? [];
   if (words.length < 3) return previous;
-  const detected = detectLanguage(text);
+  const detected = detectLanguage(clean);
   if (detected === previous) return previous;
   // Require sentence evidence as well as script. Long product names alone
   // should not change an established conversation's language.
   if (detected === "en") {
-    const markers = text.toLowerCase().match(/\b(i|i'm|i've|my|me|we|our|you|your|it|this|that|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help|feels|looks|makes|causes|hurts|irritates)\b/g) ?? [];
+    const markers = clean.toLowerCase().match(/\b(i'm|i've|i|my|me|we|our|you|your|it|this|that|is|are|was|have|has|does|do|can|could|should|would|will|please|how|what|which|why|when|where|need|want|use|help|feels|looks|makes|causes|hurts|irritates|apply|many|email|said|bought|ordered)\b/g) ?? [];
     // One marker can be part of a brand: My Clarins, I'm From, IS Clinical.
     if (new Set(markers).size < 2) return previous;
   }
-  if (detected === "ar" && !/(?:^|\s)(?:أنا|انا|عندي|بشرتي|هل|كيف|ما|ماذا|أريد|اريد|أحتاج|احتاج|أستخدم|استخدم|ابي|أبي|ابغى|أبغى|أعاني|اعاني|ينفع|ممكن|وش|ليش|لدي|بدي|محتاج|أقدر|اقدر)(?:\s|$)/u.test(text)) return previous;
+  // Script is stronger evidence than a short marker list. Latin languages
+  // need multiple distinctive hints before replacing an established EN/AR turn.
+  if ((previous === "en" || previous === "ar") && detected !== "en" &&
+    LATIN_HINTS.some(entry => entry.code === detected) && (latinEvidence(clean)?.score ?? 0) < 2) return previous;
   return detected;
 }
 
@@ -135,6 +151,9 @@ export function speechLocale(code: LanguageCode): string {
     ar: "ar-AE",
     en: "en-US",
     ur: "ur-PK",
+    fa: "fa-IR",
+    ml: "ml-IN",
+    ms: "ms-MY",
     hi: "hi-IN",
     bn: "bn-BD",
     ru: "ru-RU",

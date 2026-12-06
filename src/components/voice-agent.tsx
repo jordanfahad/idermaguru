@@ -2137,7 +2137,7 @@ export function VoiceAgent({
    * this is where the shopper tells it.
    */
   function switchLang(next: Lang) {
-    if (next === lang) return;
+    if (next === lang && spokenLangRef.current === next) return;
     setLang(next);
     spokenLangRef.current = next;
     // A live recognition session is bound to the old locale; restart it in the
