@@ -12,7 +12,7 @@ describe("public snapshot disclosure follows the server flag", () => {
     const html = renderToStaticMarkup(createElement(LiveConsultationSearch, {
       curatedProducts: [], snapshotsEnabled: publicSnapshotsEnabled(),
     }));
-    expect(html.includes("published on a public page that anyone can find, including through search engines")).toBe(value === "true");
+    expect(html.includes("These pages ask search engines not to index them and block crawling in robots.txt")).toBe(value === "true");
     expect(html).not.toContain("keep a maximum of 100");
   });
 
@@ -21,6 +21,6 @@ describe("public snapshot disclosure follows the server flag", () => {
     const html = renderToStaticMarkup(createElement(LiveConsultationSearch, {
       curatedProducts: [], initialLang: "ar", snapshotsEnabled: publicSnapshotsEnabled(),
     }));
-    expect(html.includes("في صفحة عامة يمكن لأي شخص العثور عليها، بما في ذلك عبر محركات البحث")).toBe(value === "true");
+    expect(html.includes("تطلب هذه الصفحات من محركات البحث عدم فهرستها وتمنع الزحف عبر robots.txt")).toBe(value === "true");
   });
 });
