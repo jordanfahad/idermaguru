@@ -1,0 +1,10 @@
+﻿{
+    "started":  "2026-12-06T08:22:29.8277438Z",
+    "command":  "node",
+    "arguments":  [
+                      "node_modules/eslint/bin/eslint.js",
+                      "."
+                  ],
+    "elapsedSeconds":  19.7909623,
+    "exit":  0
+}

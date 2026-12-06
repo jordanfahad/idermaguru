@@ -1,0 +1,12 @@
+﻿{
+    "started":  "2026-12-06T08:22:29.8164019Z",
+    "command":  "node",
+    "arguments":  [
+                      "node_modules/typescript/bin/tsc",
+                      "--noEmit",
+                      "--incremental",
+                      "false"
+                  ],
+    "elapsedSeconds":  27.4120076,
+    "exit":  0
+}

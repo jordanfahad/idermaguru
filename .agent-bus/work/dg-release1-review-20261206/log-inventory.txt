@@ -1,0 +1,10 @@
+src\lib\openai-models.ts:89:    console.info(`llm model remapped (retired id) -> ${replacement}`);
+src\lib\openai-models.ts:160:  console.error(`${operation} request failed ${JSON.stringify({ status, model: safeModel, errorType })}`);
+src\app\api\voice-agent\client-log\route.ts:42:    console.log("[voice-client]", input.event, JSON.stringify(detail));
+src\app\api\shopify\sync\route.ts:29:    console.error("Shopify sync failed", error);
+src\services\inbound-translation.ts:11:  console.info(`inbound translation ${JSON.stringify({ result: response.timedOut ? "timeout" : valid ? "pass" : "failed", ms: Math.max(0, Date.now() - started) })}`);
+src\services\product-safety.ts:24:    console.info(`safety read ${JSON.stringify({ result: logged, ms: Math.max(0, Date.now() - started) })}`);
+src\app\api\cron\shopify-sync\route.ts:52:    console.error("Scheduled sync refused: CRON_SECRET is not set.");
+src\app\api\cron\shopify-sync\route.ts:85:      console.log(
+src\app\api\cron\shopify-sync\route.ts:94:      console.error(`[cron-sync] ${connection.shop_domain} failed: ${reason}`);
+src\services\llm\budget.ts:7:      console.info(`llm budget exceeded {${operation}}`);

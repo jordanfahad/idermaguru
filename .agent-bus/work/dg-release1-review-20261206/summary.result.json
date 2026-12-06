@@ -1,0 +1,9 @@
+﻿{
+    "started":  "2026-12-06T08:34:28.8990877Z",
+    "command":  "node",
+    "arguments":  [
+                      ".agent-bus/work/dg-release1-review-20261206/summarize-evidence.cjs"
+                  ],
+    "elapsedSeconds":  0.3732896,
+    "exit":  0
+}

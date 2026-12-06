@@ -1,0 +1,11 @@
+﻿{
+    "started":  "2026-12-06T08:22:29.8169101Z",
+    "command":  "node",
+    "arguments":  [
+                      "node_modules/vitest/vitest.mjs",
+                      "run",
+                      "--no-cache"
+                  ],
+    "elapsedSeconds":  18.0595049,
+    "exit":  0
+}

@@ -1,0 +1,1718 @@
+[
+  {
+    "id": "AE-en-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "en",
+          "dir": "ltr"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "Back",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=en"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "question sent exactly once",
+        "ok": true,
+        "detail": {
+          "requestCount": 1,
+          "url": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=en"
+        }
+      },
+      {
+        "name": "actual route produced routine",
+        "ok": true,
+        "detail": {
+          "server": 4,
+          "rendered": 4
+        }
+      },
+      {
+        "name": "composer fits viewport",
+        "ok": true,
+        "detail": {
+          "top": 534.703125,
+          "bottom": 590.703125,
+          "left": 20,
+          "right": 370,
+          "height": 660
+        }
+      },
+      {
+        "name": "routine punctuation",
+        "ok": true
+      },
+      {
+        "name": "local currency",
+        "ok": true,
+        "detail": [
+          "AED 105",
+          "AED 78",
+          "AED 88",
+          "AED 95"
+        ]
+      },
+      {
+        "name": "no external anchors",
+        "ok": false,
+        "detail": [
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/mineral-sunscreen-spf-30"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/salicylic-acid-cleanser"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/ceramide-moisturizer"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/niacinamide-serum"
+          },
+          {
+            "text": "Add routine to cart",
+            "href": "http://localhost:3328/api/cart/cicabelle?items=%5B%7B%22id%22%3A%22prod_salicylic_cleanser%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fsalicylic-acid-cleanser%22%7D%2C%7B%22id%22%3A%22prod_niacinamide_serum%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fniacinamide-serum%22%7D%2C%7B%22id%22%3A%22prod_ceramide_moisturizer%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fceramide-moisturizer%22%7D%2C%7B%22id%22%3A%22prod_mineral_spf%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fmineral-sunscreen-spf-30%22%7D%5D"
+          },
+          {
+            "text": "How we handle your data",
+            "href": "http://localhost:3328/privacy-policy?src=cicabelle-app&lang=en&country=AE"
+          }
+        ]
+      },
+      {
+        "name": "failed gate clears cards",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n"
+      }
+    ],
+    "responses": [
+      {
+        "request": {
+          "utterance": "I have dark spots and dull skin",
+          "slots": {},
+          "language": "en"
+        },
+        "response": {
+          "reply": "Got it. How would you describe your skin: oily, dry, combination, or sensitive?",
+          "speech": [
+            "Got it.",
+            "How would you describe your skin: oily, dry, combination, or sensitive?"
+          ],
+          "phase": "asking",
+          "slots": {
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              }
+            ]
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "combination",
+          "slots": {
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              }
+            ]
+          },
+          "language": "en"
+        },
+        "response": {
+          "reply": "Got it, combination skin. One safety check: a few ingredients aren't advised in pregnancy or breastfeeding. Does either apply to you?",
+          "speech": [
+            "Got it, combination skin.",
+            "One safety check: a few ingredients aren't advised in pregnancy or breastfeeding. Does either apply to you?"
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "askedPregnancy": true
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "askedPregnancy": true
+          },
+          "language": "en"
+        },
+        "response": {
+          "reply": "And do you have any product or ingredient allergies? Say no if none.",
+          "speech": [
+            "And do you have any product or ingredient allergies? Say no if none."
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "pregnantOrBreastfeeding": false,
+            "misses": 0,
+            "askedAllergies": true
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "pregnantOrBreastfeeding": false,
+            "misses": 0,
+            "askedAllergies": true
+          },
+          "language": "en"
+        },
+        "response": {
+          "reply": "Here's a simple routine with 4 products matched from the store. I've kept it conservative. Patch test anything new, and use sunscreen every morning. Can I help with anything else about your skin or hair? Or if that's everything, I'll leave you to look through it.",
+          "speech": [
+            "Here's a simple routine with 4 products matched from the store. I've kept it conservative. Patch test anything new, and use sunscreen every morning.",
+            "Can I help with anything else about your skin or hair? Or if that's everything, I'll leave you to look through it."
+          ],
+          "phase": "result",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "safetyLevel": "LOW",
+          "language": "en",
+          "rtl": false,
+          "products": [
+            {
+              "id": "prod_salicylic_cleanser",
+              "name": "Salicylic Acid Cleanser",
+              "brand": "Derma Guru Lab",
+              "category": "cleanser",
+              "price": 78,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/salicylic-acid-cleanser",
+              "step": "cleanser",
+              "slot": "cleanser",
+              "reason": "Your cleanser step, built around salicylic acid.",
+              "expectedResults": "Comfort and less tightness usually show within the first week or two.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_niacinamide_serum",
+              "name": "Niacinamide Serum",
+              "brand": "Derma Guru Lab",
+              "category": "serum",
+              "price": 95,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/niacinamide-serum",
+              "step": "treatment",
+              "slot": "serum",
+              "reason": "niacinamide — that's what's working on your dark spots and uneven tone.",
+              "expectedResults": "Tone and texture shift slowly — most people look for a change around 8 to 12 weeks of steady use.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_ceramide_moisturizer",
+              "name": "Ceramide Moisturizer",
+              "brand": "Derma Guru Lab",
+              "category": "moisturizer",
+              "price": 88,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/ceramide-moisturizer",
+              "step": "moisturizer",
+              "slot": "moisturiser",
+              "reason": "Your moisturiser step, built around ceramides and squalane.",
+              "expectedResults": "Hydration and less tightness are usually noticeable within days.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            },
+            {
+              "id": "prod_mineral_spf",
+              "name": "Mineral Sunscreen SPF 30+",
+              "brand": "Derma Guru Lab",
+              "category": "sunscreen",
+              "price": 105,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1527633412983-d80af308e660?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/mineral-sunscreen-spf-30",
+              "step": "sunscreen",
+              "slot": "sunscreen",
+              "reason": "zinc oxide and titanium dioxide — that's what's working on your sunscreen and dark spots.",
+              "expectedResults": "Works from day one, but as prevention — you feel nothing change, which is the point.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            }
+          ],
+          "disclosure": "Some recommendations may include sponsored partner products. They are shown only after passing safety and suitability checks."
+        }
+      },
+      {
+        "request": {
+          "utterance": "How should I use the cleanser?",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "en"
+        },
+        "response": {
+          "reply": "I couldn't finish my safety check just now. Please try again in a minute.",
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "focus": null,
+          "suggestions": [],
+          "clearProducts": true,
+          "safetyLevel": "CAUTION",
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "en"
+        },
+        "response": {
+          "reply": "Lovely. It's all in the panel whenever you're ready, and I'm right here if anything else comes up. Look after yourself!",
+          "speech": [
+            "Lovely. It's all in the panel whenever you're ready, and I'm right here if anything else comes up. Look after yourself!"
+          ],
+          "phase": "farewell",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      }
+    ],
+    "pendingRead": {
+      "cards": 4,
+      "enabled": 4
+    },
+    "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:92:80"
+  },
+  {
+    "id": "AE-ar-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "رجوع",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=ar"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "question sent exactly once",
+        "ok": true,
+        "detail": {
+          "requestCount": 1,
+          "url": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=ar"
+        }
+      },
+      {
+        "name": "actual route produced routine",
+        "ok": true,
+        "detail": {
+          "server": 4,
+          "rendered": 4
+        }
+      },
+      {
+        "name": "composer fits viewport",
+        "ok": true,
+        "detail": {
+          "top": 534.703125,
+          "bottom": 590.703125,
+          "left": 20,
+          "right": 370,
+          "height": 660
+        }
+      },
+      {
+        "name": "routine punctuation",
+        "ok": true
+      },
+      {
+        "name": "local currency",
+        "ok": true,
+        "detail": [
+          "AED 105",
+          "AED 78",
+          "AED 88",
+          "AED 95"
+        ]
+      },
+      {
+        "name": "no external anchors",
+        "ok": false,
+        "detail": [
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/mineral-sunscreen-spf-30"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/salicylic-acid-cleanser"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/ceramide-moisturizer"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/products/niacinamide-serum"
+          },
+          {
+            "text": "أضف الروتين إلى السلة",
+            "href": "http://localhost:3328/api/cart/cicabelle?items=%5B%7B%22id%22%3A%22prod_salicylic_cleanser%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fsalicylic-acid-cleanser%22%7D%2C%7B%22id%22%3A%22prod_niacinamide_serum%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fniacinamide-serum%22%7D%2C%7B%22id%22%3A%22prod_ceramide_moisturizer%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fceramide-moisturizer%22%7D%2C%7B%22id%22%3A%22prod_mineral_spf%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fmineral-sunscreen-spf-30%22%7D%5D"
+          },
+          {
+            "text": "كيف نتعامل مع بياناتك",
+            "href": "http://localhost:3328/privacy-policy?src=cicabelle-app&lang=ar&country=AE"
+          }
+        ]
+      },
+      {
+        "name": "Arabic card metadata",
+        "ok": true,
+        "detail": [
+          "واقي شمس",
+          "هذه خطوة واقي شمس في الروتين المقترح بناءً على ما ذكرت.",
+          "يساعد على الحماية من الشمس عند استخدامه وفق تعليمات العبوة، حتى دون تغير ظاهر في البشرة.",
+          "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
+          "يجب إيقاف الاستخدام إذا حدث تهيج شديد.",
+          "غسولمموَّل",
+          "هذه خطوة غسول في الروتين المقترح بناءً على ما ذكرت.",
+          "قد تتحسن الراحة ويقل الشعور بالشد خلال أسبوع أو أسبوعين.",
+          "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
+          "يجب إيقاف الاستخدام إذا حدث تهيج شديد.",
+          "الظهور المموّل لا يغيّر فحوصات ملاءمة المنتج.",
+          "مرطب",
+          "هذه خطوة مرطب في الروتين المقترح بناءً على ما ذكرت.",
+          "قد يتحسن الترطيب ويقل الشعور بالشد خلال أيام.",
+          "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
+          "يجب إيقاف الاستخدام إذا حدث تهيج شديد.",
+          "عناية مركزةمموَّل",
+          "هذه خطوة عناية مركزة في الروتين المقترح بناءً على ما ذكرت.",
+          "قد يحتاج تحسن مظهر اللون والملمس إلى 8 إلى 12 أسبوعاً من الاستخدام المنتظم.",
+          "يُرجى اختبار المنتج على مساحة صغيرة قبل أول استخدام.",
+          "يجب إيقاف الاستخدام إذا حدث تهيج شديد.",
+          "الظهور المموّل لا يغيّر فحوصات ملاءمة المنتج."
+        ]
+      },
+      {
+        "name": "failed gate clears cards",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n"
+      }
+    ],
+    "responses": [
+      {
+        "request": {
+          "utterance": "عندي تصبغات وبشرة باهتة",
+          "slots": {},
+          "language": "ar"
+        },
+        "response": {
+          "reply": "فهمت. ما نوع بشرتك: دهنية أم جافة أم مختلطة أم حساسة؟",
+          "speech": [
+            "فهمت.",
+            "ما نوع بشرتك: دهنية أم جافة أم مختلطة أم حساسة؟"
+          ],
+          "phase": "asking",
+          "slots": {
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              }
+            ]
+          },
+          "products": [],
+          "language": "ar",
+          "rtl": true
+        }
+      },
+      {
+        "request": {
+          "utterance": "مختلطة",
+          "slots": {
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              }
+            ]
+          },
+          "language": "ar"
+        },
+        "response": {
+          "reply": "تمام، بشرة مختلطة. للسلامة، بعض المكونات لا تناسب فترة الحمل أو الرضاعة. هل ينطبق أي منهما على حالتك؟",
+          "speech": [
+            "تمام، بشرة مختلطة.",
+            "للسلامة، بعض المكونات لا تناسب فترة الحمل أو الرضاعة. هل ينطبق أي منهما على حالتك؟"
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "misses": 0,
+            "askedPregnancy": true
+          },
+          "products": [],
+          "language": "ar",
+          "rtl": true
+        }
+      },
+      {
+        "request": {
+          "utterance": "لا",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "misses": 0,
+            "askedPregnancy": true
+          },
+          "language": "ar"
+        },
+        "response": {
+          "reply": "هل لديك حساسية من أي منتج أو مكوّن؟ يمكنك الإجابة بلا إذا لم توجد حساسية.",
+          "speech": [
+            "هل لديك حساسية من أي منتج أو مكوّن؟ يمكنك الإجابة بلا إذا لم توجد حساسية."
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "pregnantOrBreastfeeding": false,
+            "askedAllergies": true
+          },
+          "products": [],
+          "language": "ar",
+          "rtl": true
+        }
+      },
+      {
+        "request": {
+          "utterance": "لا",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "pregnantOrBreastfeeding": false,
+            "askedAllergies": true
+          },
+          "language": "ar"
+        },
+        "response": {
+          "reply": "هذا روتينك من المتجر، فيه 4 منتجات. اخترته بسيطاً ولطيفاً. جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح. هل أساعدك في شيء آخر يخص بشرتك أو شعرك؟ وإن كان هذا كل شيء، أترك لك تصفّح الروتين.",
+          "speech": [
+            "هذا روتينك من المتجر، فيه 4 منتجات. اخترته بسيطاً ولطيفاً. جرّب المنتج على مساحة صغيرة أولاً، واستخدم واقي الشمس كل صباح.",
+            "هل أساعدك في شيء آخر يخص بشرتك أو شعرك؟ وإن كان هذا كل شيء، أترك لك تصفّح الروتين."
+          ],
+          "phase": "result",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "لا"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "safetyLevel": "LOW",
+          "language": "ar",
+          "rtl": true,
+          "products": [
+            {
+              "id": "prod_salicylic_cleanser",
+              "name": "Salicylic Acid Cleanser",
+              "brand": "Derma Guru Lab",
+              "category": "cleanser",
+              "price": 78,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/salicylic-acid-cleanser",
+              "step": "cleanser",
+              "slot": "cleanser",
+              "reason": "Your cleanser step, built around salicylic acid.",
+              "expectedResults": "Comfort and less tightness usually show within the first week or two.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_niacinamide_serum",
+              "name": "Niacinamide Serum",
+              "brand": "Derma Guru Lab",
+              "category": "serum",
+              "price": 95,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/niacinamide-serum",
+              "step": "treatment",
+              "slot": "serum",
+              "reason": "niacinamide — that's what's working on your dark spots and uneven tone.",
+              "expectedResults": "Tone and texture shift slowly — most people look for a change around 8 to 12 weeks of steady use.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_ceramide_moisturizer",
+              "name": "Ceramide Moisturizer",
+              "brand": "Derma Guru Lab",
+              "category": "moisturizer",
+              "price": 88,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/ceramide-moisturizer",
+              "step": "moisturizer",
+              "slot": "moisturiser",
+              "reason": "Your moisturiser step, built around ceramides and squalane.",
+              "expectedResults": "Hydration and less tightness are usually noticeable within days.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            },
+            {
+              "id": "prod_mineral_spf",
+              "name": "Mineral Sunscreen SPF 30+",
+              "brand": "Derma Guru Lab",
+              "category": "sunscreen",
+              "price": 105,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1527633412983-d80af308e660?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/mineral-sunscreen-spf-30",
+              "step": "sunscreen",
+              "slot": "sunscreen",
+              "reason": "zinc oxide and titanium dioxide — that's what's working on your sunscreen and dark spots.",
+              "expectedResults": "Works from day one, but as prevention — you feel nothing change, which is the point.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            }
+          ],
+          "disclosure": "Some recommendations may include sponsored partner products. They are shown only after passing safety and suitability checks."
+        }
+      },
+      {
+        "request": {
+          "utterance": "كيف أستعمل الغسول؟",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "لا"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "ar"
+        },
+        "response": {
+          "reply": "تعذّر إكمال فحص السلامة الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.",
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "كيف أستعمل الغسول؟"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "focus": null,
+          "suggestions": [],
+          "clearProducts": true,
+          "safetyLevel": "CAUTION",
+          "language": "ar",
+          "rtl": true
+        }
+      },
+      {
+        "request": {
+          "utterance": "لا",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "كيف أستعمل الغسول؟"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "ar"
+        },
+        "response": {
+          "reply": "رائع. كل شيء في اللوحة متى ما كنت جاهزاً، وأنا هنا إن استجدّ شيء. اعتنِ بنفسك!",
+          "speech": [
+            "رائع. كل شيء في اللوحة متى ما كنت جاهزاً، وأنا هنا إن استجدّ شيء. اعتنِ بنفسك!"
+          ],
+          "phase": "farewell",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "عندي تصبغات وبشرة باهتة"
+              },
+              {
+                "original": "مختلطة"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "لا"
+              },
+              {
+                "original": "كيف أستعمل الغسول؟"
+              },
+              {
+                "original": "لا"
+              }
+            ],
+            "mainConcern": "عندي تصبغات وبشرة باهتة",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "language": "ar",
+          "rtl": true
+        }
+      }
+    ],
+    "pendingRead": {
+      "cards": 4,
+      "enabled": 4
+    },
+    "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:92:80"
+  },
+  {
+    "id": "SA-en-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "en",
+          "dir": "ltr"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "Back",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=SA&lang=en"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "question sent exactly once",
+        "ok": true,
+        "detail": {
+          "requestCount": 1,
+          "url": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=SA&lang=en"
+        }
+      },
+      {
+        "name": "actual route produced routine",
+        "ok": true,
+        "detail": {
+          "server": 4,
+          "rendered": 4
+        }
+      },
+      {
+        "name": "composer fits viewport",
+        "ok": true,
+        "detail": {
+          "top": 534.703125,
+          "bottom": 590.703125,
+          "left": 20,
+          "right": 370,
+          "height": 660
+        }
+      },
+      {
+        "name": "routine punctuation",
+        "ok": true
+      },
+      {
+        "name": "local currency",
+        "ok": true,
+        "detail": [
+          "SAR 100",
+          "SAR 100",
+          "SAR 100",
+          "SAR 100"
+        ]
+      },
+      {
+        "name": "no external anchors",
+        "ok": false,
+        "detail": [
+          {
+            "text": "",
+            "href": "https://aiderma.guru/en-sa/products/mineral-sunscreen-spf-30"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/en-sa/products/salicylic-acid-cleanser"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/en-sa/products/ceramide-moisturizer"
+          },
+          {
+            "text": "",
+            "href": "https://aiderma.guru/en-sa/products/niacinamide-serum"
+          },
+          {
+            "text": "Add routine to cart",
+            "href": "http://localhost:3328/api/cart/cicabelle?items=%5B%7B%22id%22%3A%22prod_salicylic_cleanser%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fsalicylic-acid-cleanser%22%7D%2C%7B%22id%22%3A%22prod_niacinamide_serum%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fniacinamide-serum%22%7D%2C%7B%22id%22%3A%22prod_ceramide_moisturizer%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fceramide-moisturizer%22%7D%2C%7B%22id%22%3A%22prod_mineral_spf%22%2C%22url%22%3A%22https%3A%2F%2Faiderma.guru%2Fproducts%2Fmineral-sunscreen-spf-30%22%7D%5D&market=SA&lang=en"
+          },
+          {
+            "text": "How we handle your data",
+            "href": "http://localhost:3328/privacy-policy?src=cicabelle-app&lang=en&country=SA"
+          }
+        ]
+      },
+      {
+        "name": "failed gate clears cards",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n"
+      }
+    ],
+    "responses": [
+      {
+        "request": {
+          "utterance": "I have dark spots and dull skin",
+          "slots": {},
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "Got it. How would you describe your skin: oily, dry, combination, or sensitive?",
+          "speech": [
+            "Got it.",
+            "How would you describe your skin: oily, dry, combination, or sensitive?"
+          ],
+          "phase": "asking",
+          "slots": {
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              }
+            ]
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "combination",
+          "slots": {
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              }
+            ]
+          },
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "Got it, combination skin. One safety check: a few ingredients aren't advised in pregnancy or breastfeeding. Does either apply to you?",
+          "speech": [
+            "Got it, combination skin.",
+            "One safety check: a few ingredients aren't advised in pregnancy or breastfeeding. Does either apply to you?"
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "askedPregnancy": true
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "askedSkinType": true,
+            "skinType": "combination",
+            "askedPregnancy": true
+          },
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "And do you have any product or ingredient allergies? Say no if none.",
+          "speech": [
+            "And do you have any product or ingredient allergies? Say no if none."
+          ],
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "pregnantOrBreastfeeding": false,
+            "misses": 0,
+            "askedAllergies": true
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "askedPregnancy": true,
+            "askedSkinType": true,
+            "pregnantOrBreastfeeding": false,
+            "misses": 0,
+            "askedAllergies": true
+          },
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "Here's a simple routine with 4 products matched from the store. I've kept it conservative. Patch test anything new, and use sunscreen every morning. Can I help with anything else about your skin or hair? Or if that's everything, I'll leave you to look through it.",
+          "speech": [
+            "Here's a simple routine with 4 products matched from the store. I've kept it conservative. Patch test anything new, and use sunscreen every morning.",
+            "Can I help with anything else about your skin or hair? Or if that's everything, I'll leave you to look through it."
+          ],
+          "phase": "result",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "safetyLevel": "LOW",
+          "language": "en",
+          "rtl": false,
+          "products": [
+            {
+              "id": "prod_salicylic_cleanser",
+              "name": "Salicylic Acid Cleanser",
+              "brand": "Derma Guru Lab",
+              "category": "cleanser",
+              "price": 78,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/salicylic-acid-cleanser",
+              "step": "cleanser",
+              "slot": "cleanser",
+              "reason": "Your cleanser step, built around salicylic acid.",
+              "expectedResults": "Comfort and less tightness usually show within the first week or two.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_niacinamide_serum",
+              "name": "Niacinamide Serum",
+              "brand": "Derma Guru Lab",
+              "category": "serum",
+              "price": 95,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/niacinamide-serum",
+              "step": "treatment",
+              "slot": "serum",
+              "reason": "niacinamide — that's what's working on your dark spots and uneven tone.",
+              "expectedResults": "Tone and texture shift slowly — most people look for a change around 8 to 12 weeks of steady use.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs.",
+                "Sponsored placement does not change safety filtering."
+              ],
+              "sponsored": true
+            },
+            {
+              "id": "prod_ceramide_moisturizer",
+              "name": "Ceramide Moisturizer",
+              "brand": "Derma Guru Lab",
+              "category": "moisturizer",
+              "price": 88,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/ceramide-moisturizer",
+              "step": "moisturizer",
+              "slot": "moisturiser",
+              "reason": "Your moisturiser step, built around ceramides and squalane.",
+              "expectedResults": "Hydration and less tightness are usually noticeable within days.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            },
+            {
+              "id": "prod_mineral_spf",
+              "name": "Mineral Sunscreen SPF 30+",
+              "brand": "Derma Guru Lab",
+              "category": "sunscreen",
+              "price": 105,
+              "currency": "AED",
+              "imageUrl": "https://images.unsplash.com/photo-1527633412983-d80af308e660?auto=format&fit=crop&w=500&q=80",
+              "url": "https://aiderma.guru/products/mineral-sunscreen-spf-30",
+              "step": "sunscreen",
+              "slot": "sunscreen",
+              "reason": "zinc oxide and titanium dioxide — that's what's working on your sunscreen and dark spots.",
+              "expectedResults": "Works from day one, but as prevention — you feel nothing change, which is the point.",
+              "cautions": [
+                "Patch test before first use.",
+                "Stop use if severe irritation occurs."
+              ],
+              "sponsored": false
+            }
+          ],
+          "disclosure": "Some recommendations may include sponsored partner products. They are shown only after passing safety and suitability checks."
+        }
+      },
+      {
+        "request": {
+          "utterance": "How should I use the cleanser?",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "allergies": [],
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "I couldn't finish my safety check just now. Please try again in a minute.",
+          "phase": "asking",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "focus": null,
+          "suggestions": [],
+          "clearProducts": true,
+          "safetyLevel": "CAUTION",
+          "language": "en",
+          "rtl": false
+        }
+      },
+      {
+        "request": {
+          "utterance": "no",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "language": "en",
+          "market": "SA"
+        },
+        "response": {
+          "reply": "Lovely. It's all in the panel whenever you're ready, and I'm right here if anything else comes up. Look after yourself!",
+          "speech": [
+            "Lovely. It's all in the panel whenever you're ready, and I'm right here if anything else comes up. Look after yourself!"
+          ],
+          "phase": "farewell",
+          "slots": {
+            "shopperTurns": [
+              {
+                "original": "I have dark spots and dull skin"
+              },
+              {
+                "original": "combination"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "no"
+              },
+              {
+                "original": "How should I use the cleanser?"
+              },
+              {
+                "original": "no"
+              }
+            ],
+            "mainConcern": "I have dark spots and dull skin",
+            "skinType": "combination",
+            "pregnantOrBreastfeeding": false,
+            "allergies": [],
+            "askedPregnancy": true,
+            "askedAllergies": true,
+            "askedSkinType": true,
+            "misses": 0,
+            "gaveRoutine": true,
+            "lastRoutine": [
+              "prod_salicylic_cleanser",
+              "prod_niacinamide_serum",
+              "prod_ceramide_moisturizer",
+              "prod_mineral_spf"
+            ]
+          },
+          "products": [],
+          "language": "en",
+          "rtl": false
+        }
+      }
+    ],
+    "pendingRead": {
+      "cards": 4,
+      "enabled": 4
+    },
+    "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.va-rx').first() to be visible\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:92:80"
+  }
+]

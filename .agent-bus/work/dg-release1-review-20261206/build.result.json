@@ -1,0 +1,12 @@
+﻿{
+    "started":  "2026-12-06T08:24:13.6789022Z",
+    "command":  "node",
+    "arguments":  [
+                      "node_modules/next/dist/bin/next",
+                      "build",
+                      ".agent-bus/work/dg-release1-review-20261206/app",
+                      "--webpack"
+                  ],
+    "elapsedSeconds":  75.8711914,
+    "exit":  0
+}

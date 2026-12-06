@@ -1,0 +1,13 @@
+﻿{
+    "started":  "2026-12-06T08:30:00.1468081Z",
+    "command":  "node",
+    "arguments":  [
+                      "node_modules/vitest/vitest.mjs",
+                      "run",
+                      "--config",
+                      ".agent-bus/work/dg-release1-review-20261206/vitest.review.config.mjs",
+                      "--no-cache"
+                  ],
+    "elapsedSeconds":  2.3397069,
+    "exit":  1
+}

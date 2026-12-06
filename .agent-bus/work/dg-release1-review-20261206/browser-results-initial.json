@@ -1,0 +1,137 @@
+[
+  {
+    "id": "AE-en-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "en",
+          "dir": "ltr"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "Back",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=en"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n"
+      }
+    ],
+    "responses": [],
+    "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:63:58"
+  },
+  {
+    "id": "AE-ar-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "ar",
+          "dir": "rtl"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "رجوع",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=AE&lang=ar"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n"
+      }
+    ],
+    "responses": [],
+    "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:63:58"
+  },
+  {
+    "id": "SA-en-390x660",
+    "checks": [
+      {
+        "name": "consent blocks agent and route",
+        "ok": true,
+        "detail": {
+          "requestCount": 0
+        }
+      },
+      {
+        "name": "server and client language",
+        "ok": true,
+        "detail": {
+          "lang": "en",
+          "dir": "ltr"
+        }
+      },
+      {
+        "name": "consent punctuation",
+        "ok": true
+      },
+      {
+        "name": "privacy remains internal",
+        "ok": true,
+        "detail": [
+          {
+            "text": "Back",
+            "href": "http://localhost:3328/live-consultation-1?src=cicabelle-app&country=SA&lang=en"
+          }
+        ]
+      },
+      {
+        "name": "privacy language and punctuation",
+        "ok": true
+      },
+      {
+        "name": "completed cell",
+        "ok": false,
+        "detail": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n"
+      }
+    ],
+    "responses": [],
+    "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('a[href^=\"/live-consultation-1\"]')\u001b[22m\n\n    at C:\\Users\\jorda\\Downloads\\idermaguru-gh\\.agent-bus\\work\\dg-release1-review-20261206\\browser-review.cjs:63:58"
+  }
+]

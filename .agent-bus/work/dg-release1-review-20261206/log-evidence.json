@@ -1,0 +1,60 @@
+[
+  {
+    "name": "model-failure",
+    "actual": [
+      "llm request failed {\"status\":503,\"model\":\"custom-model\",\"errorType\":\"server_error\"}",
+      "vision request failed {\"status\":503,\"model\":\"custom-model\",\"errorType\":\"server_error\"}",
+      "TTS request failed {\"status\":503,\"model\":\"custom-model\",\"errorType\":\"server_error\"}",
+      "STT request failed {\"status\":503,\"model\":\"custom-model\",\"errorType\":\"server_error\"}"
+    ]
+  },
+  {
+    "name": "remap",
+    "actual": [
+      [
+        "llm model remapped (retired id) -> gpt-6-luna"
+      ]
+    ]
+  },
+  {
+    "name": "gate-and-translation",
+    "actual": [
+      [
+        "safety read {\"result\":\"failed\",\"ms\":4}"
+      ],
+      [
+        "inbound translation {\"result\":\"failed\",\"ms\":0}"
+      ]
+    ]
+  },
+  {
+    "name": "budget",
+    "actual": [
+      [
+        "llm budget exceeded {readAnswer}"
+      ]
+    ]
+  },
+  {
+    "name": "client-allowlist",
+    "actual": [
+      [
+        "[voice-client]",
+        "line-played",
+        "{\"chars\":12}"
+      ],
+      [
+        "[voice-client]",
+        "transcribe-failed",
+        "{\"status\":502,\"bytes\":3,\"ms\":5}"
+      ]
+    ]
+  },
+  {
+    "name": "existing-sync-raw-error",
+    "status": 500,
+    "actual": [
+      "Shopify sync failed SYNTHETIC_PRIVATE_SENTINEL"
+    ]
+  }
+]
