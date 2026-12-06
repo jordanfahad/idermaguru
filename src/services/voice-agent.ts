@@ -598,7 +598,7 @@ const MALE = /\b(?:i am|i'?m|im)\s+(?:a\s+)?(?:man|male|guy|boy|dude|father|dad|
  * "I don't know" is an honest answer to a question we asked, not a tangent.
  * It used to be met with "Just to be clear, I only cover skin and hair here."
  */
-const UNSURE = /\b(?:i (?:don'?t|dont|do not) know|not sure|no idea|unsure|dunno|can'?t tell)\b|صعب\s+وصف[هة]/i;
+const UNSURE = /\b(?:i (?:don'?t|dont|do not) know|not sure|no idea|unsure|dunno|can'?t tell)\b|صعب\s+وصف[هة]|(?:والله\s+)?ما\s+(?:أدري|ادري|اعرف|أعرف)|(?:it\s+)?changes?\s+with\s+the\s+weather/i;
 
 /**
  * A complaint about a part of the body that isn't skin or hair. A skincare
@@ -755,7 +755,7 @@ export function summariseSlots(slots: AgentSlots, lang: AgentLang): string {
   // agent guessing which. It only ever affects which ingredients are excluded,
   // so say that instead.
   if (slots.pregnantOrBreastfeeding === true) {
-    parts.push(lang === "ar" ? "سأتجنّب المكونات غير المناسبة" : "I'll skip the ingredients that aren't advised");
+    parts.push(lang === "ar" ? "ذكرت وجود حمل أو رضاعة" : "you mentioned pregnancy or breastfeeding");
   }
   if (slots.allergies?.length) {
     parts.push(
@@ -1030,11 +1030,11 @@ const COPY = {
       suits: "هل يناسب بشرتي؟",
     },
     askConcern: "أخبرني بمشكلتك الأساسية في البشرة أو الشعر.",
-    askSkinType: "كيف تصف بشرتك: دهنية أم جافة أم مختلطة أم حساسة؟",
-    askPregnancy: "شكراً. قبل أن أقترح أي شيء: هل أنتِ حامل أو مرضعة؟",
+    askSkinType: "ما نوع بشرتك: دهنية أم جافة أم مختلطة أم حساسة؟",
+    askPregnancy: "للسلامة، بعض المكونات لا تناسب فترة الحمل أو الرضاعة. هل ينطبق أي منهما على حالتك؟",
     askPregnancyOther:
       "فحص سلامة واحد: بعض المكونات لا يُنصح بها أثناء الحمل أو الرضاعة. هل ينطبق ذلك على الشخص المعني؟",
-    askAllergies: "وهل لديك أي حساسية من منتجات أو مكونات؟ قل لا إذا لم يكن هناك.",
+    askAllergies: "هل لديك حساسية من أي منتج أو مكوّن؟ يمكنك الإجابة بلا إذا لم توجد حساسية.",
     askAllergyNames: "ما المكونات أو المنتجات التي لديك حساسية منها؟",
     askBodyArea:
       "أين تحديداً؟ الوجه، الرقبة، اليدين، تحت الإبط، الكوعين أو الركبتين، القدمين، أو مكان آخر؟ هذا يغيّر ما سأقترحه فعلاً.",
@@ -1470,6 +1470,11 @@ export function updateSlots(slots: AgentSlots, utterance: string, lang: AgentLan
     if (gained) {
       // They answered a different question; ask this one again rather than
       // inventing a skin type from an unrelated sentence.
+      next.misses = 0;
+      return next;
+    }
+    if (UNSURE.test(text)) {
+      next.skinTypeUnknown = true;
       next.misses = 0;
       return next;
     }

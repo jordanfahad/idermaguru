@@ -127,7 +127,7 @@ export function needsBodyArea(concern: string | undefined): boolean {
  */
 const SKIN_TYPE_PHRASE =
   /\b(oily|dry|combination|combo|sensitive|normal|dehydrated)\s+skin\b|\bskin\s+(is|are|gets|feels|seems|becomes)\s+(really |very |quite |so |a bit )?(oily|dry|combination|sensitive|normal|dehydrated)\b/;
-const SKIN_TYPE_PHRASE_AR = /(بشرة|بشرتي|جلدي)\s*(دهنية|جافة|مختلطة|حساسة|عادية)/;
+const SKIN_TYPE_PHRASE_AR = /(?:ال)?(?:بشرة|بشرتي|جلدي)\s*(?:ال)?(?:دهنية|جافة|مختلطة|حساسة|عادية)/;
 
 export function namesSkinType(text: string): boolean {
   return SKIN_TYPE_PHRASE.test(normaliseTranscript(text)) || SKIN_TYPE_PHRASE_AR.test(text);

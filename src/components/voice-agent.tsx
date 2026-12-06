@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { normaliseAdvisorText } from "@/services/advisor-wording";
+import { pregnancyRoutineNote, routineCardCopy } from "@/services/routine-copy";
 import { Camera, Clock, ExternalLink, Heart, Loader2, Mic, RotateCcw, Send, ShoppingCart, Sparkles, Square, X } from "lucide-react";
 import { createOrbAudio, type OrbAudio } from "./voice-orb-audio";
 import { speechLocale } from "@/services/language";
@@ -311,6 +312,8 @@ const UI = {
     cameraWhichPart: "I can see skin, but I can't quite tell which part of the body I'm looking at. Whereabouts is this?",
     cameraDenied: "I couldn't open the camera. Allow camera access, or just describe your skin.",
     cameraError: "The photo review didn't work. You can describe your skin instead.",
+    cameraReviewing: "Reviewing your photo",
+    transcribeError: "I couldn't convert that recording to text. Please type your message below.",
     liveTranscript: "Live transcript",
     quickPicks: "Common concerns",
     aboutThis: "About this product",
@@ -362,11 +365,13 @@ const UI = {
     cameraUnusable: "لم أتمكن من رؤية الصورة بوضوح. جرّب إضاءة أفضل وثبّت الكاميرا.",
     cameraNotSkin: (shows: string) =>
       shows
-        ? `يبدو لي أن هذه ${shows}، ومساعدتي تقتصر على البشرة! وجّه الكاميرا إلى المنطقة التي تريد المساعدة بها وسألقي نظرة.`
+        ? `يظهر في الصورة: ${shows}. مساعدتي تقتصر على البشرة. يُرجى توجيه الكاميرا إلى المنطقة المطلوبة للمساعدة.`
         : "لا أعتقد أن ما أراه بشرة، ومساعدتي تقتصر على البشرة. وجّه الكاميرا إلى المنطقة المطلوبة وحاول مجدداً.",
     cameraWhichPart: "أرى بشرة، لكن لا أستطيع تحديد أي جزء من الجسم أنظر إليه. أين هذه المنطقة تحديداً؟",
     cameraDenied: "تعذّر فتح الكاميرا. اسمح بالوصول أو صف بشرتك بالكلمات.",
     cameraError: "لم تنجح مراجعة الصورة. يمكنك وصف بشرتك بدلاً من ذلك.",
+    cameraReviewing: "جارٍ مراجعة صورتك",
+    transcribeError: "تعذّر تحويل التسجيل إلى نص. يُرجى كتابة رسالتك في الأسفل.",
     liveTranscript: "النص المباشر",
     quickPicks: "مشاكل شائعة",
     aboutThis: "عن هذا المنتج",
@@ -516,6 +521,7 @@ export function VoiceAgent({
   }, []);
 
 
+  const [photoReview, setPhotoReview] = useState(false);
   const [camera, setCamera] = useState<"off" | "consent" | "live" | "reviewing">("off");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
@@ -1068,7 +1074,7 @@ export function VoiceAgent({
             response = await fetch("/api/voice-agent/speech", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              body: JSON.stringify({ text, language: spokenLangRef.current }),
+              body: JSON.stringify({ text, language: spokenLangRef.current === "ar" ? "ar" : "en" }),
             });
           }
           if (!response.ok) throw new Error("no natural voice");
@@ -1146,7 +1152,7 @@ export function VoiceAgent({
           fetch("/api/voice-agent/speech", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ text: part, language: spokenLangRef.current }),
+            body: JSON.stringify({ text: part, language: spokenLangRef.current === "ar" ? "ar" : "en" }),
           });
         // A scripted line the GET door refuses still gets its natural voice
         // through POST — see R-067.
@@ -1597,7 +1603,10 @@ export function VoiceAgent({
               headers: { "content-type": blob.type },
               body: blob,
             })
-              .then((response) => (response.ok ? response.json() : { text: "" }))
+              .then((response) => {
+                if (!response.ok) throw Object.assign(new Error("transcribe failed"), { status: response.status });
+                return response.json();
+              })
               .then((payload: { text?: string }) => {
                 if (token !== recordedTurnRef.current || modeRef.current !== "voice") return;
                 const text = (payload.text ?? "").trim();
@@ -1634,9 +1643,12 @@ export function VoiceAgent({
                 setPhase("listening");
                 restartTimerRef.current = window.setTimeout(recordTurn, 120);
               })
-              .catch(() => {
+              .catch((error: unknown) => {
                 if (token !== recordedTurnRef.current) return;
-                setNotice(t.error);
+                const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 0;
+                logClient("transcribe-failed", { status, bytes: blob.size, ms });
+                releaseCall();
+                setNotice(t.transcribeError);
                 setPhase("idle");
               });
           };
@@ -1965,6 +1977,7 @@ export function VoiceAgent({
     const video = videoRef.current;
     if (!video || !video.videoWidth) return;
     setCamera("reviewing");
+    setPhotoReview(true);
 
     const maxEdge = 768;
     const scale = Math.min(1, maxEdge / Math.max(video.videoWidth, video.videoHeight));
@@ -1974,6 +1987,8 @@ export function VoiceAgent({
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       stopCamera();
+      setPhotoReview(false);
+      setNotice(t.cameraError);
       return;
     }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -1982,6 +1997,7 @@ export function VoiceAgent({
 
     try {
       const response = await fetch("/api/voice-agent/vision", {
+        signal: AbortSignal.timeout(25_000),
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ image, language: spokenLangRef.current }),
@@ -1999,7 +2015,7 @@ export function VoiceAgent({
       // photo of one is untrue, and it is how shoppers testing the assistant
       // decide the whole thing is fake.
       if (payload.notSkin) {
-        const line = t.cameraNotSkin(typeof payload.shows === "string" ? payload.shows : "");
+        const line = t.cameraNotSkin(typeof payload.shows === "string" ? normaliseAdvisorText(payload.shows) : "");
         setTurns((current) => [...current, { role: "user", text: t.cameraShared }, { role: "agent", text: line }]);
         if (modeRef.current === "voice") {
           continueRef.current = true;
@@ -2031,7 +2047,7 @@ export function VoiceAgent({
       // Somebody testing with a photo of their lunch is told it looks like
       // lunch — and asked for skin. "I couldn't read that clearly" was a lie.
       if (payload.notSkin) {
-        const line = t.cameraNotSkin(typeof payload.shows === "string" ? payload.shows : "");
+        const line = t.cameraNotSkin(typeof payload.shows === "string" ? normaliseAdvisorText(payload.shows) : "");
         setTurns((current) => [...current, { role: "user", text: t.cameraShared }, { role: "agent", text: line }]);
         if (modeRef.current === "voice") {
           continueRef.current = true;
@@ -2109,6 +2125,8 @@ export function VoiceAgent({
     } catch {
       setNotice(t.cameraError);
       setPhase("idle");
+    } finally {
+      setPhotoReview(false);
     }
   }
 
@@ -2264,10 +2282,13 @@ export function VoiceAgent({
       </p>
 
       <div className="va-routine">
+        {(slotsRef.current as Record<string, unknown>).pregnantOrBreastfeeding === true ? <p className="va-pregnancy-note">{pregnancyRoutineNote[lang]}</p> : null}
         {groupRoutine(shown).map((group) => (
           <section className="va-routine-group" key={group.bucket}>
             <p className="va-routine-head">{t.routine[group.bucket]}</p>
-            {group.items.map((product) => (
+            {group.items.map((product) => {
+              const card = routineCardCopy(product, lang);
+              return (
               <article className="va-rx" key={product.id}>
                 {product.imageUrl ? (
                   <img
@@ -2295,18 +2316,18 @@ export function VoiceAgent({
                 )}
                 <div className="va-rx-body">
                   <span className="va-rx-slot" dir="auto">
-                    {product.slot}
+                    {card.slot}
                     {product.sponsored ? <em className="va-sponsored">{t.sponsored}</em> : null}
                   </span>
                   <strong dir="auto">{product.name}</strong>
-                  <p className="va-rx-reason" dir="auto">{normaliseAdvisorText(product.reason)}</p>
+                  <p className="va-rx-reason" dir="auto">{normaliseAdvisorText(card.reason)}</p>
                   {product.expectedResults ? (
                     <p className="va-rx-timing">
                       <Clock size={12} aria-hidden />
-                      <span dir="auto">{normaliseAdvisorText(product.expectedResults)}</span>
+                      <span dir="auto">{normaliseAdvisorText(card.expectedResults ?? "")}</span>
                     </p>
                   ) : null}
-                  {product.cautions?.length ? <p className="va-rx-caution" dir="auto">{normaliseAdvisorText(product.cautions[0])}</p> : null}
+                  {card.cautions.map((caution, index) => <p key={index} className="va-rx-caution" dir="auto">{caution}</p>)}
                   <div className="va-rx-foot">
                     <span className="va-price" dir="auto">{priceLabel(product)}</span>
                     <button
@@ -2331,7 +2352,7 @@ export function VoiceAgent({
                   </div>
                 </div>
               </article>
-            ))}
+            ); })}
           </section>
         ))}
       </div>
@@ -2448,6 +2469,7 @@ export function VoiceAgent({
         ) : null}
 
         {threadItems}
+        {photoReview ? <p className="va-turn va-turn-agent" role="status"><Loader2 className="va-spin-icon" size={15} /> {t.cameraReviewing}</p> : null}
 
         {/* Thinking is a message being composed, so it looks like one. */}
         {busy ? (
@@ -2586,7 +2608,7 @@ export function VoiceAgent({
         <div className="va-voice-action">
           {/* Beside the mic, where there is room. It sat in the text box's row,
               which at phone width left the box ~117px with its hint cut off. */}
-          <button type="button" className="va-tool" onClick={() => setCamera("consent")} aria-label={t.showSkin} title={t.showSkin}>
+          <button type="button" className="va-tool" onClick={() => setCamera("consent")} disabled={photoReview} aria-label={t.showSkin} title={t.showSkin}>
             <Camera size={20} />
           </button>
           <button

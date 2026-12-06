@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PHOTO_REVIEW, rateLimit } from "@/lib/rate-limit";
 import { chatCompletionParameters, httpModelErrorType, logModelFailure, resolveChatModel, transportModelErrorType } from "@/lib/openai-models";
+import { normaliseAdvisorText } from "@/services/advisor-wording";
 import { runSafetyTriage } from "@/services/safety-triage";
 import { jsonError, parseJson, RequestValidationError } from "../../_shared";
 
@@ -89,7 +90,7 @@ export async function POST(request: Request) {
   if (!apiKey) return jsonError("Photo review is not configured.", 503);
 
   const model = resolveChatModel(process.env.OPENAI_VISION_MODEL);
-  const observationLanguage = input.language === "ar" ? "Write the observation phrases in Arabic." : "";
+  const observationLanguage = input.language === "ar" ? "Write all observation phrases and the shows description in Arabic. Use a neutral noun phrase for shows, such as لوحة مفاتيح. Keep JSON keys and enum values in English." : "";
   let upstreamStatus: number | null = null;
 
   try {
@@ -155,7 +156,7 @@ export async function POST(request: Request) {
     // told it is a keyboard. "I couldn't read that clearly. Try better light"
     // is both untrue and the reason they stop trusting the rest of it.
     if (subject === "not-skin") {
-      const shows = typeof parsed.shows === "string" ? parsed.shows.trim().slice(0, 60) : "";
+      const shows = typeof parsed.shows === "string" ? normaliseAdvisorText(parsed.shows.trim().slice(0, 60)) : "";
       return NextResponse.json({ usable: true, notSkin: true, shows, observations: [], concerns: [] });
     }
     if (parsed.usable === false) {

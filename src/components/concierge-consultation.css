@@ -152,3 +152,27 @@
 }
 .cc-consent-yes:hover { opacity: 0.92; }
 .cc-consent-more { display: block; margin-top: 12px; text-align: center; font-size: 13px; color: var(--cc-soft); text-decoration: underline !important; }
+
+.cc-data-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 8px; font-size: 11px; }
+.cc-data-controls a, .cc-data-controls button { color: #565047; text-decoration: underline; text-underline-offset: 3px; }
+.cc-data-controls button { background: none; border: 0; font: inherit; padding: 2px; cursor: pointer; }
+.cc-inapp { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+.cc-inapp .cc-bar { flex: none; padding: 8px 14px; }
+.cc-inapp .cc-brand-mark { width: 30px; height: 30px; }
+.cc-inapp .cc-stage { width: 100%; flex: 1; min-height: 0; padding: 10px 12px 8px; }
+.cc-inapp .cc-kicker { margin: 0 0 4px; font-size: 10px; }
+.cc-inapp .cc-title { margin: 0 0 6px; font-size: 24px; line-height: 1.2; }
+.cc-inapp .cc-lead { margin: 0 0 8px; font-size: 12px; line-height: 1.35; }
+.cc-inapp .cc-consent { margin: 6px 0 0; padding: 12px; }
+.cc-inapp .cc-consent h2 { margin: 0 0 6px; font-size: 17px; }
+.cc-inapp .cc-consent p { font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
+.cc-inapp .cc-consent-yes { padding: 10px; }
+.cc-inapp .cc-consent-more { margin-top: 8px; font-size: 12px; }
+.cc-inapp .cc-disclaimer { margin-top: 6px; font-size: 10px; line-height: 1.3; }
+.cc-inapp.cc-active .cc-lead, .cc-inapp.cc-active .cc-kicker { display: none; }
+.cc-inapp .va { flex: 1; height: auto; min-height: 0; }
+.cc-inapp .va-head { padding: 6px 10px; }
+.cc-inapp .va-thread { min-height: 45px; padding: 8px; }
+.cc-inapp .va-dock { gap: 5px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.cc-inapp .va-dock-extras { max-height: 100px; }
+.cc-inapp .cc-data-controls { flex: none; margin-top: 5px; line-height: 1.3; }

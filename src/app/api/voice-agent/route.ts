@@ -1,4 +1,5 @@
 import { withBudget } from "@/services/llm/budget";
+import { pregnancyRoutineNote, routineUsage } from "@/services/routine-copy";
 import { NextResponse } from "next/server";
 import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
@@ -532,6 +533,16 @@ export async function POST(request: Request) {
     // here; the handler below acts only when the catalogue actually matches.
     // Never while the allergen list or the body-area answer is open: "what
     // about my hands" is an answer to the question, not a shopping query.
+    // A usage question refers to the displayed IDs and must not rebuild the routine.
+    const usageQuestion = routineSettled && /\b(?:how (?:do|should|can) I (?:use|apply)|how (?:often|many times)|when (?:do|should|can) I (?:use|apply)|daily|twice a day)\b|كيف (?:أستخدم|استخدم|أستعمل|استعمل)|كم مرة|متى (?:أستخدم|استخدم)/i.test(input.utterance);
+    if (usageQuestion) {
+      const catalogue = await catalogueForMarket(input.tenantSlug, input.market);
+      const current = catalogue.filter(product => before.lastRoutine?.includes(product.id)).map(product => ({ ...product, step: routineStep(product), slot: "" }));
+      const item = matchRoutineItem(input.utterance, current) ?? (current.length === 1 ? current[0] : null);
+      const line = item ? `${item.name}: ${routineUsage(item.step, lang)}${before.pregnantOrBreastfeeding ? ` ${pregnancyRoutineNote[lang]}` : ""}`
+        : lang === "ar" ? "أي منتج تقصد؟ يُرجى ذكر اسمه أو خطوته في الروتين." : "Which product do you mean? Please name it or its step in the routine.";
+      return NextResponse.json({ reply: await say(line), phase: "asking", slots: before, products: [], language: spoken, rtl: isRtl(spoken) });
+    }
     const productQuery =
       !done && !wantsMore && !newConcern && !adjusting && !awaitingAllergens && !awaitingArea
         ? readProductQuery(input.utterance)
@@ -1423,6 +1434,20 @@ export async function POST(request: Request) {
         spokenReply = `${switchLead}${preface}${shorten(explanation, 420)}`;
         resultParts = speakParts(spoken, spokenReply, copy.anythingElse);
       }
+    }
+
+    if (before.gaveRoutine && !sameAsBefore) {
+      const removed = (before.lastRoutine ?? []).filter(id => !routineIds.includes(id)).map(id => products.find(product => product.id === id)?.name ?? id);
+      const added = faceItems.filter(item => !before.lastRoutine?.includes(item.id)).map(item => item.name);
+      const changes = lang === "ar"
+        ? [removed.length ? `أُزيل: ${removed.join("، ")}.` : "", added.length ? `أُضيف: ${added.join("، ")}.` : ""]
+        : [removed.length ? `Removed: ${removed.join(", ")}.` : "", added.length ? `Added: ${added.join(", ")}.` : ""];
+      spokenReply = `${spokenReply} ${changes.filter(Boolean).join(" ")}`;
+      resultParts = undefined;
+    }
+    if (slots.pregnantOrBreastfeeding) {
+      spokenReply = `${spokenReply} ${pregnancyRoutineNote[lang]}`;
+      if (resultParts) resultParts.push(pregnancyRoutineNote[lang]);
     }
 
     // A fresh routine ends with the door held open. The same-again and

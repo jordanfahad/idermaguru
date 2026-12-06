@@ -16,10 +16,11 @@ export const runtime = "nodejs";
 const ClientLogSchema = z.object({
   event: z.enum([
     "browser-voice-mute", "playback-error", "line-played", "speech-unavailable",
-    "mic-stand-down", "mic-no-audio", "mic-silent",
+    "mic-stand-down", "mic-no-audio", "mic-silent", "transcribe-failed",
   ]),
   // Unknown keys are stripped. No client-supplied strings reach the log.
   detail: z.object({
+    status: z.number().int().min(0).max(599).optional(),
     chars: z.number().int().min(0).max(1_000_000).optional(),
     bytes: z.number().int().min(0).max(10 * 1024 * 1024).optional(),
     ms: z.number().min(0).max(3_600_000).optional(),
@@ -35,7 +36,10 @@ const ClientLogSchema = z.object({
 export async function POST(request: Request) {
   try {
     const input = await parseJson(request, ClientLogSchema);
-    console.log("[voice-client]", input.event, JSON.stringify(input.detail ?? {}));
+    const detail = input.event === "transcribe-failed"
+      ? { status: input.detail?.status, bytes: input.detail?.bytes, ms: input.detail?.ms }
+      : input.detail ?? {};
+    console.log("[voice-client]", input.event, JSON.stringify(detail));
   } catch {
     // Diagnostics are best-effort by definition; malformed ones just vanish.
   }

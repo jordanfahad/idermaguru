@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 import type { LiveConsultationProduct, LiveConsultationVendor } from "@/data/live-consultations";
@@ -97,12 +97,12 @@ export function ConciergeConsultation({
    * after mount (no window on the server); storage can throw in private
    * browsing or a locked-down WebView, which just means asking again.
    */
-  const [aiConsent, setAiConsent] = useState(false);
-  useEffect(() => {
+  const [aiConsent, setAiConsent] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
     try {
       setAiConsent(window.localStorage.getItem(AI_CONSENT_KEY) === "yes");
     } catch {
-      /* ask again */
+      setAiConsent(false);
     }
   }, []);
   const giveConsent = () => {
@@ -114,8 +114,17 @@ export function ConciergeConsultation({
     }
   };
 
+  const withdrawConsent = () => {
+    try { window.localStorage.removeItem(AI_CONSENT_KEY); } catch { /* end this visit regardless */ }
+    setAiConsent(false);
+    setShowForm(false);
+  };
+  const privacyHref = `/privacy-policy?${new URLSearchParams({
+    ...(inApp ? { src: "cicabelle-app" } : {}), lang, country: market,
+  })}`;
+
   return (
-    <div className={`cc${isAr ? " cc-rtl" : ""}`} dir={isAr ? "rtl" : "ltr"}>
+    <div className={`cc${inApp ? " cc-inapp" : ""}${aiConsent ? " cc-active" : ""}${isAr ? " cc-rtl" : ""}`} dir={isAr ? "rtl" : "ltr"}>
       <header className="cc-bar">
         {/* The identity stays wherever this runs; the link out does not.
             Framed, tapping it would navigate the merchant's panel to our
@@ -189,26 +198,28 @@ export function ConciergeConsultation({
               setVisit(next);
             }} />
         ) : null
-        ) : (
+        ) : aiConsent === null ? <div className="cc-loading" aria-busy="true" /> : (
           <section className="cc-consent" aria-labelledby="cc-consent-title">
             <h2 id="cc-consent-title">{tr("Before we start", "قبل أن نبدأ")}</h2>
             <p>
               {tr(
-                "For skincare guidance, we send your messages and any skin photo you choose to add to OpenAI. Voice is converted to text by OpenAI on supported iPhones and iPads, or by your browser's speech service elsewhere. That text goes to OpenAI. OpenAI does not use API data for training by default. Please avoid sharing private information.",
-                "لإرشادك في العناية بالبشرة، نرسل رسائلك وأي صورة لبشرتك تختار إضافتها إلى OpenAI. لتحويل الصوت إلى نص، نستخدم OpenAI على أجهزة iPhone وiPad التي تدعم التسجيل، وخدمة التعرّف على الكلام في المتصفح على الأجهزة الأخرى. ثم نرسل النص إلى OpenAI. لا تستخدم OpenAI بيانات الواجهة البرمجية للتدريب افتراضياً. يُرجى تجنّب مشاركة معلومات خاصة.",
+                "Messages and optional skin photos go to OpenAI for skincare guidance. Voice becomes text through OpenAI on supported iPhones and iPads, or your browser's speech service elsewhere. The text goes to OpenAI. OpenAI does not train on this content by default. Please avoid private details.",
+                "تُرسل الرسائل وصور البشرة الاختيارية إلى OpenAI لإرشادات العناية بالبشرة. يُحوَّل الصوت إلى نص عبر OpenAI على أجهزة iPhone وiPad المدعومة، أو خدمة الكلام في المتصفح على غيرها. يُرسل النص إلى OpenAI، التي لا تستخدم هذا المحتوى للتدريب افتراضياً. يُرجى تجنّب التفاصيل الخاصة.",
               )}
             </p>
             <button type="button" className="cc-consent-yes" onClick={giveConsent}>
               {tr("I agree, let's start", "أوافق، لنبدأ")}
             </button>
-            <a className="cc-consent-more" onClick={rememberConsultationReturn} href={`/privacy-policy?${new URLSearchParams({
-              ...(inApp ? { src: "cicabelle-app" } : {}), lang, country: market,
-            })}`}>
+            <a className="cc-consent-more" onClick={rememberConsultationReturn} href={privacyHref}>
               {tr("How we handle your data", "كيف نتعامل مع بياناتك")}
             </a>
           </section>
         )}
 
+        {aiConsent ? <div className="cc-data-controls">
+          <a onClick={rememberConsultationReturn} href={privacyHref}>{tr("How we handle your data", "كيف نتعامل مع بياناتك")}</a>
+          <button type="button" onClick={withdrawConsent}>{tr("Stop using AI chat on this device", "إيقاف دردشة الذكاء الاصطناعي على هذا الجهاز")}</button>
+        </div> : null}
         <p className="cc-disclaimer">
           {tr(
             "Cosmetic, over-the-counter guidance only, not a diagnosis or a substitute for medical care.",

@@ -313,9 +313,9 @@
   margin: 1px 0 0; font-size: 11.5px; color: var(--va-soft); line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+.va-pregnancy-note { font-size: 13px; line-height: 1.45; color: #79411c; padding: 10px; background: #fff4e8; border-radius: 8px; }
 .va-rx-caution {
   margin: 4px 0 0; font-size: 11px; line-height: 1.35; color: #8a4a1f;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 /* When a step tends to show. A routine of four products and no sense of what
    any of them does, or when, is the question a shopper is actually asking. */
