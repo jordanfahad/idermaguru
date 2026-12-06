@@ -30,10 +30,10 @@ export default async function PrivacyPolicyPage({ params }: {
         {privacySections.map((section) => (
           <article className="content-card" key={section.title}>
             <h2 lang={language} dir={isAr ? "rtl" : "ltr"}>{isAr ? section.arTitle : section.title}</h2>
-            <p lang={language} dir={isAr ? "rtl" : "ltr"}>{isAr ? section.arBody : section.body}{section.link ? <> <a href={section.link.href}>{isAr ? section.link.ar : section.link.en}</a></> : null}</p>
+            <p lang={language} dir={isAr ? "rtl" : "ltr"}>{isAr ? section.arBody : section.body}{section.link ? <> <>{inApp ? <span>{isAr ? section.link.ar : section.link.en}</span> : <a style={{ textDecoration: "underline", textUnderlineOffset: "3px" }} href={section.link.href}>{isAr ? section.link.ar : section.link.en}</a>}</></> : null}</p>
             <hr />
             <h2 lang={isAr ? "en" : "ar"} dir={isAr ? "ltr" : "rtl"}>{isAr ? section.title : section.arTitle}</h2>
-            <p lang={isAr ? "en" : "ar"} dir={isAr ? "ltr" : "rtl"}>{isAr ? section.body : section.arBody}{section.link ? <> <a href={section.link.href}>{isAr ? section.link.en : section.link.ar}</a></> : null}</p>
+            <p lang={isAr ? "en" : "ar"} dir={isAr ? "ltr" : "rtl"}>{isAr ? section.body : section.arBody}{section.link ? <> <>{inApp ? <span>{isAr ? section.link.en : section.link.ar}</span> : <a style={{ textDecoration: "underline", textUnderlineOffset: "3px" }} href={section.link.href}>{isAr ? section.link.en : section.link.ar}</a>}</></> : null}</p>
           </article>
         ))}
       </section>

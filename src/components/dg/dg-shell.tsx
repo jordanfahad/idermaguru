@@ -107,7 +107,7 @@ export function DgShell({ children }: { children: ReactNode }) {
           </div>
           <div className="wrap foot-base">
             <span>© 2026 DermaGuru. {tr("All rights reserved.", "جميع الحقوق محفوظة.")}</span>
-            <span>{tr("Educational beauty guidance — not a medical device.", "إرشادات تجميلية تثقيفية — ليست جهازاً طبياً.")}</span>
+            <span>{tr("Educational beauty guidance, not a medical device.", "إرشادات تجميلية تثقيفية، ليست جهازاً طبياً.")}</span>
           </div>
         </footer>
       </div>

@@ -15,9 +15,9 @@ export const privacySections: PrivacySection[] = [
   },
   {
     title: "AI processing by OpenAI",
-    body: "The skin advice chat asks for permission before sending your messages or an optional skin photo to OpenAI for guidance. In that chat, nothing is sent to the AI until you agree. You can use the store without opening the chat. OpenAI does not use API data for model training by default.",
+    body: "The skin advice chat asks for permission before sending your messages or an optional skin photo to OpenAI for guidance. In that chat, nothing is sent to the AI until you agree. You can use the store without opening the chat. The homepage advisor, the /advisor page and store widgets also send what you type or say to OpenAI, without a separate consent step. OpenAI does not use this content for model training by default.",
     arTitle: "المعالجة بالذكاء الاصطناعي عبر OpenAI",
-    arBody: "تطلب دردشة نصائح البشرة إذنك قبل إرسال رسائلك أو صورة لبشرتك تختار إضافتها إلى OpenAI لتقديم الإرشاد. في هذه الدردشة، لا نرسل شيئاً إلى الذكاء الاصطناعي قبل موافقتك. ويمكنك التسوق دون فتح الدردشة. لا تستخدم OpenAI بيانات الواجهة البرمجية لتدريب النماذج افتراضياً.",
+    arBody: "تطلب دردشة نصائح البشرة إذنك قبل إرسال رسائلك أو صورة لبشرتك تختار إضافتها إلى OpenAI لتقديم الإرشاد. في هذه الدردشة، لا نرسل شيئاً إلى الذكاء الاصطناعي قبل موافقتك. ويمكنك التسوق دون فتح الدردشة. يرسل مستشار الصفحة الرئيسية وصفحة /advisor وأدوات المستشار في المتاجر أيضاً ما تكتبه أو تقوله إلى OpenAI، دون خطوة موافقة منفصلة. لا تستخدم OpenAI هذا المحتوى لتدريب النماذج افتراضياً.",
   },
   {
     title: "How photos are handled",
@@ -27,9 +27,15 @@ export const privacySections: PrivacySection[] = [
   },
   {
     title: "Voice processing",
-    body: "On iPhones and iPads that support recording, voice recordings go to OpenAI to turn speech into text. Other browsers use their own speech recognition service, which may process audio remotely, such as Google's service in Chrome. The resulting text goes to OpenAI for guidance. Spoken replies use OpenAI or your browser's speech service.",
+    body: "In the skin advice chat, on iPhones and iPads that support recording, voice recordings go to OpenAI to turn speech into text. Other browsers use their own speech recognition service, which may process audio remotely, such as Google's service in Chrome. The resulting text goes to OpenAI for guidance. Spoken replies use OpenAI or your browser's speech service. The web questionnaire microphone uses your browser's speech recognition service.",
     arTitle: "كيف نعالج الصوت",
-    arBody: "على أجهزة iPhone وiPad التي تدعم التسجيل، نرسل التسجيل الصوتي إلى OpenAI لتحويله إلى نص. أما المتصفحات الأخرى فتستخدم خدمة التعرّف على الكلام الخاصة بها، وقد تعالج الصوت على خوادم خارج جهازك، مثل خدمة Google في Chrome. ثم نرسل النص إلى OpenAI لتقديم الإرشاد. ولتشغيل الردود صوتياً، نستخدم OpenAI أو خدمة النطق في متصفحك.",
+    arBody: "في دردشة نصائح البشرة، نرسل التسجيل الصوتي على أجهزة iPhone وiPad التي تدعم التسجيل إلى OpenAI لتحويله إلى نص. أما المتصفحات الأخرى فتستخدم خدمة التعرّف على الكلام الخاصة بها، وقد تعالج الصوت على خوادم خارج جهازك، مثل خدمة Google في Chrome. ثم نرسل النص إلى OpenAI لتقديم الإرشاد. ولتشغيل الردود صوتياً، نستخدم OpenAI أو خدمة النطق في متصفحك. أما ميكروفون الاستبيان على الموقع فيستخدم خدمة التعرّف على الكلام في متصفحك.",
+  },
+  {
+    title: "Store product information",
+    body: "Product prices load from the store's Shopify platform, and images load from its image delivery network (CDN).",
+    arTitle: "معلومات منتجات المتجر",
+    arBody: "تُحمّل أسعار المنتجات من منصة Shopify الخاصة بالمتجر، والصور من شبكة توصيل الصور التابعة لها.",
   },
   {
     title: "Merchant analytics",
@@ -45,16 +51,16 @@ export const privacySections: PrivacySection[] = [
   },
   {
     title: "OpenAI retention",
-    body: "OpenAI normally keeps API safety logs for up to 30 days, with legal and safety exceptions. Transcription audio is not retained. Other temporary storage and image review exceptions are described in OpenAI's data controls.",
+    body: "OpenAI normally keeps safety logs for content sent through this service for up to 30 days, with legal and safety exceptions. Transcription audio is not retained. Other temporary storage and image review exceptions are described in OpenAI's data controls.",
     arTitle: "مدة احتفاظ OpenAI بالبيانات",
-    arBody: "تحتفظ OpenAI عادةً بسجلات أمان الواجهة البرمجية لمدة تصل إلى 30 يوماً، مع استثناءات قانونية وأمنية. ولا تحتفظ بالصوت المرسل لتحويله إلى نص. توضح ضوابط بيانات OpenAI حالات التخزين المؤقت الأخرى والاستثناءات المتعلقة بمراجعة الصور.",
+    arBody: "تحتفظ OpenAI عادةً بسجلات أمان المحتوى المرسل عبر هذه الخدمة لمدة تصل إلى 30 يوماً، مع استثناءات قانونية وأمنية. ولا تحتفظ بالصوت المرسل لتحويله إلى نص. توضح ضوابط بيانات OpenAI حالات التخزين المؤقت الأخرى والاستثناءات المتعلقة بمراجعة الصور.",
     link: { href: "https://developers.openai.com/api/docs/guides/your-data", en: "OpenAI data controls", ar: "ضوابط بيانات OpenAI" },
   },
   {
     title: "Your device and consent",
-    body: "To stop using the AI, close the chat. To reset your chat consent choice and saved products, clear this site's data in your browser or app settings, where available. An opening question is kept in this tab's history and temporary storage so a visit to the privacy page does not lose it or send it twice. The web questionnaire also keeps recent searches on your device.",
+    body: "To withdraw chat consent, use Stop using AI chat on this device below the chat. To reset saved products too, clear this site's data in your browser or app settings, where available. The question you arrived with is kept in this tab's history and temporary storage so a visit to the privacy page does not lose it or send it twice. The web questionnaire also keeps recent searches on your device.",
     arTitle: "بيانات جهازك وخيار الموافقة",
-    arBody: "للتوقف عن استخدام الذكاء الاصطناعي، أغلق الدردشة. ولإعادة ضبط موافقتك والمنتجات المحفوظة، امسح بيانات هذا الموقع من إعدادات المتصفح أو التطبيق إذا كان هذا الخيار متاحاً. نحتفظ بالسؤال الافتتاحي في سجل التبويب وتخزينه المؤقت حتى لا يضيع أو يُرسل مرتين عند زيارة صفحة الخصوصية. ويحفظ الاستبيان على الموقع عمليات البحث الأخيرة على جهازك أيضاً.",
+    arBody: "لسحب موافقتك، استخدم خيار إيقاف دردشة الذكاء الاصطناعي على هذا الجهاز أسفل الدردشة. ولإعادة ضبط المنتجات المحفوظة أيضاً، امسح بيانات هذا الموقع من إعدادات المتصفح أو التطبيق إذا توفر هذا الخيار. نحتفظ بالسؤال الذي بدأت به في سجل التبويب وتخزينه المؤقت حتى لا يضيع أو يُرسل مرتين عند زيارة صفحة الخصوصية. ويحفظ الاستبيان على الموقع عمليات البحث الأخيرة على جهازك أيضاً.",
   },
   {
     title: "Privacy questions and deletion requests",
