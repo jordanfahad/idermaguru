@@ -1506,6 +1506,9 @@ export function updateSlots(slots: AgentSlots, utterance: string, lang: AgentLan
     }
   }
 
+  // A volunteered answer already has a slot. Appending "oily" after harvesting
+  // the skin type would incorrectly turn a placed answer into unread free text.
+  if (gained) return next;
   // Otherwise it is more detail about the concern.
   next.mainConcern = `${next.mainConcern}. ${text}`;
   return next;

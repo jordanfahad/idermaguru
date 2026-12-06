@@ -333,6 +333,7 @@ class OpenAICompatibleProvider implements LLMProvider {
     let response: Response;
     try {
       response = await fetch(this.endpoint, {
+        signal: AbortSignal.timeout(10_000),
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -366,8 +367,8 @@ class OpenAICompatibleProvider implements LLMProvider {
     let payload: { choices?: { finish_reason?: string; message?: { content?: string; refusal?: string } }[] };
     try {
       payload = await response.json();
-    } catch {
-      return invalidResponse("invalid_response");
+    } catch (error) {
+      return invalidResponse(transportModelErrorType(error) === "timeout_error" ? "timeout_error" : "invalid_response");
     }
     const choice = payload?.choices?.[0];
     // Preserve an explicit escalation even in a partial object or a completion

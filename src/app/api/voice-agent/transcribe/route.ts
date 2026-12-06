@@ -57,6 +57,7 @@ export async function POST(request: Request) {
   let upstreamStatus: number | null = null;
   try {
     const response = await fetch("https://api.openai.com/v1/audio/transcriptions", {
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}` },
       body: form,
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
     const text = typeof payload.text === "string" ? payload.text.trim() : "";
     return NextResponse.json({ text });
   } catch (error) {
-    logModelFailure("STT", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
+    logModelFailure("STT", model, upstreamStatus, upstreamStatus === null || transportModelErrorType(error) === "timeout_error" ? transportModelErrorType(error) : "invalid_response");
     return NextResponse.json({ error: "Transcription unavailable." }, { status: 502 });
   }
 }

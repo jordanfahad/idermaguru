@@ -94,6 +94,7 @@ export async function POST(request: Request) {
 
   try {
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      signal: AbortSignal.timeout(20_000),
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -197,7 +198,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     // JSON and transport errors may contain upstream text, including image data.
-    logModelFailure("vision", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
+    logModelFailure("vision", model, upstreamStatus, upstreamStatus === null || transportModelErrorType(error) === "timeout_error" ? transportModelErrorType(error) : "invalid_response");
     return jsonError("Could not review the photo.", 502);
   }
 }

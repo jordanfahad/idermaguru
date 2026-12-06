@@ -117,6 +117,7 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
     if (Number.isFinite(speed) && speed > 0) body.speed = speed;
 
     const response = await fetch("https://api.openai.com/v1/audio/speech", {
+      signal: AbortSignal.timeout(15_000),
       method: "POST",
       headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
       body: JSON.stringify(body),
@@ -128,19 +129,36 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
       return jsonError("Speech synthesis unavailable.", 502);
     }
 
+    // Streaming can time out after the headers have already been returned.
+    // Log at the shared source before teeing, so a cache miss logs only once.
+    const reader = response.body.getReader();
+    const audioStream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        try {
+          const { done, value } = await reader.read();
+          if (done) controller.close();
+          else controller.enqueue(value);
+        } catch (error) {
+          logModelFailure("TTS", model, upstreamStatus, transportModelErrorType(error));
+          controller.error(error);
+        }
+      },
+      cancel(reason) { return reader.cancel(reason); },
+    });
+
     // Cache the fixed lines only — but decided by which door the request came
     // through, not by how long the line is. A 200-character rule meant the
     // longest fixed lines were the ones never cached: the referral, the
     // emergency message, the intimate-area answer. Those are said to a shopper
     // who is worried, and they were the slowest lines in the product.
     if (!cacheable) {
-      return new NextResponse(response.body, {
+      return new NextResponse(audioStream, {
         status: 200,
         headers: { "content-type": "audio/mpeg", "cache-control": "no-store", "x-cache": "miss" },
       });
     }
 
-    const [toClient, toCache] = response.body.tee();
+    const [toClient, toCache] = audioStream.tee();
     void collect(toCache)
       .then((audio) => {
         // 83 fixed lines per language, so 64 evicted the set it exists to hold.
@@ -160,7 +178,7 @@ async function synthesise(text: string, language: "en" | "ar" | undefined, cache
       },
     });
   } catch (error) {
-    logModelFailure("TTS", model, upstreamStatus, upstreamStatus === null ? transportModelErrorType(error) : "invalid_response");
+    logModelFailure("TTS", model, upstreamStatus, upstreamStatus === null || transportModelErrorType(error) === "timeout_error" ? transportModelErrorType(error) : "invalid_response");
     return jsonError("Speech synthesis unavailable.", 502);
   }
 }

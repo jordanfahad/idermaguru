@@ -31,14 +31,19 @@ describe("existing model reader coverage", () => {
     await ask(utterance);
     expect(read).not.toHaveBeenCalled();
   });
-  it("does not read ordinary intake answers or answers that only change a miss counter", async () => {
+  it("leaves ordinary intake answers alone but reads answers that increment misses", async () => {
     const read = reader();
     await ask("oily", { mainConcern: "dark spots", askedSkinType: true });
-    let payload = await ask("my skin is puzzling", { mainConcern: "dark spots", askedSkinType: true });
-    expect(payload.slots.misses).toBe(1);
-    payload = await ask("my skin is puzzling", payload.slots);
-    expect(payload.slots.skinTypeUnknown).toBe(true);
     expect(read).not.toHaveBeenCalled();
+    const payload = await ask("my skin is puzzling", { mainConcern: "dark spots", askedSkinType: true });
+    expect(payload).toMatchObject({ phase: "referral", products: [], safetyLevel: "REFER_CLINIC" });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+  it("reads free text appended to the concern while a safety question is open", async () => {
+    const read = reader();
+    const payload = await ask("my skin grows tiny little horns", { mainConcern: "dark spots", askedPregnancy: true });
+    expect(payload.phase).toBe("referral");
+    expect(read).toHaveBeenCalledTimes(1);
   });
   it("honours and retains the reader's concern on a repeated unchanged adjustment", async () => {
     const read = reader();

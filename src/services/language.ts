@@ -1,3 +1,4 @@
+import { withBudget } from "@/services/llm/budget";
 import type { LLMProvider } from "@/services/llm/provider";
 
 /**
@@ -95,14 +96,14 @@ export async function localise(
   provider: LLMProvider,
 ): Promise<string> {
   if (!text.trim() || code === "en" || code === "ar") return text;
-  if ((provider.lastUsedId ?? provider.id) === "mock") return text;
+  if (provider.id === "mock") return text;
 
   const key = `${code}:${text}`;
   const cached = translations.get(key);
   if (cached) return cached;
 
   try {
-    const translated = await provider.generateAssistantMessage({
+    const translated = await withBudget(provider.generateAssistantMessage({
       messages: [
         {
           role: "system",
@@ -115,8 +116,9 @@ export async function localise(
       ],
       approvedProducts: [],
       safety: { level: "LOW", reasons: [], recommendationAllowed: true },
-    });
+    }), 4_000, undefined, "localise");
 
+    if (translated === undefined || (provider.lastUsedId ?? provider.id) === "mock") return text;
     const clean = translated.trim();
     // A model that returns something wildly longer has editorialised; keep ours.
     if (!clean || clean.length > text.length * 3) return text;

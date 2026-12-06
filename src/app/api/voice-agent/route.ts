@@ -1,3 +1,4 @@
+import { withBudget } from "@/services/llm/budget";
 import { NextResponse } from "next/server";
 import { ADVISOR_WORDING_RULES, normaliseAdvisorText } from "@/services/advisor-wording";
 import { z } from "zod";
@@ -583,10 +584,7 @@ export async function POST(request: Request) {
         leadIn = copy.offTopicLetGo;
         question = undefined;
       } else {
-        // Name what they actually raised before redirecting, so the bridge
-        // reads as listening rather than a canned refusal.
-        const topic = await withBudget(summariseTopic(input.utterance, lang), READING_BUDGET_MS, "");
-        leadIn = topic ? copy.offTopicBridge(topic) : copy.aside.offtopic;
+        leadIn = copy.aside.offtopic;
       }
       const line = question ? `${leadIn} ${question}` : leadIn;
 
@@ -988,8 +986,9 @@ export async function POST(request: Request) {
       RICH_REPLIES && firstDescription && !slots.skinType
         ? withBudget(
             getLLMProvider().summarizeIntake([{ role: "user", content: input.utterance }]),
-            READING_BUDGET_MS,
+            ENRICHMENT_BUDGET_MS,
             null,
+            "summarizeIntake",
           )
         : Promise.resolve(null),
       empathise(input.utterance, lang, firstDescription),
@@ -1011,13 +1010,20 @@ export async function POST(request: Request) {
     // breastfeeding goat" set a safety slot, because both contain words the
     // patterns recognise. A reader that understands the sentence catches what a
     // vocabulary cannot.
-    if (misheard) {
+    const unplacedAnswer = Boolean(input.utterance.trim()) && (
+      misheard || (slots.misses ?? 0) > (before.misses ?? 0) ||
+      (!before.skinTypeUnknown && Boolean(slots.skinTypeUnknown)) ||
+      (!before.bodyAreaUnknown && Boolean(slots.bodyAreaUnknown)) ||
+      (Boolean(before.mainConcern) && !newConcern && slots.mainConcern !== before.mainConcern)
+    );
+    if (unplacedAnswer) {
       const provider = getLLMProvider();
       const asked = nextQuestion(before, lang)?.question ?? copy.askConcern;
       const reading = await withBudget(
         provider.readAnswer(asked, input.utterance),
         READING_BUDGET_MS,
         UNREADABLE_ANSWER,
+        "readAnswer",
       );
 
       // Escalation only ever tightens: the model can raise a concern the
@@ -1307,7 +1313,7 @@ export async function POST(request: Request) {
     const [{ routine: recommendation, rebuilt }, explanation] = await Promise.all([
       inStockRoutine(plan, draftRoutine),
       RICH_REPLIES && usingRealModel && lang === "en" && draftRoutine.items.length
-        ? withBudget(provider.explainRecommendations(profile, draftRoutine, safety), EXPLAIN_BUDGET_MS, "")
+        ? withBudget(provider.explainRecommendations(profile, draftRoutine, safety), EXPLAIN_BUDGET_MS, "", "explainRecommendations")
         : Promise.resolve(""),
     ]);
 
@@ -1471,7 +1477,8 @@ async function inStockRoutine(
  */
 const STOCK_BUDGET_MS = 500;
 const EXPLAIN_BUDGET_MS = 1300;
-const READING_BUDGET_MS = 800;
+const READING_BUDGET_MS = 2500;
+const ENRICHMENT_BUDGET_MS = 800;
 
 /**
  * Whether the optional model enrichments run at all.
@@ -1533,36 +1540,14 @@ async function empathise(utterance: string, lang: AgentLang, opening: boolean): 
       approvedProducts: [],
       safety: safe,
     }),
-    READING_BUDGET_MS,
+    ENRICHMENT_BUDGET_MS,
     "",
+    "empathise",
   );
 
   const reaction = usableReaction(written);
   if (!reaction) return "";
   return validateAssistantTextForSafety(reaction, safe).recommendationAllowed ? reaction : "";
-}
-
-/**
- * Caps how long an optional model call may hold up a reply.
- *
- * Every LLM call in a turn is an enrichment — the deterministic backbone
- * already has an answer ready. A slow or retrying provider used to add seconds
- * of dead air before the advisor said anything, so past the budget we simply
- * take the fallback and move on.
- */
-function withBudget<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(fallback), ms);
-    work
-      .then((value) => {
-        clearTimeout(timer);
-        resolve(value);
-      })
-      .catch(() => {
-        clearTimeout(timer);
-        resolve(fallback);
-      });
-  });
 }
 
 /**
@@ -2065,38 +2050,6 @@ function pickBodyProducts(
         sponsored: false,
       };
     });
-}
-
-/**
- * A two or three word label for whatever the shopper raised, used to redirect
- * by name ("It sounds like you're asking about a leg pain") rather than with a
- * blanket refusal. Falls back to nothing when no model is configured, and the
- * caller then uses the generic line.
- */
-async function summariseTopic(utterance: string, lang: AgentLang): Promise<string> {
-  const provider = getLLMProvider();
-  if ((provider.lastUsedId ?? provider.id) === "mock") return "";
-  try {
-    const label = await provider.generateAssistantMessage({
-      messages: [
-        {
-          role: "system",
-          content:
-            "Reply with a two-to-four word noun phrase naming the topic of the user's message, " +
-            "lowercase, no punctuation, no quotes. Examples: \"a leg pain\", \"tomorrow's weather\", " +
-            "\"last night's football\". Reply with the phrase only.\n" + ADVISOR_WORDING_RULES,
-        },
-        { role: "user", content: utterance },
-      ],
-      approvedProducts: [],
-      safety: { level: "LOW", reasons: [], recommendationAllowed: true },
-    });
-    const clean = label.trim().replace(/^["'\u201c]|["'\u201d.]$/g, "").toLowerCase();
-    void lang;
-    return clean.length > 2 && clean.split(/\s+/).length <= 5 ? clean : "";
-  } catch {
-    return "";
-  }
 }
 
 function shorten(text: string, max = 90) {
