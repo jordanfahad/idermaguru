@@ -59,7 +59,7 @@ describe("one column, one scroller", () => {
     // A reply that lands below the fold looks like nothing happened — the
     // original complaint, in four words. `focus` too: the product card lands
     // at the TOP of the thread and pushes everything below it down.
-    expect(advisor).toMatch(/panel\.scrollTop = panel\.scrollHeight;\s*pinnedRef\.current = true;\s*\}, \[turns, interim, products, phase, focus\]\)/);
+    expect(advisor).toMatch(/panel\.scrollTop = panel\.scrollHeight;\s*pinnedRef\.current = true;\s*\}, \[turns, interim, products, phase, focus, photoReview\]\)/);
   });
 
   it("stays at the bottom when the thread shrinks rather than grows", () => {
