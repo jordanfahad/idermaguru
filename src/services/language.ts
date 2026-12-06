@@ -31,6 +31,9 @@ const LANGUAGE_NAMES: Record<string, string> = {
   ms: "Malay", tl: "Tagalog", tr: "Turkish",
 };
 const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
+const ARABIC_ONLY_LETTERS = /[ةيكىؤئ]/;
+const PLEASANTRY = /^(?:merci(?: beaucoup)?|bonjour|bonsoir|gracias|muchas gracias|obrigad[oa]|danke(?: schön)?|ciao|grazie(?: mille)?|salamat(?: po)?)[.!?, ]*$/i;
+const FOREIGN_LATIN = /\b(?:je|j'ai|peau|grasse|sèche|seche|mes|mon|ma|très|tres|visage|allergies? aux|por favor|tengo|quiero|necesito|piel|rostro|mejilla|una|mis|estoy|sangra|minha|pele|tenho|meu|muito|ich|meine?|haut|habe|gesicht|und|sono|pelle|vorrei|mia|viso|saya|kulit|wajah|sangat|mukha|tig[hy]awat|ako|ng|ang|ko|sa|cildim|cilt|yüz|ana|3ndi|3indi|3yooni|7boob|wajhi|bashrti|bshrti|khat|a7mar|da5al|3eni|aftahha|kif|asta5dem|mafi|bdi|mot)\b|[àâæçèéêëìíîïñòóôöùúûüýÿğışœ]/iu;
 const PERSIAN_STRUCTURE = /(?<!\p{L})(?:پوست(?:م)?|خیلی|شده|است|که|نیست|نیستم|هستم|برای|روی|دارم|ندارم|دارد|می[‌ ]?(?:کنم|کند|شود|خواهم))(?!\p{L})/gu;
 const PERSIAN_ANSWER = /^(?:نه|بله|چرب|خشک|هیچی|ندارم|نه[،, ]+باردار نیستم)[.!؟?]*$/u;
 const URDU_EVIDENCE = /(?:مجھے|میر[ےی]|چاہیے|ہے|ہیں|نہیں|کیسے)/u;
@@ -64,6 +67,7 @@ export function detectLanguage(text: string): LanguageCode {
 
 function languageText(text: string): string {
   return text.replace(/https?:\/\/\S+|www\.\S+/giu, " ")
+    .replace(/\b(?:order\s+)?(?=[A-Z0-9-]*\d)[A-Z][A-Z0-9-]{4,}\b/g, " ")
     .replace(/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu, " ")
     .replace(/(?<![\p{L}\p{N}])(?:[\p{L}\p{N}-]+\.)+[\p{L}]{2,}(?:\/\S*)?/gu, " ")
     .replace(/[‘’ʼ]/g, "'").trim();
@@ -73,6 +77,7 @@ function languageText(text: string): string {
 export function conversationLanguage(text: string, previous?: LanguageCode): LanguageCode {
   const clean = languageText(text);
   if (!clean) return previous ?? "en";
+  if ((previous === "fa" || previous === "ur") && ARABIC_SCRIPT.test(clean) && !ARABIC_ONLY_LETTERS.test(clean)) return previous;
   if (previous === "fa" && (PERSIAN_ANSWER.test(clean) || /پوست|صورتم|باردار|خونریزی|کرده|کشیدن/.test(clean))) return "fa";
   if (previous === "ur" && /چکنی|جی|میرا|نہیں|میرے|مجھے/.test(clean)) return "ur";
   const detected = detectLanguage(clean);
@@ -86,20 +91,20 @@ export function keepsSessionLanguage(text: string): boolean {
   const clean = languageText(text);
   if (!/^[\p{Script=Latin}\p{M}\p{N}\s'’",.!?%()+-]*$/u.test(clean)) return false;
   const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
-  return SHORT_ANSWER.test(clean) || words.length <= 1 || (words.length <= 8 && words.every(word => /^[A-Z0-9]/.test(word) || /^(?:de|du|la|le|the|of|and)$/i.test(word)));
+  return SHORT_ANSWER.test(clean) || PLEASANTRY.test(clean) || words.length <= 1 || (words.length <= 8 && words.every(word => /^[A-Z0-9]/.test(word) || /^(?:de|du|la|le|the|of|and|ml|g|mg|spf|per|day|x)$/i.test(word)));
 }
 
-/** Uncertain Latin prose goes to the translator, which supplies the language too. */
+/** Translate when there is positive foreign-language evidence. */
 export function needsLanguageRead(text: string, language: LanguageCode): boolean {
   const clean = languageText(text);
   if (!clean || /^[\d\s.,%+-]+$/.test(clean)) return false;
-  if (SHORT_ANSWER.test(clean)) return false;
+  if (SHORT_ANSWER.test(clean) || PLEASANTRY.test(clean)) return false;
   if (language !== "en" && language !== "ar") return true;
   if (ARABIC_SCRIPT.test(clean) || confidentlyEnglish(clean) || SHORT_ANSWER.test(clean) || /^(?:dry|oily|sensitive|normal|combination) skin[.! ]*$/i.test(clean)) return false;
   // Product names and single ingredient/slot answers keep the session language.
   const words = clean.match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) ?? [];
-  if (words.length <= 1 || (words.length <= 8 && words.every(word => /^[A-Z0-9]/.test(word)))) return false;
-  return true;
+  if (words.length <= 1 || keepsSessionLanguage(clean)) return false;
+  return FOREIGN_LATIN.test(clean) || /\b(?:muka|aku|berjerawat)\b|[2-9][a-z]|[a-z][2-9][a-z]/i.test(clean);
 }
 
 const translations = new Map<string, string>();
@@ -131,7 +136,7 @@ export async function localise(
           content:
             `Translate the user's message into ${languageName(code)}. It is spoken aloud by a skincare ` +
             `shopping assistant. Keep it natural, warm and the same length. Preserve any product names ` +
-            `and numbers exactly. Use a consistent female advisor voice where grammar requires it; address the shopper neutrally without assuming gender. Reply with the translation only - no quotes, no notes.`,
+            `and numbers exactly. Use a consistent female advisor voice where grammar requires it; address the shopper in a gender-neutral form wherever the language allows. For example, French "Est-ce votre cas ?" and Hindi "आप इन्हें देख लें". Do not assume the shopper's gender or use gendered participles for them. Reply with the translation only - no quotes, no notes.`,
         },
         { role: "user", content: text },
       ],

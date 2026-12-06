@@ -597,6 +597,7 @@
           if (!data) return this.addMsg("refer", t(this.cfg.locale, "error"));
           this.state.gateReferral = data.gateReferral || this.state.gateReferral;
           this.state.language = data.language || this.state.language;
+          if (Array.isArray(data.messages)) this.state.history = data.messages;
           if (data.clearProducts) this.body.querySelectorAll(".cards").forEach((card) => card.remove());
           var blocked = data.safety && data.safety.recommendationAllowed === false;
           var reply = data.message || t(this.cfg.locale, "greeting");

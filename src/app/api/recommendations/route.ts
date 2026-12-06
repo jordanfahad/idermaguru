@@ -1,7 +1,8 @@
 import { pregnancyRoutineNote } from "@/services/routine-copy";
-import { startProductSafety, safetyReadLine, gateLevel } from "@/services/product-safety";
-import { readInboundTurn, TRANSLATION_UNAVAILABLE } from "@/services/inbound-translation";
-import { localise } from "@/services/language";
+import { startProductSafety, safetyReadLine, gateLevel, strongerReferral } from "@/services/product-safety";
+import { readInboundTurn, translationUnavailable } from "@/services/inbound-translation";
+import { conversationLanguage, needsLanguageRead, localise } from "@/services/language";
+import { normaliseAdvisorText } from "@/services/advisor-wording";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { seedTenant } from "@/data/seed-catalog";
@@ -20,7 +21,7 @@ import { jsonError, parseJson, RequestValidationError } from "../_shared";
 const RecommendationSchema = z.object({
   language: z.string().optional(),
   gateReferral: z.enum(["refer", "urgent", "crisis", "eatingDisorder", "child", "infant"]).optional(),
-  messages: z.array(z.object({ role: z.string(), content: z.string() })).optional(),
+  messages: z.array(z.object({ role: z.string(), content: z.string(), english: z.string().optional() })).optional(),
   tenantSlug: z.string().default(seedTenant.slug),
   sessionId: z.string().optional(),
   intake: z
@@ -76,19 +77,22 @@ export async function POST(request: Request) {
       routinePreference: "simple",
     };
     profile.sessionId = input.sessionId;
-    const ownMessages = input.messages?.filter(message => message.role === "user").map(message => message.content) ?? [];
-    const original = [...Object.entries(profile).filter(([key]) => key !== "sessionId").flatMap(([, value]) =>
-      typeof value === "string" ? [value] : Array.isArray(value) ? value.filter(item => typeof item === "string") : []), ...ownMessages].join("\n");
-    const inbound = await readInboundTurn(original, input.language);
+    const ownMessages = input.messages?.filter(message => message.role === "user").map(message => ({ original: message.content, english: message.english })) ?? [];
+    const fields = Object.entries(profile).filter(([key]) => key !== "sessionId").flatMap(([, value]) =>
+      typeof value === "string" ? [value] : Array.isArray(value) ? value.filter(item => typeof item === "string") : []);
+    const original = fields.join("\n");
+    const foreign = fields.filter(text => needsLanguageRead(text, conversationLanguage(text, input.language)));
+    const inbound = foreign.length ? await readInboundTurn(foreign.join("\n"), input.language)
+      : { text: original, language: conversationLanguage(original, input.language) };
     const spoken = inbound?.language ?? input.language ?? "en";
     const translated = inbound?.text;
-    if (translated === undefined) return NextResponse.json({ products: [], items: [], explanation: TRANSLATION_UNAVAILABLE, retryable: true,
-      recommendation: { summary: TRANSLATION_UNAVAILABLE, items: [], safety: { level: "CAUTION", reasons: [], recommendationAllowed: false }, disclosureText: tenant.disclosureText } });
+    if (translated === undefined) return NextResponse.json({ products: [], items: [], explanation: translationUnavailable(spoken), language: spoken, retryable: true,
+      recommendation: { summary: translationUnavailable(spoken), items: [], safety: { level: "CAUTION", reasons: [], recommendationAllowed: false }, disclosureText: tenant.disclosureText } });
     if (spoken !== "en" && spoken !== "ar") {
       profile.mainConcern = translated;
       profile.freeText = translated;
     }
-    activeRead = startProductSafety([{ original, ...(translated !== original ? { english: translated } : {}) }], input.intake ?? profile);
+    activeRead = startProductSafety([...ownMessages, { original, ...(translated !== original ? { english: translated } : {}) }], profile);
 
     const [products, read] = await Promise.all([listTenantProducts(input.tenantSlug), activeRead.result]);
     if (read.pregnancy || read.kind === "pregnancy") profile.pregnantOrBreastfeeding = true;
@@ -113,7 +117,8 @@ export async function POST(request: Request) {
 
     const failed = read.kind === "failed" || read.kind === "timeout" || read.kind === "cancelled";
     const raised = !failed && read.kind !== "pass" && read.kind !== "pregnancy" ? read.kind : undefined;
-    const gateReferral = raised === "urgent" || raised === "crisis" ? raised : input.gateReferral ?? raised;
+    const deterministic = recommendation.safety.level === "URGENT" ? "urgent" : recommendation.safety.level === "REFER_CLINIC" ? "refer" : undefined;
+    const gateReferral = strongerReferral(strongerReferral(input.gateReferral, deterministic), raised);
     if (gateReferral || (failed && recommendation.items.length)) {
       const kind = gateReferral ?? read.kind;
       // A completed read can tighten a deterministic referral, never weaken it.
@@ -125,13 +130,14 @@ export async function POST(request: Request) {
       recommendation.summary = explanation;
     }
     if (profile.pregnantOrBreastfeeding && recommendation.items.length) explanation += ` ${pregnancyRoutineNote[spoken === "ar" ? "ar" : "en"]}`;
-    explanation = await localise(explanation, spoken, provider);
+    explanation = normaliseAdvisorText(await localise(explanation, spoken, provider));
     if (!recommendation.safety.recommendationAllowed) {
       recommendation.summary = explanation;
       recommendation.safety.referralMessage = explanation;
     } else {
-      recommendation.summary = await localise(recommendation.summary, spoken, provider);
+      recommendation.summary = normaliseAdvisorText(await localise(recommendation.summary, spoken, provider));
     }
+    recommendation.items = recommendation.items.map(item => ({ ...item, reason: normaliseAdvisorText(item.reason) }));
     const saved = await saveRecommendation({
       tenantId: tenant.id,
       sessionId: input.sessionId,

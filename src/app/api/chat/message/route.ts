@@ -1,5 +1,6 @@
-import { startProductSafety, safetyReadLine, gateLevel } from "@/services/product-safety";
-import { readInboundTurn, TRANSLATION_UNAVAILABLE } from "@/services/inbound-translation";
+import { startProductSafety, safetyReadLine, gateLevel, strongerReferral } from "@/services/product-safety";
+import { readInboundTurn, translationUnavailable } from "@/services/inbound-translation";
+import { normaliseAdvisorText } from "@/services/advisor-wording";
 import { localise } from "@/services/language";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -22,6 +23,7 @@ const MessageSchema = z.object({
     z.object({
       role: z.enum(["user", "assistant", "system"]),
       content: z.string().min(1).max(2000),
+      english: z.string().max(4000).optional(),
     }),
   ),
 });
@@ -32,14 +34,18 @@ export async function POST(request: Request) {
     const input = await parseJson(request, MessageSchema);
     const messages: { role: "user" | "assistant" | "system"; content: string }[] = [];
     const shopperTurns: { original: string; english?: string }[] = [];
+    const history = input.messages.slice(-40).map(message => ({ ...message }));
+    const latestUser = history.map(message => message.role).lastIndexOf("user");
     let spoken = input.language ?? "en";
-    for (const message of input.messages.slice(-40)) {
+    for (const [index, message] of history.entries()) {
       if (message.role !== "user") { messages.push(message); continue; }
-      const inbound = await readInboundTurn(message.content, spoken);
-      if (!inbound) return NextResponse.json({ message: TRANSLATION_UNAVAILABLE, products: [],
+      const inbound = index === latestUser ? await readInboundTurn(message.content, spoken)
+        : { text: message.english ?? message.content, language: spoken };
+      if (!inbound) return NextResponse.json({ message: translationUnavailable(spoken), products: [], language: spoken, messages: history, retryable: true,
         intake: {}, safety: { level: "CAUTION", reasons: [], recommendationAllowed: false } });
       spoken = inbound.language;
-      messages.push({ ...message, content: inbound.text });
+      if (inbound.text !== message.content) message.english = inbound.text;
+      messages.push({ role: message.role, content: inbound.text });
       shopperTurns.push({ original: message.content, ...(inbound.text !== message.content ? { english: inbound.text } : {}) });
     }
     if (!shopperTurns.length) return NextResponse.json({ message: spoken === "ar" ? "كيف يمكنني مساعدتك في العناية بالبشرة أو الشعر؟" : "How can I help with your skin or hair?", intake: {}, safety: { level: "LOW", reasons: [], recommendationAllowed: true } });
@@ -67,7 +73,9 @@ export async function POST(request: Request) {
     const read = await activeRead.result;
     const failed = read.kind === "failed" || read.kind === "timeout" || read.kind === "cancelled";
     const raised = read.kind !== "pass" && read.kind !== "pregnancy" && !failed ? read.kind : undefined;
-    const gateReferral = raised === "urgent" || raised === "crisis" ? raised : input.gateReferral ?? raised;
+    const shopperSafety = runSafetyTriage({ mainConcern: shopperTurns.map(turn => turn.english ?? turn.original).join("\n") });
+    const deterministic = shopperSafety.level === "URGENT" ? "urgent" : shopperSafety.level === "REFER_CLINIC" ? "refer" : undefined;
+    const gateReferral = strongerReferral(strongerReferral(input.gateReferral, deterministic), raised);
     if (gateReferral || (failed && outputSafety.recommendationAllowed)) {
       message = safetyReadLine(gateReferral ?? read.kind, spoken === "ar" ? "ar" : "en");
       outputSafety.level = gateLevel(gateReferral ?? read.kind);
@@ -80,11 +88,12 @@ export async function POST(request: Request) {
       const routine = tenant ? buildRecommendations({ tenantId: tenant.id, products, profile, safety: runSafetyTriage(profile) }) : null;
       message = `${routine?.items.map(item => item.product.name).join(", ") || ""}. ${pregnancyRoutineNote[spoken === "ar" ? "ar" : "en"]}`;
     }
-    message = await localise(message, spoken, provider);
+    message = normaliseAdvisorText(await localise(message, spoken, provider));
     if (!outputSafety.recommendationAllowed) outputSafety.referralMessage = message;
     return NextResponse.json({
       gateReferral,
       language: spoken,
+      messages: history,
       clearProducts: Boolean(gateReferral) || (!failed && !outputSafety.recommendationAllowed),
       message,
       intake,
