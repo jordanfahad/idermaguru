@@ -25,6 +25,19 @@ afterEach(() => {
 });
 
 describe("OpenAI reader and intake", () => {
+  it.each([
+    { needsClinician: true },
+    { needsClinician: true, makesSense: null, onTopic: null },
+    { needsClinician: true, makesSense: false, onTopic: false },
+  ])("retains an explicit escalation in a partial reader object: %j", async (reading) => {
+    fetchMock.mockResolvedValueOnce(completion(JSON.stringify(reading)));
+    expect((await getLLMProvider().readAnswer("Question", shopper)).needsClinician).toBe(true);
+  });
+
+  it("retains an escalation in a parseable completion marked incomplete", async () => {
+    fetchMock.mockResolvedValueOnce(completion('{"needsClinician":true}', { finish_reason: "length" }));
+    expect((await getLLMProvider().readAnswer("Question", shopper)).needsClinician).toBe(true);
+  });
   it.each([undefined, "gpt-4o-mini", "GPT-4.1-MINI-2025-04-14", "gpt-5-nano"])(
     "uses Luna for %s and preserves a clinician result in JSON mode", async (configured) => {
       vi.stubEnv("OPENAI_COMPATIBLE_MODEL", configured);
@@ -98,14 +111,12 @@ describe("one redacted log per failed OpenAI call", () => {
     [() => completion(shopper), "invalid_response"],
     [() => completion("null"), "invalid_response"],
     [() => completion("[]"), "invalid_response"],
-    [() => completion("{}"), "invalid_response"],
-    [() => completion('{"needsClinician":"false"}'), "invalid_response"],
     [() => completion(""), "empty_response"],
-    [() => completion(JSON.stringify(answer), { finish_reason: "length" }), "incomplete_response"],
+    [() => completion('{"needsClinician":', { finish_reason: "length" }), "incomplete_response"],
     [() => completion("", { message: { refusal: shopper } }), "refusal"],
-  ])("surfaces an unusable completion without logging its contents (%s)", async (response, errorType) => {
+  ])("falls back from an unusable completion without logging its contents (%s)", async (response, errorType) => {
     fetchMock.mockResolvedValueOnce(response());
-    await expect(getLLMProvider().readAnswer("Question", shopper)).rejects.toThrow("unusable response");
+    expect(await getLLMProvider().readAnswer("Question", shopper)).toEqual(UNREADABLE_ANSWER);
     expect(console.error).toHaveBeenCalledExactlyOnceWith(
       `llm request failed ${JSON.stringify({ status: 200, model: "gpt-6-luna", errorType })}`,
     );

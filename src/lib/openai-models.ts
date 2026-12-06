@@ -57,6 +57,11 @@ const REPLACEMENTS: Readonly<Record<string, string>> = {
   "gpt-5.1-codex": "gpt-5.6-sol",
   "gpt-5.1-codex-max": "gpt-5.6-sol",
   "gpt-5.1-codex-mini": "gpt-5.6-terra",
+  "gpt-5.2-codex": "gpt-5.6-sol",
+  "codex-mini-latest": "gpt-5-codex-mini",
+  "gpt-3.5-turbo-instruct": "gpt-5.6-terra",
+  "babbage-002": "gpt-5.6-terra",
+  "davinci-002": "gpt-5.6-terra",
   "o3-deep-research": "gpt-5.6-sol",
   "o4-mini-deep-research": "gpt-5.6-sol",
   "gpt-4o-search-preview": "gpt-5.6-terra",
@@ -73,7 +78,11 @@ export function resolveChatModel(envValue?: string | null): string {
   const replacement = Object.hasOwn(REPLACEMENTS, normalized)
     ? REPLACEMENTS[normalized]
     : REPLACEMENTS[withoutSnapshot(normalized)];
-  if (!replacement || typeof replacement !== "string") return envValue;
+  if (!replacement || typeof replacement !== "string") {
+    // Compatible endpoints can use case-sensitive custom IDs. Only normalize
+    // the case of the known OpenAI families; whitespace is never part of an ID.
+    return /^(?:gpt-\d|chatgpt-|o\d(?:-|$)|codex-)/.test(normalized) ? normalized : envValue.trim();
+  }
   // One notice per replacement per server instance, shared by chat and vision.
   if (!loggedRemaps.has(replacement)) {
     loggedRemaps.add(replacement);

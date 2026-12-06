@@ -20,6 +20,9 @@ describe("retiring chat models", () => {
     ["o1", "gpt-5.6-sol"], ["o1-mini", "gpt-5.6-terra"],
     ["o1-pro", "gpt-5.6-sol"], ["o1-preview", "gpt-6.2-sol"],
     ["o3-mini", "gpt-5.6-sol"], ["o4-mini", "gpt-5.6-terra"],
+    ["gpt-5.2-codex", "gpt-5.6-sol"], ["codex-mini-latest", "gpt-5-codex-mini"],
+    ["gpt-3.5-turbo-instruct", "gpt-5.6-terra"], ["babbage-002", "gpt-5.6-terra"],
+    ["davinci-002", "gpt-5.6-terra"],
   ])("resolves %s, dated snapshots and mixed case", (old, replacement) => {
     expect(resolveChatModel(old)).toBe(replacement);
     expect(resolveChatModel(`${old}-2025-08-07`)).toBe(replacement);
@@ -42,6 +45,13 @@ describe("retiring chat models", () => {
 
   it.each([undefined, null, "", "  "])("defaults an absent model (%s) to Luna", (model) => {
     expect(resolveChatModel(model)).toBe("gpt-6-luna");
+  });
+
+  it.each([
+    [" gpt-6-luna\n", "gpt-6-luna"], ["GPT-6-LUNA", "gpt-6-luna"],
+    ["gpt-4.1-mini-2025-04-14", "gpt-6-luna"], [" Merchant/Custom-ID\n", "Merchant/Custom-ID"],
+  ])("normalizes the upstream model id %j", (input, expected) => {
+    expect(resolveChatModel(input)).toBe(expected);
   });
 
   it.each([

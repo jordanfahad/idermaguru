@@ -351,8 +351,9 @@ class OpenAICompatibleProvider implements LLMProvider {
 
     if (!response.ok) {
       logModelFailure("llm", this.model, response.status, httpModelErrorType(response.status));
-      // 429 + insufficient_quota ("tokens done"), auth, and server errors → fall back.
-      if (isUnavailableStatus(response.status)) {
+      // A retired or unknown model can return 400 or 404. Legacy routes still
+      // need a usable deterministic response in either case.
+      if ([400, 404].includes(response.status) || isUnavailableStatus(response.status)) {
         throw new ProviderUnavailableError(this.id, response.status);
       }
       throw new Error(`OpenAI-compatible provider failed with ${response.status}`);
@@ -360,7 +361,7 @@ class OpenAICompatibleProvider implements LLMProvider {
 
     const invalidResponse = (errorType: ModelErrorType): never => {
       logModelFailure("llm", this.model, response.status, errorType);
-      throw new Error("OpenAI-compatible provider returned an unusable response");
+      throw new ProviderUnavailableError(this.id, response.status);
     };
     let payload: { choices?: { finish_reason?: string; message?: { content?: string; refusal?: string } }[] };
     try {
@@ -369,6 +370,14 @@ class OpenAICompatibleProvider implements LLMProvider {
       return invalidResponse("invalid_response");
     }
     const choice = payload?.choices?.[0];
+    // Preserve an explicit escalation even in a partial object or a completion
+    // marked incomplete. The reader may only tighten deterministic safety.
+    if (json === "answer" && typeof choice?.message?.content === "string") {
+      try {
+        const reading = JSON.parse(choice.message.content);
+        if (reading && !Array.isArray(reading) && reading.needsClinician === true) return choice.message.content;
+      } catch { /* Normal validation below handles malformed content. */ }
+    }
     if (choice?.message?.refusal || choice?.finish_reason === "content_filter") return invalidResponse("refusal");
     if (choice?.finish_reason === "length") return invalidResponse("incomplete_response");
     const content = choice?.message?.content;
@@ -381,9 +390,7 @@ class OpenAICompatibleProvider implements LLMProvider {
         return invalidResponse("invalid_response");
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return invalidResponse("invalid_response");
-      if (json === "answer" && !["makesSense", "onTopic", "needsClinician"].every(
-        (key) => typeof (parsed as Record<string, unknown>)[key] === "boolean",
-      )) return invalidResponse("invalid_response");
+      // Missing reader fields keep parseAnswerReading's conservative defaults.
     }
     return content;
   }
