@@ -47,7 +47,7 @@ async function agree(page) { await page.locator(".cc-consent-yes").click(); awai
 async function send(page, text) {
   await page.locator(".va-composer input").fill(text);
   await Promise.all([page.waitForResponse(r => new URL(r.url()).pathname === "/api/voice-agent"), page.locator(".va-send").click()]);
-  await page.locator(".va-send:not(:disabled)").waitFor();
+  await page.locator(".va-send .va-spin-icon").waitFor({ state: "hidden" });
 }
 
 try {
@@ -91,8 +91,7 @@ try {
         await documentLanguage(s.page, lang);
         const url = new URL(s.page.url());
         for (const [key, value] of Object.entries({ src: "cicabelle-app", country, lang })) assert.equal(url.searchParams.get(key), value);
-        await agree(s.page);
-        await s.page.waitForFunction(() => document.querySelectorAll(".va-thread .va-turn").length > 0).catch(() => {});
+        await Promise.all([s.page.waitForResponse(r => new URL(r.url()).pathname === "/api/voice-agent"), agree(s.page)]);
         assert.equal(s.posts.filter(p => p.utterance === question).length, 1);
         if (via === "link") {
           await s.page.goBack();
@@ -105,6 +104,36 @@ try {
         assert.equal(s.posts.filter(p => p.utterance === question).length, 1);
         assert.deepEqual(s.errors, []);
         return { openingQuestionPosts: 1, contextPreserved: true, privacyDirection: lang };
+      } finally { await s.context.close(); }
+    });
+    for (const path of ["/does-not-exist", "/fr/live-consultation-1", `/${lang}/does-not-exist`, `/${lang}/privacy-policy/invalid`, `/${lang}/faq`]) await test(`${country}-${lang}-404-${path}`, async () => {
+      const s = await session();
+      try {
+        const response = await s.page.goto(`${base}${path}?src=cicabelle-app&country=${country}&lang=${lang}`);
+        assert.equal(response.status(), 404);
+        await documentLanguage(s.page, "en");
+        assert.equal(await s.page.locator("h1").innerText(), "Page not found");
+        assert(await s.page.locator('link[rel="stylesheet"]').count() > 0);
+        assert.match(await s.page.locator("html").getAttribute("class"), /variable/);
+        assert.match(await s.page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+        return { status: 404, styled: true, document: "en/ltr", indexable: false };
+      } finally { await s.context.close(); }
+    });
+    for (const path of [`/${lang}/live-consultation-1`, ...["web", "app-AE", "app-SA", "app-KW"].map(c => `/${lang}/privacy-policy/${c}`)]) await test(`${country}-${lang}-internal-${path}`, async () => {
+      const s = await session();
+      try {
+        const response = await s.page.goto(`${base}${path}?src=cicabelle-app&country=${country}&lang=${lang}&extra=keep`);
+        const redirected = response.request().redirectedFrom();
+        assert(redirected, "internal URL did not redirect");
+        const first = await redirected.response();
+        assert.equal(first.status(), 308);
+        assert.equal(first.headers()["x-robots-tag"], "noindex");
+        const target = new URL(first.headers().location, base);
+        assert.equal(target.pathname, path.includes("privacy") ? "/privacy-policy" : "/live-consultation-1");
+        assert.equal(target.searchParams.get("extra"), "keep");
+        assert.equal(target.searchParams.get("country"), country);
+        await documentLanguage(s.page, lang);
+        return { status: first.status(), location: target.pathname, queryPreserved: true };
       } finally { await s.context.close(); }
     });
   }

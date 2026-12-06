@@ -6,6 +6,32 @@ const request = (path: string, host = "idermaguru.com") =>
   new NextRequest(`https://${host}${path}`, { headers: { host } });
 
 describe("server language routing", () => {
+  for (const lang of ["en", "ar"]) {
+    it(`redirects the internal ${lang} consultation URL permanently`, async () => {
+      const response = await proxy(request(`/${lang}/live-consultation-1?src=cicabelle-app&country=SA&q=test`));
+      expect(response.status).toBe(308);
+      expect(response.headers.get("x-robots-tag")).toBe("noindex");
+      const target = new URL(response.headers.get("location")!);
+      expect(target.pathname).toBe("/live-consultation-1");
+      expect(Object.fromEntries(target.searchParams)).toEqual({ src: "cicabelle-app", country: "SA", q: "test", lang });
+    });
+    it.each(["web", "app-AE", "app-SA", "app-KW"])(`redirects the internal ${lang} privacy %s URL`, async context => {
+      const response = await proxy(request(`/${lang}/privacy-policy/${context}?q=test`));
+      expect(response.status).toBe(308);
+      const target = new URL(response.headers.get("location")!);
+      expect(target.pathname).toBe("/privacy-policy");
+      expect(target.searchParams.get("lang")).toBe(lang);
+      expect(target.searchParams.get("q")).toBe("test");
+      if (context !== "web") {
+        expect(target.searchParams.get("src")).toBe("cicabelle-app");
+        expect(target.searchParams.get("country")).toBe(context.slice(4));
+      }
+    });
+  }
+  it("preserves explicit query values on an internal redirect", async () => {
+    const response = await proxy(request("/ar/privacy-policy/app-AE?lang=en&country=KW&src=cicabelle-app&extra=keep"));
+    expect(new URL(response.headers.get("location")!).search).toBe("?lang=en&country=KW&src=cicabelle-app&extra=keep");
+  });
   it("rewrites Arabic consultation HTML and preserves the app, market and question", async () => {
     const response = await proxy(request("/live-consultation-1?lang=ar&src=cicabelle-app&country=KW&q=skin"));
     const target = new URL(response.headers.get("x-middleware-rewrite")!);
