@@ -17,3 +17,7 @@ dist/
 
 # Generated prototype bundle (reproducible from docs/redesign/prototype/)
 docs/redesign/dermaguru-prototype.zip
+
+# agent bus scratch
+.agent-bus/state/backups/
+.agent-bus/archive/
